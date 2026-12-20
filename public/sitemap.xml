@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://buuren.ai/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/"/>
+  </url>
+  <url>
+    <loc>https://buuren.ai/en/</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/"/>
+  </url>
+  <url><loc>https://buuren.ai/privacy.html</loc></url>
+  <url><loc>https://buuren.ai/en/privacy.html</loc></url>
+</urlset>

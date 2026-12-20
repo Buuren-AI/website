@@ -1,0 +1,24 @@
+# Netlify-instellingen voor buuren.ai
+[build]
+  publish = "public"
+
+# www -> zonder www
+[[redirects]]
+  from = "https://www.buuren.ai/*"
+  to = "https://buuren.ai/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
+
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
