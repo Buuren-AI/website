@@ -188,17 +188,6 @@ section { scroll-margin-top: 72px; }
 .bundle { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 28px; border: 1px dashed #cfd4de; border-radius: var(--radius); font-size: 15.5px; }
 .bundle strong { color: var(--ink); font-weight: 600; }
 
-.personal { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 56px; }
-@media (max-width: 860px) { .personal { grid-template-columns: 1fr; } }
-.pill { display: inline-block; font-size: 12px; font-weight: 600; color: var(--slate); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; margin-bottom: 14px; }
-.docs { position: relative; height: 260px; }
-.doc { position: absolute; width: 68%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: 0 14px 30px -24px rgba(27, 42, 73, .4); font-size: 13px; color: var(--muted); }
-.doc b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 10px; font-weight: 600; }
-.doc i { display: block; height: 7px; border-radius: 4px; background: var(--line-soft); margin-top: 7px; }
-.doc:nth-child(1) { left: 0; top: 0; transform: rotate(-2deg); }
-.doc:nth-child(2) { left: 16%; top: 52px; transform: rotate(1deg); }
-.doc:nth-child(3) { left: 32%; top: 104px; transform: rotate(-1deg); }
-.doc .ok { color: var(--ok); font-weight: 600; margin-top: 12px; display: block; }
 
 .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid var(--line); }
 @media (max-width: 860px) { .principles { grid-template-columns: 1fr; } }

@@ -10,3 +10,8 @@ Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`.
 Lokaal bekijken: `cd public && python3 -m http.server 8080` en open http://localhost:8080.
 
 Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull request een preview; `main` is live.
+
+## Hosting
+
+Netlify, gekoppeld aan deze repo. Instellingen: build command leeg, publish directory `public` (staat ook in `netlify.toml`).
+Domein buuren.ai via externe DNS bij Dynadot (A `@` naar 75.2.60.5, CNAME `www` naar het Netlify-adres).
