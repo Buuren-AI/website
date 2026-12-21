@@ -21,6 +21,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/vendor/d3-array.min.js"></script>
+  <script defer src="/assets/vendor/d3-geo.min.js"></script>
+  <script defer src="/assets/vendor/topojson-client.min.js"></script>
   <script defer src="/assets/site.js"></script>
 </head>
 <body>
@@ -63,7 +66,9 @@
           </div>
           <span class="demo-tag">Voorbeeld</span>
         </div>
-        <div class="demo-body" aria-live="polite">
+        <div class="demo-body split">
+          <div class="visual mode-trade" aria-hidden="true"><canvas></canvas><ul class="timeline"></ul><div class="vis-cap"></div></div>
+          <div class="chat" aria-live="polite">
           <div class="ask"><span class="who" aria-hidden="true">Jij</span><span class="q">We willen houten tuinmeubelen uit Vietnam importeren. Wat moeten we regelen?</span></div>
           <div class="answer">
             <div class="status done"><span class="spinner" aria-hidden="true"></span><span class="st">3 aandachtspunten gevonden · bronnen gecontroleerd op 20 dec 2026</span></div>
@@ -74,6 +79,7 @@
             </div>
           </div>
         </div>
+        </div>
         <div class="demo-foot"><span>Elk antwoord met bron en datum.</span><span>Illustratief voorbeeld. Hulpmiddel, geen juridisch advies.</span></div>
       </div>
     </div>
@@ -82,7 +88,7 @@
   <section class="mission section soft" id="missie">
     <div class="wrap mission-grid">
       <div class="reveal">
-        <div class="kicker">Missie</div>
+        <div class="kicker" data-n="01">Missie</div>
         <p class="big">Regels begrijpelijk maken. <span class="soft">En vertalen naar concrete stappen.</span></p>
       </div>
       <div class="rest reveal">
@@ -95,7 +101,7 @@
   <section class="section" id="producten">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker">Business</div>
+        <div class="kicker" data-n="02">Business</div>
         <h2>Twee AI-tools voor organisaties.</h2>
         <p class="intro">Los te gebruiken of samen, met korting. Beide zijn in ontwikkeling: via de wachtlijst krijg je als eerste toegang en denk je mee over wat we als eerste bouwen.</p>
       </div>
@@ -148,7 +154,7 @@
   <section class="section soft" id="principes">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker">Principes</div>
+        <div class="kicker" data-n="03">Principes</div>
         <h2>Betrouwbaar, niet alleen slim.</h2>
       </div>
       <div class="principles">
@@ -174,7 +180,7 @@
   <section class="section" id="wachtlijst">
     <div class="wrap waitlist">
       <div class="reveal">
-        <div class="kicker">Wachtlijst</div>
+        <div class="kicker" data-n="04">Wachtlijst</div>
         <h2>Als eerste toegang.</h2>
         <p class="intro">Meld je aan en we laten je weten wanneer je kunt starten.</p>
         <ul class="perks">

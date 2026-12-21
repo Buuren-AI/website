@@ -21,6 +21,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css">
+  <script defer src="/assets/vendor/d3-array.min.js"></script>
+  <script defer src="/assets/vendor/d3-geo.min.js"></script>
+  <script defer src="/assets/vendor/topojson-client.min.js"></script>
   <script defer src="/assets/site.js"></script>
 </head>
 <body>
@@ -63,7 +66,9 @@
           </div>
           <span class="demo-tag">Example</span>
         </div>
-        <div class="demo-body" aria-live="polite">
+        <div class="demo-body split">
+          <div class="visual mode-trade" aria-hidden="true"><canvas></canvas><ul class="timeline"></ul><div class="vis-cap"></div></div>
+          <div class="chat" aria-live="polite">
           <div class="ask"><span class="who" aria-hidden="true">You</span><span class="q">We want to import wooden garden furniture from Vietnam. What do we need to arrange?</span></div>
           <div class="answer">
             <div class="status done"><span class="spinner" aria-hidden="true"></span><span class="st">3 points found · sources checked on 20 Dec 2026</span></div>
@@ -74,6 +79,7 @@
             </div>
           </div>
         </div>
+        </div>
         <div class="demo-foot"><span>Every answer with source and date.</span><span>Illustrative example. A tool, not legal advice.</span></div>
       </div>
     </div>
@@ -82,7 +88,7 @@
   <section class="mission section soft" id="mission">
     <div class="wrap mission-grid">
       <div class="reveal">
-        <div class="kicker">Mission</div>
+        <div class="kicker" data-n="01">Mission</div>
         <p class="big">Making rules clear. <span class="soft">And turning them into concrete steps.</span></p>
       </div>
       <div class="rest reveal">
@@ -95,7 +101,7 @@
   <section class="section" id="products">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker">Business</div>
+        <div class="kicker" data-n="02">Business</div>
         <h2>Two AI tools for organisations.</h2>
         <p class="intro">Use them separately or together, at a discount. Both are in development: join the waitlist for early access and a say in what we build first.</p>
       </div>
@@ -148,7 +154,7 @@
   <section class="section soft" id="principles">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker">Principles</div>
+        <div class="kicker" data-n="03">Principles</div>
         <h2>Reliable, not just smart.</h2>
       </div>
       <div class="principles">
@@ -174,7 +180,7 @@
   <section class="section" id="waitlist">
     <div class="wrap waitlist">
       <div class="reveal">
-        <div class="kicker">Waitlist</div>
+        <div class="kicker" data-n="04">Waitlist</div>
         <h2>Be the first in.</h2>
         <p class="intro">Sign up and we'll let you know when you can start.</p>
         <ul class="perks">
