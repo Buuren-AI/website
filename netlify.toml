@@ -22,3 +22,13 @@
   for = "/assets/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/sea/*.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/sea/world-*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

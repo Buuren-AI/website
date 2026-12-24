@@ -1,256 +1,95 @@
 <!DOCTYPE html>
-<html lang="nl" class="no-js">
+<html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Buuren.AI | De regels zijn complex. Je volgende stap hoeft dat niet te zijn.</title>
-  <meta name="description" content="Buuren.AI is een AI-studio die regels begrijpelijk maakt en vertaalt naar concrete stappen. Binnenkort: de Handelsassistent en de Regelgevingsradar. Meld je aan voor de wachtlijst.">
-  <link rel="canonical" href="https://buuren.ai/">
-  <link rel="alternate" hreflang="nl" href="https://buuren.ai/">
-  <link rel="alternate" hreflang="en" href="https://buuren.ai/en/">
-  <link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://buuren.ai/">
-  <meta property="og:title" content="Buuren.AI | Rules made clear. Futures made possible.">
-  <meta property="og:description" content="De regels zijn complex. Je volgende stap hoeft dat niet te zijn. AI-tools die regels vertalen naar concrete stappen.">
-  <meta property="og:image" content="https://buuren.ai/assets/og-image.png">
-  <meta property="og:locale" content="nl_NL">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/styles.css">
-  <script defer src="/assets/vendor/d3-array.min.js"></script>
-  <script defer src="/assets/vendor/d3-geo.min.js"></script>
-  <script defer src="/assets/vendor/topojson-client.min.js"></script>
-  <script defer src="/assets/site.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buuren.AI | Zakendoen tussen Nederland en Noord-Amerika</title>
+<meta name="description" content="Vaar mee van Rotterdam naar Canada, de Verenigde Staten en Mexico en ontdek welke kansen er liggen voor jouw organisatie. AI, strategisch advies en lokale kennis.">
+<link rel="canonical" href="https://buuren.ai/">
+<link rel="alternate" hreflang="nl" href="https://buuren.ai/">
+<link rel="alternate" hreflang="en" href="https://buuren.ai/en/">
+<link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://buuren.ai/">
+<meta property="og:title" content="Buuren.AI | Zakendoen tussen Nederland en Noord-Amerika">
+<meta property="og:description" content="Vaar mee van Rotterdam naar Canada, de Verenigde Staten en Mexico en ontdek welke kansen er liggen voor jouw organisatie. AI, strategisch advies en lokale kennis.">
+<meta property="og:image" content="https://buuren.ai/assets/sea/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dc4427">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/sea/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/sea/style.css?4c6fcb39">
+<script type="module" src="/assets/sea/app.js?4c6fcb39"></script>
 </head>
-<body>
-<a class="skip" href="#main">Naar de inhoud</a>
-
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="/" aria-label="Buuren.AI, naar de homepage"><img src="/assets/logo.svg" alt="Buuren.AI" width="120" height="19"></a>
-    <nav class="nav" aria-label="Hoofdmenu">
-      <a class="hide-sm" href="#producten">Producten</a>
-      <a class="hide-sm" href="#principes">Principes</a>
-      <div class="lang" aria-label="Taal"><span aria-current="true">NL</span><a href="/en/" hreflang="en" lang="en">EN</a></div>
-      <a class="btn btn-sm" href="#wachtlijst">Wachtlijst</a>
-    </nav>
-  </div>
+<body data-tone="light">
+<a class="skip" href="#start">Naar de inhoud</a>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#start" aria-label="Buuren.AI, naar het begin"></a>
+  <div class="route" aria-hidden="true"><span>Nederland</span><i><b></b></i><span>Noord-Amerika</span></div>
+  <nav>
+    <a class="wide" href="#overzicht">Landen</a><a class="wide" href="#aanbod">Abonnementen</a>
+    <button type="button" id="sound" aria-pressed="false" aria-label="Geluid aan" title="Geluid aan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
+    <a class="lg" href="/en/" hreflang="en" lang="en" aria-label="English">EN</a>
+    <a class="btn" href="#aan-boord">Wachtlijst</a>
+  </nav>
 </header>
+<main>
+<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span class="far">De afstand</span> <span class="far2">is groot.</span> <span class="near">Je volgende stap hoeft dat niet te zijn.</span></h1><p>Wij helpen organisaties zakendoen tussen Nederland en Canada, de Verenigde Staten en Mexico.</p><a class="btn big" href="#vertrek">Begin de oversteek</a></div></div></section>
 
-<main id="main">
+<section class="ch " id="vertrek" data-ch="1"><div class="stick"><div class="txt"><h2>Hier ken je de weg.</h2><p>Je kent je product, je klanten en de regels. Aan de overkant van de oceaan begin je opnieuw, in drie landen met elk een eigen markt.</p></div></div></section>
+<section class="ch right ink" id="mist" data-ch="2"><div class="stick"><div class="txt"><h2>Op open zee wordt het zicht minder.</h2><p>Invoerrechten, oorsprongsregels, keurmerken, vergunningen. Veel informatie is openbaar, maar versnipperd. En ze verandert.</p></div></div></section>
+<section class="ch right" id="antwoord" data-ch="3"><div class="stick"><div class="txt"><p class="k">Direct antwoord met AI</p><h2>Regels worden helder.</h2><p>Stel je vraag in je eigen woorden. De Handelsassistent laat zien welke kansen er liggen, welke regels en tarieven gelden en wat de eerste stap is.</p></div></div></section>
+<section class="ch right" id="koers" data-ch="4"><div class="stick"><div class="txt"><p class="k">Strategisch advies</p><h2>Je kiest een koers.</h2><p>Welke markt eerst, via welke route en met welk budget? We wegen de opties met je af en werken de gekozen richting uit tot een plan.</p></div></div></section>
+<section class="ch right ink" id="loods" data-ch="5"><div class="stick"><div class="txt"><p class="k">Lokale kennis</p><h2>Met een loods aan boord.</h2><p>Zakendoen werkt in elk land anders. We hebben eigen ervaring en contacten in Mexico en werken in het Nederlands, Engels en Spaans. In Canada en de Verenigde Staten bouwen we het netwerk stap voor stap op.</p></div></div></section>
 
-  <section class="hero">
-    <div class="wrap">
-      <div class="slogan reveal" lang="en"><span class="dot"></span>Rules made clear. Futures made possible.</div>
-      <h1 class="reveal">De regels zijn complex. <span class="soft">Je volgende stap hoeft dat niet te zijn.</span></h1>
-      <p class="lead reveal">Weet wat geldt. Zie wat eraan komt. Handel met vertrouwen.</p>
-      <div class="actions reveal">
-        <a class="btn" href="#wachtlijst">Zet je op de wachtlijst <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="#producten">Bekijk de producten</a>
-      </div>
-    </div>
-  </section>
+<section class="ch " id="overzicht" data-ch="6"><div class="stick"><div class="txt"><h2>Drie landen. Twee richtingen.</h2><p>Vanuit Nederland naar Noord-Amerika, en andersom. Kies een land en bekijk per sector een voorbeeld.</p><div class="go"><a class="can" data-hover="can" href="#canada">Canada</a><a class="usa" data-hover="usa" href="#verenigde-staten">Verenigde Staten</a><a class="mex" data-hover="mex" href="#mexico">Mexico</a></div><p class="small">Midden- en Zuid-Amerika volgen later.</p></div></div></section>
 
-  <section class="demo-section" aria-label="Productvoorbeeld">
-    <div class="wrap">
-      <div class="demo reveal">
-        <div class="demo-bar">
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="tabs" role="tablist">
-            <button class="tab" role="tab" data-key="trade" aria-selected="true">Handelsassistent</button>
-            <button class="tab" role="tab" data-key="radar" aria-selected="false">Regelgevingsradar</button>
-          </div>
-          <span class="demo-tag">Voorbeeld</span>
-        </div>
-        <div class="demo-body split">
-          <div class="visual mode-trade" aria-hidden="true"><canvas></canvas><ul class="timeline"></ul><div class="vis-cap"></div></div>
-          <div class="chat" aria-live="polite">
-          <div class="ask"><span class="who" aria-hidden="true">Jij</span><span class="q">We willen houten tuinmeubelen uit Vietnam importeren. Wat moeten we regelen?</span></div>
-          <div class="answer">
-            <div class="status done"><span class="spinner" aria-hidden="true"></span><span class="st">3 aandachtspunten gevonden · bronnen gecontroleerd op 20 dec 2026</span></div>
-            <div class="items">
-              <div class="item show"><span class="num">1</span><div><h4>Ontbossingsverordening (EUDR) <span class="when">Vanaf 30 dec 2026</span></h4><p>Hout valt onder de EUDR. Je dient een due diligence-verklaring in voordat de meubels op de EU-markt komen, met de geolocatie van de houtkap.</p><span class="src">Verordening (EU) 2023/1115</span> <span class="src">gewijzigd dec 2025</span></div></div>
-              <div class="item show"><span class="num">2</span><div><h4>Tarief en oorsprong</h4><p>Met een geldig oorsprongsbewijs kan het voordeeltarief van de handelsovereenkomst EU-Vietnam gelden. Controleer eerst de juiste GN-code.</p><span class="src">Handelsovereenkomst EU-Vietnam</span> <span class="src">TARIC</span></div></div>
-              <div class="item show"><span class="num">3</span><div><h4>Documenten per zending</h4><p>Handelsfactuur, paklijst, oorsprongsbewijs en het referentienummer van je EUDR-verklaring in de douaneaangifte.</p><span class="src">Douane Nederland</span> <span class="src">Verordening (EU) 2023/1115, art. 26</span></div></div>
-            </div>
-          </div>
-        </div>
-        </div>
-        <div class="demo-foot"><span>Elk antwoord met bron en datum.</span><span>Illustratief voorbeeld. Hulpmiddel, geen juridisch advies.</span></div>
-      </div>
-    </div>
-  </section>
+<section class="ch land can" id="canada" data-ch="7"><div class="stick">
+    <div class="panel" data-country="can">
+      <h2>Canada</h2>
+      <div class="dir" role="group" aria-label="Handelsrichting"><button type="button" data-dir="out" aria-pressed="true">Vanuit Nederland</button><button type="button" data-dir="in" aria-pressed="false">Naar Nederland</button></div>
+      <div class="menu"><p class="intro">Een handelsakkoord met de EU, provincies met eigen regels en twee talen.</p><h3>Kies een sector</h3>
+        <ul><li><button type="button" data-s="agri">Landbouw en voedsel</button></li><li><button type="button" data-s="energy">Energie</button></li><li><button type="button" data-s="industry">Industrie</button></li><li><button type="button" data-s="trade">Handel en logistiek</button></li><li><button type="button" data-s="water">Water en klimaat</button></li><li><button type="button" data-s="health">Gezondheid en life sciences</button></li><li><button type="button" data-s="tech">Technologie</button></li></ul></div>
+      <div class="ans" hidden tabindex="-1"></div>
+    </div></div></section>
+<section class="ch land usa" id="verenigde-staten" data-ch="8"><div class="stick">
+    <div class="panel" data-country="usa">
+      <h2>Verenigde Staten</h2>
+      <div class="dir" role="group" aria-label="Handelsrichting"><button type="button" data-dir="out" aria-pressed="true">Vanuit Nederland</button><button type="button" data-dir="in" aria-pressed="false">Naar Nederland</button></div>
+      <div class="menu"><p class="intro">De grootste markt van de drie. Regels verschillen per staat, dus de keuze van de staat komt eerst.</p><h3>Kies een sector</h3>
+        <ul><li><button type="button" data-s="agri">Landbouw en voedsel</button></li><li><button type="button" data-s="energy">Energie</button></li><li><button type="button" data-s="industry">Industrie</button></li><li><button type="button" data-s="trade">Handel en logistiek</button></li><li><button type="button" data-s="water">Water en klimaat</button></li><li><button type="button" data-s="health">Gezondheid en life sciences</button></li><li><button type="button" data-s="tech">Technologie</button></li></ul></div>
+      <div class="ans" hidden tabindex="-1"></div>
+    </div></div></section>
+<section class="ch land mex" id="mexico" data-ch="9"><div class="stick">
+    <div class="panel" data-country="mex">
+      <h2>Mexico</h2>
+      <div class="dir" role="group" aria-label="Handelsrichting"><button type="button" data-dir="out" aria-pressed="true">Vanuit Nederland</button><button type="button" data-dir="in" aria-pressed="false">Naar Nederland</button></div>
+      <div class="menu"><p class="intro">Industrie, tuinbouw en energie in beweging. Relaties en vertrouwen openen hier deuren.</p><h3>Kies een sector</h3>
+        <ul><li><button type="button" data-s="agri">Landbouw en voedsel</button></li><li><button type="button" data-s="energy">Energie</button></li><li><button type="button" data-s="industry">Industrie</button></li><li><button type="button" data-s="trade">Handel en logistiek</button></li><li><button type="button" data-s="water">Water en klimaat</button></li><li><button type="button" data-s="health">Gezondheid en life sciences</button></li><li><button type="button" data-s="tech">Technologie</button></li></ul></div>
+      <div class="ans" hidden tabindex="-1"></div>
+    </div></div></section>
 
-  <section class="mission section soft" id="missie">
-    <div class="wrap mission-grid">
-      <div class="reveal">
-        <div class="kicker" data-n="01">Missie</div>
-        <p class="big">Regels begrijpelijk maken. <span class="soft">En vertalen naar concrete stappen.</span></p>
-      </div>
-      <div class="rest reveal">
-        <p>Buuren.AI helpt organisaties in een wereld vol regelgeving, richtlijnen, bureaucratie en papierwerk. Met slimme technologie maken we regels begrijpelijk en vertalen we ze naar concrete stappen.</p>
-        <p>Zo gaat de tijd naar wat er echt toe doet.</p>
-      </div>
-    </div>
-  </section>
+<section class="ch " id="samen" data-ch="10"><div class="stick"><div class="txt w"><h2>Samen aan boord.</h2><p>Zakendoen met Buuren.AI betekent weten waar je aan toe bent.</p><dl><div><dt>Je begint met een vraag</dt><dd>Verken de kaart en stel je eerste drie vragen kosteloos. Advies komt er pas bij als je het nodig hebt.</dd></div><div><dt>Je kunt alles nagaan</dt><dd>In het platform verwijst elk antwoord naar de officiële bron, met de datum waarop die is gecontroleerd.</dd></div><div><dt>We zijn eerlijk over de grens</dt><dd>We geven overzicht en richting. Vraagt je situatie om een jurist of douanespecialist, dan zeggen we dat.</dd></div></dl></div></div></section>
 
-  <section class="section" id="producten">
-    <div class="wrap">
-      <div class="reveal">
-        <div class="kicker" data-n="02">Business</div>
-        <h2>Twee AI-tools voor organisaties.</h2>
-        <p class="intro">Los te gebruiken of samen, met korting. Beide zijn in ontwikkeling: via de wachtlijst krijg je als eerste toegang en denk je mee over wat we als eerste bouwen.</p>
-      </div>
+<section class="ch offer" id="aanbod" data-ch="11"><div class="stick"><div class="full"><div class="head"><h2>Kies hoe je instapt.</h2><p>Het platform is in ontwikkeling. Dit zijn de beoogde abonnementen, exclusief btw. De prijzen kunnen nog wijzigen.</p></div>
+  <div class="tickets"><article class="t0"><div><h3>Kennismaking</h3><p>Om de mogelijkheden te verkennen</p><ul><li>Interactieve kaart</li><li>Basisprofiel van de drie landen</li><li>Drie vragen aan de assistent</li></ul></div><footer><strong>Kosteloos</strong><a href="#aan-boord" data-int="assistant">Aanmelden</a></footer></article><article class="t1"><div><h3>Ondernemer</h3><p>Voor 1 gebruiker</p><ul><li>Canada, de VS en Mexico, alle sectoren</li><li>Stappenplannen op maat</li><li>Meldingen bij wijzigingen</li></ul></div><footer><strong>€ 99</strong><span>per maand</span><a href="#aan-boord" data-int="assistant">Aanmelden</a></footer></article><article class="t2"><div><h3>Organisatie</h3><p>Voor 5 gebruikers</p><ul><li>Alles van Ondernemer</li><li>Gedeelde dossiers</li><li>Elk kwartaal een adviesgesprek</li></ul></div><footer><strong>€ 249</strong><span>per maand</span><a href="#aan-boord" data-int="assistant">Aanmelden</a></footer></article></div>
+  <div class="adv"><h3>Liever eerst advies?</h3><p>Een kansenscan voor het meest kansrijke land, een markttoetredingsplan voor één land, of begeleiding tijdens de uitvoering.</p><a class="btn line" href="#aan-boord" data-int="advice">Vraag naar de mogelijkheden</a></div></div></div></section>
 
-      <div class="products">
-        <article class="card product reveal">
-          <div class="label">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span>
-            <span>Internationaal</span>
-          </div>
-          <h3>Handelsassistent</h3>
-          <div class="en" lang="en">Trade Assistant</div>
-          <p>Internationaal zakendoen makkelijker maken. Vertel wat je verhandelt en waar, en zie per land, sector en product welke regels gelden.</p>
-          <ul class="ticks">
-            <li>Regels, tarieven en oorsprongsregels per land en product</li>
-            <li>Benodigde documenten, certificaten en vergunningen</li>
-            <li>Import en export, en projecten op locatie</li>
-            <li>Binnen en buiten de EU</li>
-          </ul>
-          <a class="btn btn-ghost" href="#wachtlijst" data-interest="Handelsassistent">Wachtlijst Handelsassistent <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="card product reveal">
-          <div class="label">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
-            <span>Nationaal en internationaal</span>
-          </div>
-          <h3>Regelgevingsradar</h3>
-          <div class="en" lang="en">Regulatory Radar</div>
-          <p>Zie op tijd welke wetten, regels, richtlijnen en normen op je organisatie afkomen, en wat je moet doen.</p>
-          <ul class="ticks">
-            <li>Overzicht van wat nu voor jouw organisatie geldt</li>
-            <li>Signalering van nieuwe en gewijzigde regels, met ingangsdatum</li>
-            <li>Concrete acties per wijziging, in gewone taal</li>
-            <li>Ondersteunt compliance-afdelingen, voor organisaties van elke omvang</li>
-          </ul>
-          <p class="fine">Ook normen zoals ISO: welke relevant zijn en wanneer ze wijzigen. De normtekst zelf koop je bij de uitgever.</p>
-          <a class="btn btn-ghost" href="#wachtlijst" data-interest="Regelgevingsradar">Wachtlijst Regelgevingsradar <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-      </div>
-
-      <div class="bundle reveal">
-        <span><strong>Beide nodig?</strong> De Handelsassistent en de Regelgevingsradar zijn samen voordeliger.</span>
-        <a class="btn btn-sm" href="#wachtlijst" data-interest="Beide">Aanmelden voor beide</a>
-      </div>
-    </div>
-  </section>
-
-
-  <section class="section soft" id="principes">
-    <div class="wrap">
-      <div class="reveal">
-        <div class="kicker" data-n="03">Principes</div>
-        <h2>Betrouwbaar, niet alleen slim.</h2>
-      </div>
-      <div class="principles">
-        <div class="principle reveal">
-          <div class="n">01</div>
-          <h3>Altijd met bron en datum</h3>
-          <p>Elk antwoord verwijst naar de officiële bron en laat zien wanneer die is gecontroleerd. Zo kun je alles zelf nagaan.</p>
-        </div>
-        <div class="principle reveal">
-          <div class="n">02</div>
-          <h3>Hulpmiddel, geen juridisch advies</h3>
-          <p>De tools geven overzicht en richting. Bij twijfel of grote beslissingen blijft een specialist de aangewezen persoon.</p>
-        </div>
-        <div class="principle reveal">
-          <div class="n">03</div>
-          <h3>Privacy volgens de AVG</h3>
-          <p>Onze producten verwerken je gegevens binnen de EU. We gaan er zorgvuldig mee om en verkopen ze nooit door.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="wachtlijst">
-    <div class="wrap waitlist">
-      <div class="reveal">
-        <div class="kicker" data-n="04">Wachtlijst</div>
-        <h2>Als eerste toegang.</h2>
-        <p class="intro">Meld je aan en we laten je weten wanneer je kunt starten.</p>
-        <ul class="perks">
-          <li>Vroege toegang tot de eerste versie</li>
-          <li>Invloed op welke regels en landen we als eerste uitwerken</li>
-          <li>Geen spam, afmelden kan altijd</li>
-        </ul>
-      </div>
-      <form class="card form reveal" name="wachtlijst-nl" method="POST" action="/bedankt.html" data-netlify="true" netlify-honeypot="website">
-        <input type="hidden" name="form-name" value="wachtlijst-nl">
-        <p class="hidden"><label>Niet invullen <input name="website"></label></p>
-        <div class="row">
-          <div>
-            <label for="name">Naam</label>
-            <input id="name" name="name" type="text" autocomplete="name" required>
-          </div>
-          <div>
-            <label for="org">Organisatie</label>
-            <input id="org" name="organisation" type="text" autocomplete="organization" required>
-          </div>
-        </div>
-        <div>
-          <label for="email">Zakelijk e-mailadres</label>
-          <input id="email" name="email" type="email" autocomplete="email" required>
-        </div>
-        <fieldset>
-          <legend>Interesse in</legend>
-          <div class="choices">
-            <label class="choice"><input type="radio" name="interest" value="Handelsassistent" required><span>Handelsassistent</span></label>
-            <label class="choice"><input type="radio" name="interest" value="Regelgevingsradar"><span>Regelgevingsradar</span></label>
-            <label class="choice"><input type="radio" name="interest" value="Beide"><span>Beide</span></label>
-          </div>
-        </fieldset>
-        <div>
-          <label for="rules">Welke regels houden je bezig? <span class="opt">(optioneel)</span></label>
-          <textarea id="rules" name="rules" rows="3" placeholder="Bijvoorbeeld: export naar de VS, EUDR, ISO 27001"></textarea>
-        </div>
-        <label class="check"><input type="checkbox" name="consent" value="ja" required> Ik ga akkoord met de&nbsp;<a href="/privacy.html">privacyverklaring</a>.</label>
-        <button class="btn" type="submit">Aanmelden <span class="arrow" aria-hidden="true">→</span></button>
-      </form>
-    </div>
-  </section>
-
+<section class="ch join" id="aan-boord" data-ch="12"><div class="stick"><div class="txt w"><h2>Vaar als eerste mee.</h2><p>Meld je aan en we laten je weten wanneer je kunt starten.</p>
+  <form name="wachtlijst-nl" method="POST" action="/bedankt.html" data-netlify="true" netlify-honeypot="website">
+    <input type="hidden" name="form-name" value="wachtlijst-nl"><input type="hidden" name="demo" value="">
+    <p hidden><label>Niet invullen <input name="website"></label></p>
+    <div class="two"><label for="name">Naam<input id="name" name="name" autocomplete="name" required></label><label for="org">Organisatie<input id="org" name="organisation" autocomplete="organization" required></label></div>
+    <label for="email">Zakelijk e-mailadres<input id="email" name="email" type="email" autocomplete="email" required></label>
+    <fieldset><legend>Interesse in</legend><label class="ck"><input type="checkbox" name="assistant" value="ja"> Handelsassistent</label><label class="ck"><input type="checkbox" name="advice" value="ja"> Strategisch advies</label></fieldset>
+    <label for="question">Je plan of vraag (optioneel)<textarea id="question" name="question" rows="2" placeholder="Bijvoorbeeld: wij willen kaas exporteren naar Mexico"></textarea></label>
+    <label class="ck"><input type="checkbox" name="consent" value="ja" required><span>Ik ga akkoord met de <a href="/privacy.html">privacyverklaring</a>.</span></label>
+    <button class="btn big" type="submit">Aanmelden</button>
+  </form></div></div></section>
 </main>
-
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <img src="/assets/logo.svg" alt="Buuren.AI" width="101" height="16">
-        <div class="slogan-foot" lang="en">Rules made clear. Futures made possible.</div>
-      </div>
-      <div>
-        <h4>Producten</h4>
-        <ul>
-          <li><a href="#producten">Handelsassistent</a></li>
-          <li><a href="#producten">Regelgevingsradar</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Contact</h4>
-        <ul>
-          <li><a href="mailto:info@buuren.ai">info@buuren.ai</a></li>
-          <li><a href="/privacy.html">Privacyverklaring</a></li>
-          <li><a href="/en/" hreflang="en" lang="en">English</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="legal"><span>© 2026 Buuren.AI</span><span>KvK 98732633</span></div>
-  </div>
-</footer>
+<footer class="end"><span>© 2026 Buuren.AI</span><span lang="en">Rules made clear. Futures made possible.</span><a href="mailto:info@buuren.ai">info@buuren.ai</a><a href="/privacy.html">Privacyverklaring</a><span>KvK 98732633</span></footer>
 </body>
 </html>
