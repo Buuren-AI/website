@@ -2,7 +2,10 @@
 
 Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`.
 
-- `public/` is de website (HTML, CSS, één klein script). Geen build-stap.
+- `public/` is de website (HTML, CSS, JavaScript). Geen build-stap.
+- `public/assets/data.js` bevat alle teksten, feiten en bronnen van de mini-demo, in twee talen. Pas `CHECKED` aan als de bronnen opnieuw zijn gecontroleerd.
+- `public/assets/site.js` bevat de wereldbol en de bediening van de mini-demo. Er is geen live AI; alle antwoorden zijn vooraf opgesteld.
+- `public/assets/vendor/amerikas.json` is de kaart (Natural Earth via world-atlas; Amerika's op 1:50m, de rest op 1:110m).
 - `netlify.toml` vertelt Netlify dat `public/` de map is die online gaat.
 - De wachtlijst werkt met Netlify Forms (formulieren `wachtlijst-nl` en `waitlist-en`).
 - Lettertype Inter staat lokaal in `public/assets/fonts/` (geen externe verzoeken).
