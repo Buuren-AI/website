@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Buuren.AI | The rules are complex. Your next move doesn't have to be.</title>
-  <meta name="description" content="Buuren.AI is an AI studio that makes rules clear and turns them into concrete steps. Coming soon: the Trade Assistant and the Regulatory Radar. Join the waitlist.">
+  <title>Buuren.AI | Business between the Netherlands and North America</title>
+  <meta name="description" content="Direct answers to your questions about business between the Netherlands and Canada, the United States and Mexico. AI combined with strategic advice and local knowledge. Try the mini demo.">
   <link rel="canonical" href="https://buuren.ai/en/">
   <link rel="alternate" hreflang="nl" href="https://buuren.ai/">
   <link rel="alternate" hreflang="en" href="https://buuren.ai/en/">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://buuren.ai/en/">
   <meta property="og:title" content="Buuren.AI | Rules made clear. Futures made possible.">
-  <meta property="og:description" content="The rules are complex. Your next move doesn't have to be. AI tools that turn rules into concrete steps.">
+  <meta property="og:description" content="Direct answers to your questions about business between the Netherlands and Canada, the United States and Mexico. AI combined with strategic advice and local knowledge. Try the mini demo.">
   <meta property="og:image" content="https://buuren.ai/assets/og-image.png">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
@@ -24,6 +24,7 @@
   <script defer src="/assets/vendor/d3-array.min.js"></script>
   <script defer src="/assets/vendor/d3-geo.min.js"></script>
   <script defer src="/assets/vendor/topojson-client.min.js"></script>
+  <script defer src="/assets/data.js"></script>
   <script defer src="/assets/site.js"></script>
 </head>
 <body>
@@ -33,8 +34,9 @@
   <div class="wrap">
     <a class="brand" href="/en/" aria-label="Buuren.AI, home"><img src="/assets/logo.svg" alt="Buuren.AI" width="120" height="19"></a>
     <nav class="nav" aria-label="Main menu">
-      <a class="hide-sm" href="#products">Products</a>
-      <a class="hide-sm" href="#principles">Principles</a>
+      <a class="hide-sm" href="#demo">Demo</a>
+      <a class="hide-sm" href="#sectors">Sectors</a>
+      <a class="hide-sm" href="#plans">Plans and advice</a>
       <div class="lang" aria-label="Language"><a href="/" hreflang="nl" lang="nl">NL</a><span aria-current="true">EN</span></div>
       <a class="btn btn-sm" href="#waitlist">Waitlist</a>
     </nav>
@@ -45,131 +47,218 @@
 
   <section class="hero">
     <div class="wrap">
-      <div class="slogan reveal"><span class="dot"></span>Rules made clear. Futures made possible.</div>
-      <h1 class="reveal">The rules are complex. <span class="soft">Your next move doesn't have to be.</span></h1>
-      <p class="lead reveal">Know what applies. See what's coming. Act with confidence.</p>
-      <div class="actions reveal">
-        <a class="btn" href="#waitlist">Join the waitlist <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="#products">Explore the products</a>
+      <div class="slogan reveal" lang="en"><span class="dot"></span>Rules made clear. Futures made possible.</div>
+      <div class="hero-grid">
+        <h1 class="reveal">The distance is great. <span class="soft">Your next move doesn’t have to be.</span></h1>
+        <div class="reveal">
+          <p class="lead">Know what applies. See where opportunity lies. Act with confidence.</p>
+          <p class="sub">Direct answers to your questions about business between the Netherlands and Canada, the United States and Mexico. With AI, combined with strategic advice and local knowledge.</p>
+          <div class="actions">
+            <a class="btn" href="#demo">Try the mini demo</a>
+            <a class="btn btn-ghost" href="#waitlist">Join the waitlist</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="demo-section" aria-label="Product example">
+  <section class="demo-section" id="demo" aria-label="Mini demo of the Trade Assistant">
     <div class="wrap">
-      <div class="demo reveal">
-        <div class="demo-bar">
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="tabs" role="tablist">
-            <button class="tab" role="tab" data-key="trade" aria-selected="true">Trade Assistant</button>
-            <button class="tab" role="tab" data-key="radar" aria-selected="false">Regulatory Radar</button>
+      <div class="console">
+        <div class="con-bar">
+          <div class="seg" role="group" aria-label="Trade direction">
+            <button type="button" data-dir="out" aria-pressed="true">From the Netherlands</button>
+            <button type="button" data-dir="in" aria-pressed="false">To the Netherlands</button>
           </div>
-          <span class="demo-tag">Example</span>
+          <span class="con-tag">Trade Assistant, mini demo with fixed examples</span>
         </div>
-        <div class="demo-body split">
-          <div class="visual mode-trade" aria-hidden="true"><canvas></canvas><ul class="timeline"></ul><div class="vis-cap"></div></div>
-          <div class="chat" aria-live="polite">
-          <div class="ask"><span class="who" aria-hidden="true">You</span><span class="q">We want to import wooden garden furniture from Vietnam. What do we need to arrange?</span></div>
-          <div class="answer">
-            <div class="status done"><span class="spinner" aria-hidden="true"></span><span class="st">3 points found · sources checked on 20 Dec 2026</span></div>
-            <div class="items">
-              <div class="item show"><span class="num">1</span><div><h4>Deforestation Regulation (EUDR) <span class="when">From 30 Dec 2026</span></h4><p>Timber falls under the EUDR. You file a due diligence statement before the furniture is placed on the EU market, including the geolocation of the harvest.</p><span class="src">Regulation (EU) 2023/1115</span> <span class="src">amended Dec 2025</span></div></div>
-              <div class="item show"><span class="num">2</span><div><h4>Tariff and origin</h4><p>With valid proof of origin, the preferential rate under the EU-Vietnam trade agreement may apply. Check the correct CN code first.</p><span class="src">EU-Vietnam trade agreement</span> <span class="src">TARIC</span></div></div>
-              <div class="item show"><span class="num">3</span><div><h4>Documents per shipment</h4><p>Commercial invoice, packing list, proof of origin and the reference number of your EUDR statement in the customs declaration.</p><span class="src">Dutch Customs</span> <span class="src">Regulation (EU) 2023/1115, art. 26</span></div></div>
+        <div class="con-body">
+          <div class="map">
+            <canvas aria-hidden="true"></canvas>
+            <div class="map-top" role="group" aria-label="Choose a country">
+              <button type="button" data-country="124" aria-pressed="false">Canada</button>
+              <button type="button" data-country="840" aria-pressed="false">United States</button>
+              <button type="button" data-country="484" aria-pressed="true">Mexico</button>
             </div>
+            <div class="tip" aria-hidden="true"></div>
+            <div class="map-foot"><b aria-live="polite"></b><span>Central and South America to follow later</span></div>
+          </div>
+          <div class="talk">
+            <div class="chips" role="group" aria-label="Sector">
+            <button type="button" data-sector="agri" aria-pressed="true">Agriculture and food</button>
+            <button type="button" data-sector="energy" aria-pressed="false">Energy</button>
+            <button type="button" data-sector="industry" aria-pressed="false">Industry</button>
+            <button type="button" data-sector="trade" aria-pressed="false">Trade and logistics</button>
+            <button type="button" data-sector="water" aria-pressed="false">Water and climate</button>
+            <button type="button" data-sector="health" aria-pressed="false">Health and life sciences</button>
+            <button type="button" data-sector="tech" aria-pressed="false">Technology</button>
+            </div>
+            <p class="question"></p>
+            <div class="layers" role="tablist" aria-label="Three layers of the answer">
+              <button type="button" role="tab" id="layer-ai" aria-controls="panel" data-layer="ai" aria-selected="true">Direct answer</button>
+              <button type="button" role="tab" id="layer-advice" aria-controls="panel" data-layer="advice" aria-selected="false">Strategic advice</button>
+              <button type="button" role="tab" id="layer-local" aria-controls="panel" data-layer="local" aria-selected="false">Local knowledge</button>
+            </div>
+            <div class="panel" id="panel" role="tabpanel"><noscript><p>Enable JavaScript to use the mini demo.</p></noscript></div>
+            <p class="note"></p>
+            <form class="own" novalidate>
+              <input type="text" maxlength="400" aria-label="Your own question" placeholder="What is your question?">
+              <button class="btn btn-sm" type="submit">Send us your question</button>
+            </form>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="approach">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="kicker" data-n="01">Approach</div>
+        <h2>Direct answers, strategic advice and local knowledge.</h2>
+        <p class="intro">Much of the information on countries and rules is public but scattered. We bring it together and translate it into what your organisation can do.</p>
+      </div>
+      <div class="three">
+        <div class="reveal">
+          <h3>Direct answers with AI</h3>
+          <p>Ask your question in your own words. The Trade Assistant shows which opportunities exist, which rules and tariffs apply and what the first step is.</p>
+          <button type="button" class="linkbtn" data-open-layer="ai">See an answer</button>
         </div>
-        <div class="demo-foot"><span>Every answer with source and date.</span><span>Illustrative example. A tool, not legal advice.</span></div>
+        <div class="reveal">
+          <h3>Strategic advice</h3>
+          <p>Which market first, by which route and on what budget? Drawing on experience in strategy and organisational consulting, we weigh the options with you and turn the chosen direction into a plan.</p>
+          <button type="button" class="linkbtn" data-open-layer="advice">See the advisory questions</button>
+        </div>
+        <div class="reveal">
+          <h3>Local knowledge</h3>
+          <p>Business works differently in every country. We have first-hand experience and contacts in Mexico, and work in Dutch, English and Spanish. In Canada and the United States we are building the network step by step.</p>
+          <button type="button" class="linkbtn" data-open-layer="local">See the local knowledge</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="mission section soft" id="mission">
-    <div class="wrap mission-grid">
-      <div class="reveal">
-        <div class="kicker" data-n="01">Mission</div>
-        <p class="big">Making rules clear. <span class="soft">And turning them into concrete steps.</span></p>
-      </div>
-      <div class="rest reveal">
-        <p>Buuren.AI helps organisations in a world full of regulation, guidelines, bureaucracy and paperwork. With smart technology we make rules understandable and translate them into concrete steps.</p>
-        <p>So time goes to what really matters.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="products">
+  <section class="section" id="sectors">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker" data-n="02">Business</div>
-        <h2>Two AI tools for organisations.</h2>
-        <p class="intro">Use them separately or together, at a discount. Both are in development: join the waitlist for early access and a say in what we build first.</p>
+        <div class="kicker" data-n="02">Who it is for</div>
+        <h2>For organisations that want to trade, in both directions.</h2>
+        <p class="intro">For companies, entrepreneurs and institutions, especially those without their own people on the ground. For example:</p>
       </div>
-
-      <div class="products">
-        <article class="card product reveal">
-          <div class="label">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span>
-            <span>International</span>
-          </div>
-          <h3>Trade Assistant</h3>
-          <div class="en" lang="nl">Handelsassistent</div>
-          <p>International business made easier. Tell us what you trade and where, and see which rules apply per country, sector and product.</p>
-          <ul class="ticks">
-            <li>Rules, tariffs and rules of origin per country and product</li>
-            <li>Required documents, certificates and permits</li>
-            <li>Import and export, and projects on location</li>
-            <li>Within and outside the EU</li>
+      <div class="routes reveal">
+        <div>
+          <h3>From the Netherlands</h3>
+          <ul>
+            <li>A cheese producer interested in Mexican supermarkets</li>
+            <li>A machine builder looking for a distributor in the US</li>
+            <li>A wholesaler that wants to import ceramics from Mexico</li>
+            <li>A university looking for a partner in Canada</li>
           </ul>
-          <a class="btn btn-ghost" href="#waitlist" data-interest="Handelsassistent">Waitlist Trade Assistant <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
-
-        <article class="card product reveal">
-          <div class="label">
-            <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
-            <span>National and international</span>
-          </div>
-          <h3>Regulatory Radar</h3>
-          <div class="en" lang="nl">Regelgevingsradar</div>
-          <p>See in time which laws, regulations, guidelines and standards are coming your way, and what you need to do.</p>
-          <ul class="ticks">
-            <li>An overview of what applies to your organisation today</li>
-            <li>Alerts on new and amended rules, with effective dates</li>
-            <li>Concrete actions per change, in plain language</li>
-            <li>Supports compliance teams, for organisations of any size</li>
+        </div>
+        <div>
+          <h3>From North America</h3>
+          <ul>
+            <li>A Mexican avocado grower looking for an importer</li>
+            <li>A Canadian manufacturer looking for a Dutch supplier</li>
+            <li>An American company entering the EU through the Netherlands</li>
+            <li>A Mexican research institute seeking water management expertise</li>
           </ul>
-          <p class="fine">Standards such as ISO too: which ones are relevant and when they change. The standard text itself is available from the publisher.</p>
-          <a class="btn btn-ghost" href="#waitlist" data-interest="Regelgevingsradar">Waitlist Regulatory Radar <span class="arrow" aria-hidden="true">→</span></a>
-        </article>
+        </div>
       </div>
-
-      <div class="bundle reveal">
-        <span><strong>Need both?</strong> The Trade Assistant and the Regulatory Radar cost less together.</span>
-        <a class="btn btn-sm" href="#waitlist" data-interest="Both">Sign up for both</a>
+      <div class="sectors reveal">
+        <h3>Choose your sector and see an example</h3>
+        <button type="button" data-open-sector="agri"><b>Agriculture and food</b><span>Horticulture, precision farming, food processing, agri-logistics</span><i aria-hidden="true">→</i></button>
+        <button type="button" data-open-sector="energy"><b>Energy</b><span>Solar, wind, storage, hydrogen, offshore</span><i aria-hidden="true">→</i></button>
+        <button type="button" data-open-sector="industry"><b>Industry</b><span>Machinery, automotive, aerospace, electronics, nearshoring</span><i aria-hidden="true">→</i></button>
+        <button type="button" data-open-sector="trade"><b>Trade and logistics</b><span>Wholesale, e-commerce, ports, transport and distribution</span><i aria-hidden="true">→</i></button>
+        <button type="button" data-open-sector="water"><b>Water and climate</b><span>Water treatment, coastal protection, circular economy</span><i aria-hidden="true">→</i></button>
+        <button type="button" data-open-sector="health"><b>Health and life sciences</b><span>Medical devices, digital health, pharmaceuticals</span><i aria-hidden="true">→</i></button>
+        <button type="button" data-open-sector="tech"><b>Technology</b><span>Software, fintech, automation, high-tech systems</span><i aria-hidden="true">→</i></button>
       </div>
     </div>
   </section>
 
-
-  <section class="section soft" id="principles">
+  <section class="section" id="plans">
     <div class="wrap">
       <div class="reveal">
-        <div class="kicker" data-n="03">Principles</div>
-        <h2>Reliable, not just smart.</h2>
+        <div class="kicker" data-n="03">Plans and advice</div>
+        <h2>Start with a subscription. Add advice when you need it.</h2>
+        <p class="intro">The platform is in development. These are the intended plans.</p>
+      </div>
+      <div class="plans reveal">
+        <div class="plan">
+          <h3>Introduction</h3>
+          <div class="price">Free</div>
+          <p class="for">To explore the possibilities</p>
+          <ul class="ticks">
+            <li>Interactive map</li>
+            <li>Basic profile of the three countries</li>
+            <li>Three questions to the assistant</li>
+          </ul>
+          <a class="btn btn-ghost" href="#waitlist" data-interest="assistant">Sign up</a>
+        </div>
+        <div class="plan">
+          <h3>Entrepreneur</h3>
+          <div class="price">€99 <small>per month</small></div>
+          <p class="for">For 1 user</p>
+          <ul class="ticks">
+            <li>Canada, the US and Mexico, all sectors</li>
+            <li>Tailored step-by-step plans</li>
+            <li>Alerts when things change</li>
+          </ul>
+          <a class="btn" href="#waitlist" data-interest="assistant">Sign up</a>
+        </div>
+        <div class="plan">
+          <h3>Organisation</h3>
+          <div class="price">€249 <small>per month</small></div>
+          <p class="for">For 5 users</p>
+          <ul class="ticks">
+            <li>Everything in Entrepreneur</li>
+            <li>Shared files</li>
+            <li>An advisory session every quarter</li>
+          </ul>
+          <a class="btn btn-ghost" href="#waitlist" data-interest="assistant">Sign up</a>
+        </div>
+      </div>
+      <p class="fine">Intended prices, excluding VAT. They may change before the platform launches.</p>
+
+      <div class="advice reveal">
+        <div>
+          <h3>Strategic advice</h3>
+          <p>For organisations that want to substantiate a decision or enter a market.</p>
+          <a class="btn btn-ghost" href="#waitlist" data-interest="advice">Ask about the options</a>
+        </div>
+        <dl>
+          <div><dt>Opportunity scan</dt><dd>The most promising country for your organisation and advice on the first step.</dd></div>
+          <div><dt>Market entry plan</dt><dd>A detailed plan for one country, with potential customers or partners and a budget.</dd></div>
+          <div><dt>Guidance</dt><dd>A dedicated contact during execution.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mission">
+    <div class="wrap">
+      <div class="mission-grid">
+        <div class="reveal">
+          <div class="kicker" data-n="04">Mission</div>
+          <p class="big">Making rules and markets clear. <span class="soft">And turning them into concrete steps.</span></p>
+        </div>
+        <div class="rest reveal">
+          <p>Buuren.AI helps organisations in a world full of regulation, guidelines, bureaucracy and paperwork. With smart technology we make rules and markets understandable and translate them into concrete steps.</p>
+          <p>So time goes to what really matters.</p>
+        </div>
       </div>
       <div class="principles">
         <div class="principle reveal">
-          <div class="n">01</div>
           <h3>Always with source and date</h3>
-          <p>Every answer links to the official source and shows when it was checked, so you can verify everything yourself.</p>
+          <p>In the platform, every answer links to the official source and shows when it was checked, so you can verify everything yourself.</p>
         </div>
         <div class="principle reveal">
-          <div class="n">02</div>
           <h3>A tool, not legal advice</h3>
           <p>The tools give overview and direction. For doubts or major decisions, a specialist remains the right person to ask.</p>
         </div>
         <div class="principle reveal">
-          <div class="n">03</div>
           <h3>Privacy under the GDPR</h3>
           <p>Our products process your data within the EU. We handle it with care and never sell it.</p>
         </div>
@@ -180,17 +269,18 @@
   <section class="section" id="waitlist">
     <div class="wrap waitlist">
       <div class="reveal">
-        <div class="kicker" data-n="04">Waitlist</div>
+        <div class="kicker" data-n="05">Waitlist</div>
         <h2>Be the first in.</h2>
-        <p class="intro">Sign up and we'll let you know when you can start.</p>
+        <p class="intro">Sign up and we’ll let you know when you can start.</p>
         <ul class="perks">
           <li>Early access to the first version</li>
-          <li>A say in which rules and countries we cover first</li>
+          <li>A say in which sectors and questions we cover first</li>
           <li>No spam, unsubscribe any time</li>
         </ul>
       </div>
       <form class="card form reveal" name="waitlist-en" method="POST" action="/en/thanks.html" data-netlify="true" netlify-honeypot="website">
         <input type="hidden" name="form-name" value="waitlist-en">
+        <input type="hidden" name="demo" value="">
         <p class="hidden"><label>Leave empty <input name="website"></label></p>
         <div class="row">
           <div>
@@ -209,17 +299,17 @@
         <fieldset>
           <legend>Interested in</legend>
           <div class="choices">
-            <label class="choice"><input type="radio" name="interest" value="Handelsassistent" required><span>Trade Assistant</span></label>
-            <label class="choice"><input type="radio" name="interest" value="Regelgevingsradar"><span>Regulatory Radar</span></label>
-            <label class="choice"><input type="radio" name="interest" value="Both"><span>Both</span></label>
+            <label class="choice"><input type="checkbox" name="assistant" value="yes"><span>Trade Assistant</span></label>
+            <label class="choice"><input type="checkbox" name="advice" value="yes"><span>Strategic advice</span></label>
           </div>
         </fieldset>
+        <p class="carry" hidden></p>
         <div>
-          <label for="rules">Which rules are on your mind? <span class="opt">(optional)</span></label>
-          <textarea id="rules" name="rules" rows="3" placeholder="For example: exporting to the US, EUDR, ISO 27001"></textarea>
+          <label for="question">Your plan or question <span class="opt">(optional)</span></label>
+          <textarea id="question" name="question" rows="3" placeholder="For example: we want to export cheese to Mexico"></textarea>
         </div>
         <label class="check"><input type="checkbox" name="consent" value="yes" required> I agree to the&nbsp;<a href="/en/privacy.html">privacy statement</a>.</label>
-        <button class="btn" type="submit">Join the waitlist <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="btn" type="submit">Join the waitlist</button>
       </form>
     </div>
   </section>
@@ -231,13 +321,13 @@
     <div class="foot">
       <div>
         <img src="/assets/logo.svg" alt="Buuren.AI" width="101" height="16">
-        <div class="slogan-foot">Rules made clear. Futures made possible.</div>
+        <div class="slogan-foot" lang="en">Rules made clear. Futures made possible.</div>
       </div>
       <div>
-        <h4>Products</h4>
+        <h4>What we offer</h4>
         <ul>
-          <li><a href="#products">Trade Assistant</a></li>
-          <li><a href="#products">Regulatory Radar</a></li>
+          <li><a href="#demo">Trade Assistant</a></li>
+          <li><a href="#plans">Strategic advice</a></li>
         </ul>
       </div>
       <div>
