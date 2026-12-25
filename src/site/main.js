@@ -112,7 +112,7 @@ const talk = form.elements.call; function sendAs() { const b = $('button[type=su
 talk.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
   const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
-  if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
+  $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
 { const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }

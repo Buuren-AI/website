@@ -9,6 +9,7 @@ const LANDS = Object.keys(C.countries), SECTS = Object.keys(D.SECTORS), SAIL = 6
 const ICON = {
   agri: 'M12 21V10M12 14c-4.5 0-7-2.5-7-7 4.5 0 7 2.5 7 7ZM12 11c0-4 2-6.5 7-7 0 4.5-2.5 7-7 7Z', energy: 'M13 3 5 14h6l-1 7 8-11h-6l1-7Z', industry: 'M3 20V9l6 4V9l6 4V4h5v16H3ZM8 17h1M12 17h1M16 17h1',
   trade: 'M3 7h18v11H3zM7 7v11M12 7v11M17 7v11', water: 'M12 3c4 5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2-6 6-11Z', health: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z', tech: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z',
   swap: 'M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4'
 };
 
@@ -55,7 +56,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
       const todo = el('div', 'todo'), h = el('h3', '', t(T.todo)), cnt = el('span', 'cnt'), steps = T[st.dir === 'out' ? 'stepsOut' : 'stepsIn'], key = i => [st.c, st.s, st.dir, i].join();
       const tally = () => { const n = steps.filter((_, i) => done.has(key(i))).length; cnt.textContent = t(T.done).replace('{n}', n).replace('{m}', steps.length); todo.style.setProperty('--n', n / steps.length); }; h.append(cnt); todo.append(h, el('div', 'pr'));
       steps.forEach((x, i) => { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = done.has(key(i)); c.onchange = () => { c.checked ? done.add(key(i)) : done.delete(key(i)); keep.set('stappen', [...done]); tally(); }; l.append(c, el('span', '', t(x))); todo.append(l); }); tally();
-      const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(T.ownP)), el('button', 'btn main', t(C.call), () => give(true)));
+      const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(st.s === 'other' ? T.ownO : T.ownP)), el('button', 'btn main', t(C.call), () => give(true)));
       rest.append(chk, todo, own, el('p', 'foot', t(T.foot)));
       return [head(), secs, rest, tools()];
     },
@@ -72,7 +73,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
   const give = call => { const k = { c: st.c, s: st.s, dir: st.dir }; close(false); history.replaceState({}, '', root + '#aan-boord'); toForm(k, call); };
   function head() {
     const h = el('div', 'phead'), a = answer(L, st.c, st.s, st.dir), r = el('h2'), b = el('span', 'to'), sw = el('button', 'swap', null, () => { st.dir = st.dir === 'out' ? 'in' : 'out'; sail(); }); sw.append(icon('swap')); sw.setAttribute('aria-label', t(T.swap)); sw.title = t(T.swap);
-    b.append(el('i', 'arr'), to()); r.append(el('span', '', from()), b); const meta = el('p', 'meta'); meta.append(el('b', '', t(T.sample)), ` ${t(T.date)}. ${t(T.honest)}`);
+    b.append(el('i', 'arr'), to()); r.append(el('span', '', from()), b); const meta = el('p', 'meta'); meta.append(el('b', '', t(T.sample)), ` ${t(T.date)}. ${t(T.honest)}${st.s === 'other' ? ' ' + t(T.broad) : ''}`);
     const acts = el('div', 'acts'), share = el('button', 'txtb', t(T.share), async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { const i = el('textarea'); i.value = location.href; document.body.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } share.textContent = ok ? t(T.shared) : location.href; setTimeout(() => { share.textContent = t(T.share); }, ok ? 2200 : 9000); }); share.setAttribute('aria-live', 'polite');
     acts.append(el('button', 'txtb', t(T.compare), () => change({ compare: true, focus: null })), share, el('button', 'txtb', t(T.print), () => print()));
     h.append(el('p', 'lab', `${t(T.plan)}, ${a.sector.toLowerCase()}`), sw, r, el('p', 'pq', a.question), meta, acts); return h;
@@ -113,10 +114,10 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
     },
     tick(dt) { if (!st.on || !world) return; if (st.phase === 'vaar') { st.t = Math.min(1, st.t + dt / SAIL); reveal(); if (st.t >= 1) arrive(); } sync(); },
     place(scr) {
-      if (!st.on) return; const ph = phone(), lim = ph ? 0 : work.offsetWidth + 20;
+      if (!st.on) return; const ph = phone(), lim = ph ? 0 : work.offsetWidth + 20, sheet = ph ? work.getBoundingClientRect().top - 22 : 1e4;
       for (const p of pins) {
         let o = 0; if (p.land) o = st.phase === 'kies' || st.compare && innerWidth - lim > 560 ? 1 : 0; else if (st.phase !== 'kies' && !st.compare) { world.piece(p.i, p.pos); p.pos.y = p.i === 4 ? 6 : 10.5 * (world.demo.ps || 1); o = st.phase === 'plan' || st.t >= world.STOPS[p.i] - .02 ? 1 : 0; }
-        if (o) { world.project(p.pos, scr); const w = (p.w ||= p.e.offsetWidth) / 2 + 8, x = Math.min(innerWidth - w, Math.max(lim + w, scr.x)); if (!scr.on || Math.abs(x - scr.x) > 90 || ph && scr.y > innerHeight * .42) o = 0; else p.e.style.transform = `translate(${x.toFixed(1)}px,${scr.y.toFixed(1)}px) translate(-50%,${p.land ? '-50%' : '-100%'})`; }
+        if (o) { world.project(p.pos, scr); const w = (p.w ||= p.e.offsetWidth) / 2 + 8, x = Math.min(innerWidth - w, Math.max(lim + w, scr.x)); if (!scr.on || Math.abs(x - scr.x) > 90 || scr.y > sheet) o = 0; else p.e.style.transform = `translate(${x.toFixed(1)}px,${scr.y.toFixed(1)}px) translate(-50%,${p.land ? '-50%' : '-100%'})`; }
         p.e.style.visibility = o ? 'visible' : 'hidden'; p.e.classList.toggle('on', p.land ? p.land === st.c || p.land === 'nld' : p.i === st.focus);
       }
     }
