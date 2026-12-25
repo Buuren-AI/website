@@ -8,12 +8,15 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L];
 const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25; // liggende telefoon krijgt de indeling met tekst naast het beeld
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+/* /demo/ bewaart de rest van de site in een <template>, zodat de pagina zelf alleen over de demo gaat */
+const tpl = $('template#site'), site = tpl ? [...tpl.content.children] : []; tpl?.replaceWith(tpl.content);
 const secs = $$('.ch'), root = L ? '/en/' : '/', LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* opslag staat uit: dan zonder */ } } };
 /* staat 'verminder beweging' aan op het toestel, dan is alles stil. Dat staat er dan bij, met een knop om de beweging voor dit bezoek toch aan te zetten */
 const calmOS = matchMedia('(prefers-reduced-motion:reduce)').matches, reduced = calmOS && !keep.get('beweging'); document.documentElement.classList.toggle('move', !reduced);
 if (calmOS) { const b = el('button', 'txtb motion', t(reduced ? C.motionOn : C.motionOff)); b.type = 'button'; b.onclick = () => { keep.set('beweging', reduced ? 1 : null); location.reload(); }; $('.hero .acts')?.append(b); }
+const flatAsked = /[?&]3d=0/.test(location.search); // de demo schrijft het adres straks over
 let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null, planQ = '';
 
 /* ---- scroll naar scène ---- */
@@ -126,7 +129,8 @@ form.addEventListener('submit', async e => {
 });
 
 /* ---- demo ---- */
-const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) talk.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); } });
+let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in de demo zit
+const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) talk.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
   if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();
@@ -153,7 +157,7 @@ function paint(p) {
   if (land && Math.abs(p - MAP) > .5) setLand(null);
 }
 function place(p) {
-  const ph = phone(), near = 1 - (Math.abs(p - MAP) - .1) * 5, lim = ph ? 0 : ($('.panel').offsetWidth || 0) + 16, low = innerHeight * (ph ? .42 : .9), roof = ph && !land && near > -1 ? intro.getBoundingClientRect().top - 26 : 1e4;
+  const ph = phone(), near = 1 - (Math.abs(p - MAP) - .1) * 5, lim = ph ? 0 : ($('.panel')?.offsetWidth || 0) + 16, low = innerHeight * (ph ? .42 : .9), roof = ph && !land && near > -1 ? intro.getBoundingClientRect().top - 26 : 1e4;
   for (const q of pins) {
     let o = 0;
     if (demo.on) o = 0; else if (q.berg) o = clamp(1 - Math.abs(p - 2.02) * 2.6); else if (q.s) o = q.c === land ? clamp(near) * (pick && pick.s !== q.s ? 0 : 1) : 0; else o = land ? 0 : clamp(1 - Math.abs(p - MAP) * 2.6);
@@ -167,11 +171,13 @@ addEventListener('hashchange', () => follow(location.hash)); addEventListener('r
 new ResizeObserver(measure).observe(document.body); document.body.classList.add('js');
 addEventListener('scroll', () => { if (!world) paint(cur = target = progress(scrollY)); }, { passive: true });
 
+if (site.length) { hold = document.createComment('site'); site[0].before(hold); site.forEach(x => x.remove()); }
+
 /* ---- 3D: pas laden als het apparaat het aankan; anders dezelfde reis met stilstaande beelden ---- */
 const flat = () => { nogl = true; world = null; document.body.classList.remove('lost', 'ready'); document.body.classList.add('nogl'); still(); };
 (async () => {
   const cv = $('#sea'), fell = () => (keep.get('uitval') || []).filter(x => Date.now() - x < 9e4), small = innerWidth < 861 || (navigator.hardwareConcurrency || 8) < 4 || fell().length > 0;
-  if (!('WebGL2RenderingContext' in window) || fell().length > 2 || navigator.connection?.saveData || /[?&]3d=0/.test(location.search)) return flat();
+  if (!('WebGL2RenderingContext' in window) || fell().length > 2 || navigator.connection?.saveData || flatAsked) return flat();
   const { createWorld } = await import('../world/index.js');
   await document.fonts?.load('500 60px "Red Hat Display"').catch(() => { });
   const W = await createWorld(cv, { small, reduced, words: C.oceans.map(t) }); world = W; W.land = land; W.pick = pick; W.dir = dir === 'out' ? 1 : -1;

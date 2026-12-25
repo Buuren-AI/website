@@ -28,9 +28,16 @@ Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull
 
 ## De demo
 
-De demo draait in dezelfde 3D-wereld als de homepage: `src/site/demo.js` (schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
+De demo draait in dezelfde 3D-wereld als de homepage: `src/site/choose.js` (keuzescherm, staat ook als html in de pagina), `src/site/demo.js` (overige schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
 
 ## Hosting
 
 Netlify, gekoppeld aan deze repo. Instellingen: build command leeg, publish directory `public` (staat ook in `netlify.toml`).
 Domein buuren.ai via externe DNS bij Dynadot (A `@` naar 75.2.60.5, CNAME `www` naar het Netlify-adres).
+
+## Vindbaarheid
+
+- Titels, omschrijvingen en koppen staan in `copy.js`. De rode labels (`c2k`, `c6k`, `cdk`) horen bij de kop en noemen het onderwerp in gewone zoektaal.
+- `/demo/` heeft een eigen hoofdkop en tekst. De rest van de site zit daar in een `<template>` en komt pas terug als de demo dichtgaat, zodat de twee pagina's niet hetzelfde zijn.
+- `page.mjs` zet de bedrijfsgegevens als schema.org-gegevens in de pagina. Zet het platform en de prijzen er pas bij als ze echt te koop zijn.
+- `public/sitemap.xml` en de kop van de privacypagina's worden met de hand bijgehouden.

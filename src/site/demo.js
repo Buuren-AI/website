@@ -4,22 +4,16 @@
 import { COPY as C } from './copy.js';
 import { DATA as D } from './data.js';
 import { answer } from './answer.js';
+import { LANDS, SECTS, chooser, icon as ico } from './choose.js';
 
-const LANDS = Object.keys(C.countries), SECTS = Object.keys(D.SECTORS), SAIL = 6.5; // seconden varen
-const ICON = {
-  agri: 'M12 21V10M12 14c-4.5 0-7-2.5-7-7 4.5 0 7 2.5 7 7ZM12 11c0-4 2-6.5 7-7 0 4.5-2.5 7-7 7Z', energy: 'M13 3 5 14h6l-1 7 8-11h-6l1-7Z', industry: 'M3 20V9l6 4V9l6 4V4h5v16H3ZM8 17h1M12 17h1M16 17h1',
-  trade: 'M3 7h18v11H3zM7 7v11M12 7v11M17 7v11', water: 'M12 3c4 5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2-6 6-11Z', health: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z', tech: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
-  other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z',
-  swap: 'M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4'
-};
-
+const SAIL = 6.5; // seconden varen
 const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25;
 
-export function makeDemo({ L, root, reduced, keep, toForm }) {
-  const T = C.demo, t = a => a[L].replace(/€ /g, '€\u00a0'), app = document.getElementById('app'), work = app.querySelector('.work'), marks = document.getElementById('marks'), lg = app.querySelector('.lg'), lgBase = lg.getAttribute('href');
+export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
+  const T = C.demo, t = a => a[L].replace(/€ /g, '€\u00a0'), app = document.getElementById('app'), work = app.querySelector('.work'), marks = document.getElementById('marks'), lg = app.querySelector('.lg'), lgBase = lg.getAttribute('href'), H = document.body.classList.contains('demo') ? 'h1' : 'h2'; // op /demo/ zelf is dit de hoofdkop
   const st = { on: false, c: 'mex', s: 'agri', dir: 'out', phase: 'kies', t: 0, focus: null, compare: false }, done = new Set(keep.get('stappen') || []);
   const el = (tag, cls, txt, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (on) { e.type = 'button'; e.onclick = on; } return e; };
-  const icon = k => { const s = document.createElement('span'); s.className = 'ic'; s.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`; return s; };
+  const parse = html => { const x = document.createElement('template'); x.innerHTML = html; return [...x.content.children]; };
   let world = null, pins = [], back = null, shown = null;
   const nl = t(C.nl), from = (d = st.dir) => d === 'out' ? nl : t(C.countries[st.c]), to = (d = st.dir) => d === 'out' ? t(C.countries[st.c]) : nl;
   const the = x => /^(Verenigde|United|Netherlands)/.test(x) ? t(['de ', 'the ']) + x : x;
@@ -33,15 +27,9 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
   const change = (o, focus) => { Object.assign(st, o); render(); if (focus) work.querySelector(focus)?.focus({ preventScroll: true }); };
   const views = {
     kies() {
-      const group = (i, cls, items) => { const w = el('div', 'stap'), h = el('p', 'lab', null), g = el('div', cls); h.append(el('b', '', i + 1), document.createTextNode(t(T.steps[i]))); h.id = 'stap' + i; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', h.id); g.append(...items); w.append(h, g); return w; };
-      const opt = (key, txt, on, sel, cls = '') => { const b = el('button', cls, null, on); b.dataset.k = key; b.setAttribute('aria-pressed', sel); if (D.SECTORS[key]) b.append(icon(key)); b.append(el('span', '', txt)); return b; };
-      const q = el('blockquote'); q.append(el('span', 'lab', t(T.q)), el('p', '', answer(L, st.c, st.s, st.dir).question));
-      const foot = el('div', 'tools'); foot.append(el('button', 'btn big main go', t(T.go), sail));
-      const way = d => { const b = opt(d, '', () => change({ dir: d }, `[data-k=${d}]`), st.dir === d), s = b.lastChild; s.append(from(d), el('i', 'arr'), to(d)); return b; };
-      return [el('h2', '', t(T.h)),
-        group(0, 'lands', LANDS.map(k => { const b = opt(k, t(C.countries[k]), () => change({ c: k }, `[data-k=${k}]`), st.c === k, k); b.onpointerenter = () => world && (world.hover = k); b.onpointerleave = () => world && (world.hover = null); return b; })),
-        group(1, 'ways', ['out', 'in'].map(way)),
-        group(2, 'secs', SECTS.map(k => opt(k, t(D.SECTORS[k]), () => change({ s: k }, `[data-k=${k}]`), st.s === k))), q, foot];
+      const out = parse(chooser(L, st, H)), q = x => out.flatMap(e => [...e.querySelectorAll(x)]);
+      for (const b of q('[data-k]')) { const k = b.dataset.k, land = LANDS.includes(k); b.onclick = () => change(land ? { c: k } : SECTS.includes(k) ? { s: k } : { dir: k }, `[data-k=${k}]`); if (land) { b.onpointerenter = () => world && (world.hover = k); b.onpointerleave = () => world && (world.hover = null); } }
+      q('.go')[0].onclick = sail; return out;
     },
     /* het plan verschijnt onderdeel voor onderdeel terwijl het schip vaart */
     plan() {
@@ -67,12 +55,12 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
         for (const [h, p, w] of [a.opp, a.tariff, a.req]) { const d = el('div'), hh = el('b', '', h); if (w) hh.append(el('em', '', w)); d.append(hh, el('p', '', p)); x.append(d); }
         x.append(c === st.c ? el('span', 'now', t(T.now)) : el('button', 'btn line', `${t(st.dir === 'out' ? T.choose : T.chooseIn)} ${the(a.country)}`, () => { st.c = c; sail(); })); x.onpointerenter = () => world && (world.hover = c); x.onpointerleave = () => world && (world.hover = null); g.append(x);
       }
-      return [el('button', 'bk', t(T.cmpBack), () => change({ compare: false })), el('h2', '', t(T.cmpH)), el('p', 'pq', `${t(D.SECTORS[st.s])}, ${t(C[st.dir]).toLowerCase().replace(/nederland|netherlands/, x => x[0].toUpperCase() + x.slice(1))}`), g, el('p', 'foot', t(T.foot))];
+      return [el('button', 'bk', t(T.cmpBack), () => change({ compare: false })), el(H, '', t(T.cmpH)), el('p', 'pq', `${t(D.SECTORS[st.s])}, ${t(C[st.dir]).toLowerCase().replace(/nederland|netherlands/, x => x[0].toUpperCase() + x.slice(1))}`), g, el('p', 'foot', t(T.foot))];
     }
   };
   const give = call => { const k = { c: st.c, s: st.s, dir: st.dir }; close(false); history.replaceState({}, '', root + '#aan-boord'); toForm(k, call); };
   function head() {
-    const h = el('div', 'phead'), a = answer(L, st.c, st.s, st.dir), r = el('h2'), b = el('span', 'to'), sw = el('button', 'swap', null, () => { st.dir = st.dir === 'out' ? 'in' : 'out'; sail(); }); sw.append(icon('swap')); sw.setAttribute('aria-label', t(T.swap)); sw.title = t(T.swap);
+    const h = el('div', 'phead'), a = answer(L, st.c, st.s, st.dir), r = el(H), b = el('span', 'to'), sw = el('button', 'swap', null, () => { st.dir = st.dir === 'out' ? 'in' : 'out'; sail(); }); sw.append(...parse(ico('swap'))); sw.setAttribute('aria-label', t(T.swap)); sw.title = t(T.swap);
     b.append(el('i', 'arr'), to()); r.append(el('span', '', from()), b); const meta = el('p', 'meta'); meta.append(el('b', '', t(T.sample)), ` ${t(T.date)}. ${t(T.honest)}${st.s === 'other' ? ' ' + t(T.broad) : ''}`);
     const acts = el('div', 'acts'), share = el('button', 'txtb', t(T.share), async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { const i = el('textarea'); i.value = location.href; document.body.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } share.textContent = ok ? t(T.shared) : location.href; setTimeout(() => { share.textContent = t(T.share); }, ok ? 2200 : 9000); }); share.setAttribute('aria-live', 'polite');
     acts.append(el('button', 'txtb', t(T.compare), () => change({ compare: true, focus: null })), share, el('button', 'txtb', t(T.print), () => print()));
@@ -100,7 +88,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
     if (k) sail(); else render(); work.focus({ preventScroll: true });
   }
   function close(push = true) {
-    if (!st.on) return; st.on = false; app.hidden = true; shown = null; document.title = t(C.title); document.body.classList.remove('demo'); if (push) history.pushState({}, '', root); sync(); pins.forEach(p => { p.e.style.visibility = 'hidden'; }); if (world) world.hover = null; back?.focus?.({ preventScroll: true });
+    if (!st.on) return; leave(); st.on = false; app.hidden = true; shown = null; document.title = t(C.title); document.body.classList.remove('demo'); if (push) history.pushState({}, '', root); sync(); pins.forEach(p => { p.e.style.visibility = 'hidden'; }); if (world) world.hover = null; back?.focus?.({ preventScroll: true });
   }
   const api = {
     st, open, close, get on() { return st.on; }, get busy() { return st.on && st.phase === 'vaar'; },
