@@ -3,18 +3,21 @@
 import http from 'node:http'; import { readFileSync, existsSync, statSync } from 'node:fs'; import { createRequire } from 'node:module'; import { extname } from 'node:path';
 const { chromium } = createRequire('/')('playwright');
 const root = new URL('../../public', import.meta.url).pathname, ty = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
-let posts = [], accept = true, fails = 0; const missing = new Set();
+const csp = readFileSync(new URL('../../netlify.toml', import.meta.url), 'utf8').match(/Content-Security-Policy = "([^"]+)/)[1]; let posts = [], accept = true, fails = 0; const missing = new Set();
 const srv = http.createServer((q, r) => {
   if (q.method === 'POST') { let b = ''; q.on('data', d => { b += d; }); q.on('end', () => { posts.push([q.url, b]); r.statusCode = accept ? 200 : 404; r.end('x'); }); return; }
   let f = root + q.url.split('?')[0]; if (existsSync(f) && statSync(f).isDirectory()) f += 'index.html'; if (!existsSync(f)) { missing.add(q.url); r.statusCode = 404; return r.end(); }
-  r.setHeader('content-type', ty[extname(f)] || 'application/octet-stream'); r.end(readFileSync(f));
+  r.setHeader('content-type', ty[extname(f)] || 'application/octet-stream'); r.setHeader('content-security-policy', csp);
+  /* net als Netlify: het formulierkenmerk verdwijnt uit de html en form-name komt er (nog eens) bij */
+  if (f.endsWith('.html')) return r.end(readFileSync(f, 'utf8').replace(/<form ([^>]*?) data-netlify="true"( netlify-honeypot="\w+")?([^>]*)>/g, (_, a, h, z) => `<form ${a}${z}><input type="hidden" name="form-name" value="${a.match(/name="([^"]+)/)[1]}">`));
+  r.end(readFileSync(f));
 }).listen(0), url = `http://localhost:${srv.address().port}`;
 const ok = (name, good, info) => { if (!good) fails++; console.log(good ? '  goed ' : '  FOUT ', name, good ? '' : JSON.stringify(info)); };
 const GL = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }, ext = [];
 const stub = () => { const q = []; let n = 1e3; window.requestAnimationFrame = f => (q.push(f), 1); window.step = d => { n += d; q.splice(0).forEach(f => f(n)); }; window.run = k => { for (let i = 0; i < k; i++) step(50); }; };
 async function tab(b, path, { ready = true, raf = true, ...opt } = {}) {
   const cx = await b.newContext({ viewport: { width: 1100, height: 700 }, ...opt }); cx.setDefaultTimeout(8000); const pg = await cx.newPage(); pg.on('pageerror', e => ok('geen scriptfout op ' + path, false, e.message)); pg.on('request', r => { if (!r.url().startsWith(url) && !/^(data|blob)/.test(r.url())) ext.push(r.url()); });
-  if (raf) await pg.addInitScript(stub); await pg.goto(url + path); if (ready) { await pg.waitForFunction('window.__world', null, { polling: 100, timeout: 60000 }); if (raf) await pg.evaluate(() => { __world.frame = () => { }; step(20); }); } return pg;
+  if (raf) await pg.addInitScript(stub); await pg.goto(url + path); if (ready) { await pg.waitForFunction(() => window.__world, null, { polling: 100, timeout: 60000 }); if (raf) await pg.evaluate(() => { __world.frame = () => { }; step(20); }); } return pg;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms)), n = pg => pg.evaluate(async () => { await new Promise(r => setTimeout(r, 40)); run(70); return +document.body.dataset.n; });
 
@@ -31,7 +34,7 @@ async function reis(b, en) { // navigatie, landen, taalwissel
   await pg.evaluate(() => document.querySelector('.go [data-land=usa]').click()); await pg.click('.step.next'); T('Volgende gaat vanuit een land naar de demo', await n(pg) === 7 && await pg.evaluate(() => !document.querySelector('.land').dataset.c));
   await pg.selectOption('.pickf [name=c]', 'can'); await pg.selectOption('.pickf [name=d]', 'in'); await pg.selectOption('.pickf [name=s]', 'health'); await pg.click('.pickf button'); await wait(60); T('keuzekaart opent het juiste plan', pg.url().endsWith('demo/?c=can&s=health&d=in&v=plan'), pg.url());
   await pg.goBack(); await wait(120); T('terugknop sluit de demo', await pg.evaluate(() => document.getElementById('app').hidden && !document.body.classList.contains('demo')));
-  await pg.goto(url + href); await pg.waitForFunction('window.__world', null, { polling: 100 }); await pg.evaluate(() => { __world.frame = () => { }; step(20); });
+  await pg.goto(url + href); await pg.waitForFunction(() => window.__world, null, { polling: 100 }); await pg.evaluate(() => { __world.frame = () => { }; step(20); });
   T('zelfde plek na taalwissel', await pg.evaluate(() => document.querySelector('.land').dataset.c === 'mex' && __world.land === 'mex' && !document.querySelector('.panel.mex .ans').hidden && document.querySelector('.panel.mex [data-dir=in]').getAttribute('aria-pressed') === 'true'));
   await pg.goto(url + (en ? '/en/' : '/') + '#canada'); T('oude link #canada werkt', await pg.evaluate(() => document.querySelector('.land').dataset.c === 'can')); await pg.context().close();
 }
@@ -44,19 +47,31 @@ async function plannen(b, en) { // demo: alle combinaties, adres, stappen, formu
   await pg.click('.phead .txtb >> nth=1'); await wait(60); T('link kopiëren', await pg.evaluate(() => navigator.clipboard.readText()) === pg.url());
   const lg = await pg.getAttribute('#app .lg', 'href'); await pg.click('#app .lg'); await wait(200); T('demo houdt keuzes na taalwissel', pg.url() === url + lg && /c=mex&s=trade&d=in&v=plan/.test(lg) && await pg.evaluate(() => document.querySelectorAll('.stops section').length === 5 && document.querySelector('.todo input:checked') !== null), lg);
   await pg.goBack(); await wait(200); await pg.waitForFunction(() => document.querySelector('.tools .main')); await pg.click('.tools .main'); await wait(120);
-  const f = await pg.evaluate(() => { const F = document.querySelector('form[data-netlify]'); return [F.elements.demo.value, F.elements.assistant.checked, !document.querySelector('.mine').hidden, document.activeElement.id, location.pathname + location.hash]; }); T('koersplan gaat mee naar de wachtlijst', f[0].split(' / ').length === 3 && f[1] && f[2] && f[3] === 'name' && f[4] === P + '#aan-boord', f);
-  posts = []; await pg.click('form[data-netlify] .btn'); T('leeg formulier wordt niet verstuurd', !posts.length); await pg.fill('#name', 'Test'); await pg.fill('#email', 'test@example.com'); await pg.check('[name=consent]');
-  accept = false; await pg.click('form[data-netlify] .btn'); await pg.waitForSelector('.status.bad'); T('geen bevestiging als versturen mislukt', !await pg.$('.thanks') && await pg.inputValue('#email') === 'test@example.com');
-  accept = true; await pg.click('form[data-netlify] .btn'); await pg.waitForSelector('.thanks'); const q = new URLSearchParams(posts.at(-1)[1]); T('bevestiging na ontvangst', (await pg.textContent('.thanks')).includes('test@example.com') && q.get('form-name') === (en ? 'waitlist-en' : 'wachtlijst-nl') && q.get('demo') === f[0] && q.get('consent') === 'ja' && posts.at(-1)[0] === (en ? '/en/thanks.html' : '/bedankt.html'), posts.at(-1)); await pg.context().close();
+  const f = await pg.evaluate(() => { const F = document.querySelector('#aanmelden'); return [F.elements.demo.value, F.elements.assistant.checked, !document.querySelector('.mine').hidden, document.activeElement.id, location.pathname + location.hash]; }); T('koersplan gaat mee naar de wachtlijst', f[0].split(' / ').length === 3 && f[1] && f[2] && f[3] === 'name' && f[4] === P + '#aan-boord', f);
+  posts = []; await pg.click('#aanmelden .btn'); T('leeg formulier wordt niet verstuurd', !posts.length); await pg.fill('#name', 'Test'); await pg.fill('#email', 'test@example.com'); await pg.check('[name=consent]');
+  accept = false; await pg.click('#aanmelden .btn'); await pg.waitForSelector('.status.bad'); T('geen bevestiging als versturen mislukt', !await pg.$('.thanks') && await pg.inputValue('#email') === 'test@example.com');
+  accept = true; await pg.click('#aanmelden .btn'); await pg.waitForSelector('.thanks'); const q = new URLSearchParams(posts.at(-1)[1]); T('bevestiging na ontvangst', (await pg.textContent('.thanks')).includes('test@example.com') && q.get('form-name') === (en ? 'waitlist-en' : 'wachtlijst-nl') && q.get('demo') === f[0] && q.get('consent') === 'ja' && posts.at(-1)[0] === (en ? '/en/thanks.html' : '/bedankt.html'), posts.at(-1)); await pg.context().close();
 }
 async function plat() { // zonder WebGL
   const b = await chromium.launch({ args: ['--disable-gpu', '--disable-3d-apis'] }), pg = await tab(b, '/', { ready: false, raf: false }); await pg.waitForSelector('body.nogl'); const seen = [];
   for (let i = 0; i < 10; i++) { await pg.click('.step.next'); await wait(700); seen.push(await pg.evaluate(() => (document.querySelector('#poster').lastElementChild?.style.backgroundImage || '').match(/still\/([\w-]+)\.jpg/)?.[1])); } ok('zonder 3D: elke scène een eigen beeld', new Set(seen).size === 10 && seen.at(-1) === 'aan-boord', seen);
   await pg.click('#stops a[href="#landen"]'); await wait(700); await pg.click('.go [data-land=usa]'); await wait(200); ok('zonder 3D: land kiezen', await pg.evaluate(() => /usa\.jpg/.test(document.querySelector('#poster').lastElementChild.style.backgroundImage) && !document.querySelector('.panel.usa').inert)); await pg.goto(url + '/demo/'); await pg.click('.go.main'); ok('zonder 3D: demo toont direct het plan', await pg.evaluate(() => document.querySelectorAll('.stops section:not(.wacht)').length === 5 && !document.querySelector('.vaart'))); await b.close();
 }
+async function uitval() { // het toestel trekt de 3D-weergave in: beeld, herstel, opnieuw laden, en pas bij herhaling stilstaand
+  const b = await chromium.launch(GL), pg = await tab(b, '/#mist', { raf: false, viewport: { width: 390, height: 664 } }), cls = c => pg.waitForFunction(k => document.body.classList.contains(k), c, { polling: 100, timeout: 60000 });
+  const lose = () => pg.evaluate(() => { window.oud = 1; window.lx = document.querySelector('#sea').getContext('webgl2').getExtension('WEBGL_lose_context'); lx.loseContext(); }); await cls('ready');
+  await lose(); await cls('lost'); ok('uitval: stilstaand beeld van dezelfde scène', await pg.evaluate(() => /mist-tall/.test(document.querySelector('#poster').lastElementChild?.style.backgroundImage) && getComputedStyle(document.querySelector('#poster')).visibility === 'visible'));
+  await pg.evaluate(() => lx.restoreContext()); await pg.waitForFunction(() => !document.body.classList.contains('lost'), null, { polling: 100 }); ok('uitval: 3D komt terug zonder herladen', await pg.evaluate(() => window.oud === 1 && !!window.__world));
+  for (let i = 0; i < 2; i++) { await lose(); await pg.waitForFunction(() => !window.oud && document.body.classList.contains('ready'), null, { polling: 100, timeout: 60000 }); } ok('uitval: pagina herstelt zichzelf', true);
+  await lose(); await cls('nogl'); ok('uitval: bij herhaling stilstaande reis', await pg.evaluate(() => document.body.dataset.n === '2')); await b.close();
+}
+async function rust(b) { // toestel met 'verminder beweging'
+  const pg = await tab(b, '/', { raf: false, reducedMotion: 'reduce', viewport: { width: 390, height: 664 } }); ok('Netlify-kenmerk is weg in deze test', !await pg.$('form[data-netlify]')); ok('verminderde beweging wordt uitgelegd', /staat uit/.test(await pg.textContent('.motion')));
+  await pg.click('.motion'); await pg.waitForFunction(() => document.documentElement.classList.contains('move') && window.__world, null, { polling: 100, timeout: 60000 }); ok('beweging is toch aan te zetten', /uitzetten/.test(await pg.textContent('.motion'))); await pg.context().close();
+}
 async function maten(b) { // geen zijwaarts scrollen, telefoonmenu
   const pg = await tab(b, '/?3d=0', { ready: false, raf: false }), bad = []; for (const p of ['/?3d=0', '/en/?3d=0', '/demo/?3d=0&c=usa&v=plan', '/en/demo/?3d=0']) { await pg.goto(url + p); for (const w of [320, 360, 390, 768, 861, 1024, 1280, 1440, 1920]) { await pg.setViewportSize({ width: w, height: w < 700 ? 720 : 800 }); const x = await pg.evaluate(() => { const o = []; if (document.documentElement.scrollWidth > innerWidth) o.push('pagina'); for (const e of document.querySelectorAll('.work,.txt,.panel,header,.reis,.full')) if (e.offsetParent !== null && e.scrollWidth > e.clientWidth + 1) o.push(e.className || e.tagName); return o; }); if (x.length) bad.push([p, w, x]); } } ok('niets valt zijwaarts buiten beeld, 320 tot 1920', !bad.length, bad);
   await pg.setViewportSize({ width: 390, height: 780 }); await pg.goto(url + '/?3d=0'); await pg.click('.hier'); await pg.click('#stops a[href="#aanbod"]'); await wait(300); ok('telefoon: onderdelenlijst', await pg.evaluate(() => !document.querySelector('.reis.open') && document.body.dataset.n === '9')); await pg.context().close();
 }
-const t0 = Date.now(), B = await Promise.all([1, 2, 3].map(() => chromium.launch(GL))); await Promise.all([reis(B[0], false), reis(B[0], true), plannen(B[1], false).then(() => plannen(B[1], true)), plat(), maten(B[2])]); await Promise.all(B.map(b => b.close())); srv.close();
+const t0 = Date.now(), B = await Promise.all([1, 2, 3].map(() => chromium.launch(GL))); await Promise.all([reis(B[0], false), reis(B[0], true), plannen(B[1], false).then(() => plannen(B[1], true)), plat(), maten(B[2]).then(() => rust(B[2])), uitval()]); await Promise.all(B.map(b => b.close())); srv.close();
 ok('geen verzoeken naar andere websites', !ext.length, ext); ok('geen ontbrekende bestanden', ![...missing].filter(x => x !== '/favicon.ico').length, [...missing]); console.log(fails ? `${fails} fout` : 'alles goed', Math.round((Date.now() - t0) / 1000) + ' s'); process.exit(fails ? 1 : 0);

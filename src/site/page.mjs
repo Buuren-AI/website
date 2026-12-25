@@ -77,7 +77,7 @@ ${ch(9, 'offer', `<div class="full"><div class="head"><h2>${t(C.c11h)}</h2><p>${
   <div class="tickets">${C.plans.map(([n, p, per, who, li], i) => `<article class="t${i}"><div><h3>${t(n)}</h3><p>${t(who)}</p><ul>${li.map(x => `<li>${t(x)}</li>`).join('')}</ul></div><footer><strong>${t(p)}</strong>${per ? `<span>${t(per)}</span>` : ''}<a class="btn" href="#aan-boord" data-int="assistant" aria-label="${t(C.board)}: ${t(n)}">${t(C.board)}</a></footer></article>`).join('')}</div>
   <div class="adv"><h3>${t(C.advH)}</h3><p>${t(C.advP)}</p><a class="btn line" href="#aan-boord" data-int="advice">${t(C.advB)}</a></div></div>`)}
 ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
-  <div class="paper sheet"><form name="${en ? 'waitlist-en' : 'wachtlijst-nl'}" method="POST" action="${en ? '/en/thanks.html' : '/bedankt.html'}" data-netlify="true" netlify-honeypot="website">
+  <div class="paper sheet"><form id="aanmelden" name="${en ? 'waitlist-en' : 'wachtlijst-nl'}" method="POST" action="${en ? '/en/thanks.html' : '/bedankt.html'}" data-netlify="true" netlify-honeypot="website">
     <input type="hidden" name="form-name" value="${en ? 'waitlist-en' : 'wachtlijst-nl'}"><input type="hidden" name="demo" value="">
     <p hidden><label>${t(f.hp)} <input name="website"></label></p>
     <div class="mine" hidden><p><span class="lab">${t(f.plan)}</span><b></b></p><button type="button" aria-label="${t(f.drop)}" title="${t(f.drop)}">${icon('M6 6l12 12M18 6L6 18', 18)}</button></div>

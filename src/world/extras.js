@@ -4,15 +4,17 @@ import { Kit, PAL } from './build.js';
 import { U, GLSL_COMMON, poster } from './poster.js';
 
 /* Waas: een gespoten verloop achter de tekst, met dezelfde korrel als de rest van het affiche.
-   uV = sterkte links, rechts, onder; uR = tot welke hoogte het onderste verloop reikt */
+   uV = sterkte links, rechts, onder; uR = tot welke hoogte het onderste verloop reikt, uF = hoe lang het verloop is,
+   uK = diepere avondlucht achter de kop op een telefoon */
 export function makeVeil() {
-  const u = { uV: { value: new T.Vector3() }, uR: { value: .66 }, uVC: { value: new T.Color() } };
+  const u = { uV: { value: new T.Vector3() }, uR: { value: .66 }, uF: { value: .3 }, uK: { value: 0 }, uVC: { value: new T.Color() } };
   const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: { ...U, ...u }, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vQ;void main(){vQ=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `varying vec2 vQ;uniform vec3 uV,uVC;uniform float uR;${GLSL_COMMON}
+    fragmentShader: `varying vec2 vQ;uniform vec3 uV,uVC;uniform float uR,uF,uK;${GLSL_COMMON}
       void main(){float g=grain()*.12;
-        float l=uV.x*smoothstep(.66,.12,vQ.x+g),r=uV.y*smoothstep(.36,.78,vQ.x+g),b=uV.z*smoothstep(uR,uR-.3,vQ.y+g);
-        gl_FragColor=vec4(uVC,max(max(l,r),b));}` }));
+        float l=uV.x*smoothstep(.66,.12,vQ.x+g),r=uV.y*smoothstep(.36,.78,vQ.x+g),b=uV.z*smoothstep(uR,uR-uF,vQ.y+g*.5);
+        float a=max(max(l,r),b),k=uK*smoothstep(.6,.8,vQ.y+g*.5)*(1.-a),s=max(a+k,.0001);
+        gl_FragColor=vec4((uVC*a+vec3(.47,.18,.2)*k)/s,a+k);}` }));
   m.frustumCulled = false; m.renderOrder = 90; m.userData = u; return m;
 }
 

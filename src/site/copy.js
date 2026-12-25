@@ -11,7 +11,7 @@ export const COPY = {
 
   h1a: ['De afstand', 'The distance'], h1b: ['is groot.', 'is great.'], h1c: ['Je volgende stap hoeft dat niet te zijn.', 'Your next step doesn’t have to be.'],
   lead: ['Buuren.AI helpt organisaties zakendoen tussen Nederland en Canada, de Verenigde Staten en Mexico. Met een AI-handelsassistent, strategisch advies en lokale kennis.', 'Buuren.AI helps organisations do business between the Netherlands and Canada, the United States and Mexico. With an AI trade assistant, strategic advice and local knowledge.'],
-  start: ['Begin de oversteek', 'Start the crossing'], tryDemo: ['Probeer de Handelsassistent', 'Try the Trade Assistant'],
+  start: ['Begin de oversteek', 'Start the crossing'], motionOn: ['Beweging staat uit op je toestel. Toch aanzetten', 'Motion is off on your device. Turn it on here'], motionOff: ['Beweging weer uitzetten', 'Turn motion off again'], tryDemo: ['Probeer de Handelsassistent', 'Try the Trade Assistant'],
 
   c1h: ['Hier ken je de weg.', 'Here, you know the way.'], c1p: ['Je kent je product, je klanten en de regels. Aan de overkant van de oceaan begin je opnieuw, in drie landen met elk een eigen markt.', 'You know your product, your customers and the rules. Across the ocean you start afresh, in three countries that each have their own market.'],
   c2h: ['Op open zee wordt het zicht minder.', 'Out at sea, visibility drops.'], c2p: ['Invoerrechten, oorsprongsregels, keurmerken, vergunningen. Veel informatie is openbaar, maar versnipperd. En ze verandert.', 'Import duties, rules of origin, certifications, permits. Much of the information is public, but scattered. And it changes.'],

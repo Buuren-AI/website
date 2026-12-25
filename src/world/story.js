@@ -3,7 +3,7 @@
    sh = [verschuiving desktop x,y, mobiel x,y] van het beeld als deel van het scherm (ruimte voor tekst). */
 export const CH = [
   { id: 'start', vc: '#a8563f', veil: [.42, 0, 0], top: '#22375c', mid: '#c26a50', hor: '#f2c394', sun: '#fbe6c4', sunAt: [1, .19, -.36], sunR: 0.17, rays: 0.12, glow: 0.85, light: [-.75, .55, .5], lt: '#ffe9cf', sd: '#5a5f80', fog: .0062, cloud: 0, deep: '#14253f', sea: '#2a4a63', crest: '#efcda3', shal: '#5f8f96', night: .15,
-    pos: [-21.7, 1.6, 8.9], look: [0, 3.5, .3], rel: 1, fov: 40, sh: [-.235, .02, .03, .06], size: 20, m: { veil: [0, 0, .96], reach: .52, vc: '#1b2a49', pos: [-28.5, 1.7, 9.7], sunR: .12, sunAt: [1, .13, -.42] } },
+    pos: [-21.7, 1.6, 8.9], look: [0, 3.5, .3], rel: 1, fov: 40, sh: [-.235, .02, .03, .06], size: 20, m: { veil: [0, 0, .9], reach: .48, soft: .17, dusk: .5, vc: '#1b2a49', pos: [-38, 2.6, 13], look: [0, 3.2, .3], sh: [0, 0, .02, -.05], sunR: .09, sunAt: [1, .02, -.42] } },
   { id: 'vertrek', vc: '#1f4b57', veil: [.62, 0, 0], top: '#508796', mid: '#9fbbb9', hor: '#f2e2c5', sun: '#fbf1d3', sunAt: [1, .3, -.5], sunR: .06, rays: 0, glow: .8, light: [-.45, .75, .5], lt: '#fcf2df', sd: '#677c89', fog: .0035, cloud: 1, deep: '#204d5b', sea: '#316b76', crest: '#e6f1e8', shal: '#89bdb3', night: 0,
     pos: [-46, 27, 41], look: [16, 0, -9], fov: 36, sh: [-.21, 0, 0, -.16], size: 75, m: { veil: [0, 0, .92], pos: [-62, 40, 52] } },
   { id: 'mist', vc: '#d3dad8', veil: [0, .7, 0], top: '#79878e', mid: '#9aa6aa', hor: '#cbd1ce', sun: '#dfe4df', sunAt: [-1, .25, .2], sunR: .05, rays: 0, glow: .4, light: [-.5, .7, .4], lt: '#e5eae6', sd: '#829096', fog: .0145, cloud: 0, deep: '#4a5c65', sea: '#697c83', crest: '#d5dcda', shal: '#95aaa9', night: .1,

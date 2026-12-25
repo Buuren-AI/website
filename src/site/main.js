@@ -5,12 +5,15 @@ import { answer as lookup } from './answer.js';
 import { makeDemo } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L], reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L];
 const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25; // liggende telefoon krijgt de indeling met tekst naast het beeld
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const secs = $$('.ch'), root = L ? '/en/' : '/', LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* opslag staat uit: dan zonder */ } } };
+/* staat 'verminder beweging' aan op het toestel, dan is alles stil. Dat staat er dan bij, met een knop om de beweging voor dit bezoek toch aan te zetten */
+const calmOS = matchMedia('(prefers-reduced-motion:reduce)').matches, reduced = calmOS && !keep.get('beweging'); document.documentElement.classList.toggle('move', !reduced);
+if (calmOS) { const b = el('button', 'txtb motion', t(reduced ? C.motionOn : C.motionOff)); b.type = 'button'; b.onclick = () => { keep.set('beweging', reduced ? 1 : null); location.reload(); }; $('.hero .acts')?.append(b); }
 let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null;
 
 /* ---- scroll naar scène ---- */
@@ -59,7 +62,7 @@ function follow(hash) {
   const h = hash.slice(1), [id, c, s, d] = (OLD[h] || h).startsWith('landen') ? (OLD[h] || h).split('-') : [h], i = secs.findIndex(x => x.id === id); if (i < 0) return false;
   if (d === 'in') setDir('in'); go(i, true); if (LANDS.includes(c)) { setLand(c); if (D.SECTORS[s]) setPick({ c, s }); } return true;
 }
-lg.addEventListener('click', () => { const f = $('form[data-netlify]'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); });
+lg.addEventListener('click', () => { const f = $('#aanmelden'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); });
 
 /* ---- landen en sectoren ---- */
 const marks = $('#marks'), pins = [], landSec = $('.land'), intro = $('.land>.stick>.txt');
@@ -102,7 +105,8 @@ $$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
 $('#sound').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); const l = t(on ? C.soundOff : C.sound); b.setAttribute('aria-label', l); b.title = l; sound(on); };
 
 /* ---- wachtlijst ---- */
-const form = $('form[data-netlify]'), mine = $('.mine'), status = $('.status');
+/* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
+const form = $('#aanmelden'), mine = $('.mine'), status = $('.status');
 function setKoers(k, save = true) {
   const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
   if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
@@ -112,7 +116,7 @@ $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
 form.addEventListener('submit', async e => {
   e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value;
   try {
-    const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() }); if (!r.ok) throw new Error(r.status);
+    const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.fromEntries(new FormData(form))).toString() }); if (!r.ok) throw new Error(r.status);
     /* alleen bevestigen als de server de aanmelding heeft aangenomen */
     const box = el('div', 'thanks'), h = el('h3', '', t(C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(C.f.okP).replace('{e}', mail))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
   } catch { b.disabled = false; status.className = 'status bad'; status.textContent = t(C.f.bad); }
@@ -129,10 +133,10 @@ pf.elements.c.addEventListener('change', () => { if (world) world.hover = pf.ele
 if (document.body.classList.contains('demo')) demo.open(null, false);
 
 /* ---- per beeld ---- */
-const INK = new Set([1, 2, 5]), scr = {}, posterBox = $('#poster'); let toneNow = '', stillNow = 'start';
-/* stilstaand beeld per scène: tot de 3D-wereld klaar is, en blijvend als die er niet is */
+const INK = new Set([1, 2, 5]), scr = {}, posterBox = $('#poster'); let toneNow = '', stillNow = 'start', lost = false;
+/* stilstaand beeld per scène: tot de 3D-wereld klaar is, als het toestel hem even kwijt is, en blijvend als die er niet is */
 function still() {
-  const name = land || secs[now].id; if (world || name === stillNow || now === 0 && !posterBox.children.length) return; stillNow = name;
+  const name = land || secs[now].id; if (world && !lost || name === stillNow || now === 0 && !posterBox.children.length) return; stillNow = name;
   const d = el('i'); d.style.backgroundImage = `url(/assets/sea/still/${name}${innerWidth / innerHeight < .8 ? '-tall' : ''}.jpg)`; posterBox.append(d); setTimeout(() => { while (posterBox.children.length > 1 && posterBox.firstChild !== d) posterBox.firstChild.remove(); }, 1200);
 }
 function paint(p) {
@@ -157,14 +161,14 @@ function place(p) {
 }
 measure(); cur = target = progress(scrollY); paint(cur); if (location.hash) { follow(location.hash); cur = target = progress(scrollY); paint(cur); }
 addEventListener('hashchange', () => follow(location.hash)); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure);
-new ResizeObserver(measure).observe(document.body);
+new ResizeObserver(measure).observe(document.body); document.body.classList.add('js');
 addEventListener('scroll', () => { if (!world) paint(cur = target = progress(scrollY)); }, { passive: true });
 
 /* ---- 3D: pas laden als het apparaat het aankan; anders dezelfde reis met stilstaande beelden ---- */
-const flat = () => { nogl = true; world = null; document.body.classList.add('nogl'); still(); };
+const flat = () => { nogl = true; world = null; document.body.classList.remove('lost', 'ready'); document.body.classList.add('nogl'); still(); };
 (async () => {
-  const cv = $('#sea'), small = innerWidth < 861 || (navigator.hardwareConcurrency || 8) < 4, probe = document.createElement('canvas').getContext('webgl2');
-  if (!probe || keep.get('uitval') > 1 || navigator.connection?.saveData || /[?&]3d=0/.test(location.search)) return flat(); probe.getExtension('WEBGL_lose_context')?.loseContext();
+  const cv = $('#sea'), fell = () => (keep.get('uitval') || []).filter(x => Date.now() - x < 9e4), small = innerWidth < 861 || (navigator.hardwareConcurrency || 8) < 4 || fell().length > 0;
+  if (!('WebGL2RenderingContext' in window) || fell().length > 2 || navigator.connection?.saveData || /[?&]3d=0/.test(location.search)) return flat();
   const { createWorld } = await import('../world/index.js');
   await document.fonts?.load('500 60px "Red Hat Display"').catch(() => { });
   const W = await createWorld(cv, { small, reduced, words: C.oceans.map(t) }); world = W; W.land = land; W.pick = pick; W.dir = dir === 'out' ? 1 : -1;
@@ -174,21 +178,26 @@ const flat = () => { nogl = true; world = null; document.body.classList.add('nog
   label('div', 'dl home later', t(C.laterMap), at('later')); label('div', 'dl home nl', t(C.nl), at('home'));
   W.bergs.tops.forEach((pos, i) => { if (C.bergs[i] && pos) label('div', 'berg', t(C.bergs[i]), pos, { berg: 1 }); });
   demo.attach(W);
-  let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, slow = 0, frames = 0, rest = 0;
+  let ratio = Math.min(devicePixelRatio || 1, fell().length ? 1 : small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, slow = 0, frames = 0, rest = 0;
   const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; W.size(w, h, ratio); return true; } };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { W.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (now < OFFER || demo.on) rest = 0; } }, { passive: true });
   for (const k of ['click', 'keydown', 'change', 'touchstart']) addEventListener(k, () => { rest = 0; }, { passive: true, capture: true });
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); keep.set('uitval', (keep.get('uitval') || 0) + 1); setTimeout(() => location.reload(), 400); });
+  /* een telefoon trekt de 3D-weergave soms in, bijvoorbeeld als je even naar een andere app gaat. Dan staat er een stilstaand beeld tot hij terug is;
+     komt hij niet terug, dan laadt de pagina opnieuw. Alleen bij herhaalde uitval kort na elkaar blijft het bij stilstaande beelden */
+  const retry = () => { if (!lost || document.hidden) return; if (fell().length > 2) return flat(); keep.set('uitval', [...fell(), Date.now()]); location.reload(); }, gone = on => { lost = on; document.body.classList.toggle('lost', on); if (on) still(); };
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gone(true); setTimeout(retry, 2500); });
+  cv.addEventListener('webglcontextrestored', () => { size(true); rest = 0; gone(false); });
+  addEventListener('visibilitychange', () => { rest = 0; if (!document.hidden) setTimeout(retry, 2500); });
   const loop = time => {
-    requestAnimationFrame(loop); const raw = (time - prev) / 1000; prev = time; target = progress(scrollY);
+    if (nogl) return; requestAnimationFrame(loop); const raw = (time - prev) / 1000; prev = time; target = progress(scrollY);
     /* in rust minder beelden per seconde: dat scheelt accu en warmte. Zonder beweging (verminderde beweging) helemaal geen */
     const calm = target === cur && !demo.busy; rest = calm ? rest + raw : 0; if (rest > 2.5) { if (reduced && !size()) return; const fps = now >= OFFER && !demo.on ? 20 : small ? (rest > 15 ? 15 : 30) : 60; if ((time - last) / 1000 < 1 / fps - .005) return; }
     const dt = Math.min(.1, (time - last) / 1000); last = time; size(drop); drop = false;
     const far = Math.abs(target - cur) > 2.5; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
     if (far) { cv.style.transition = 'none'; cv.style.opacity = 0; requestAnimationFrame(() => { cv.style.transition = ''; cv.style.opacity = ''; }); }
-    paint(cur); W.p = cur; demo.tick(dt); W.frame(time / 1000, dt); place(cur); demo.place(scr);
+    paint(cur); W.p = cur; demo.tick(dt); if (!lost) W.frame(time / 1000, dt); place(cur); demo.place(scr);
     /* scherpte omlaag als het apparaat het niet bijhoudt */
     if (rest < 1 && raw < .5 && ++frames > 40) { slow = slow * .95 + raw * .05; if (frames > 90 && slow > .027 && ratio > .75) { ratio = Math.max(.75, ratio * .82); drop = true; frames = 0; slow = 0; } }
   };
-  size(); W.p = cur; W.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = W; setTimeout(() => posterBox.remove(), 1600);
+  size(); W.p = cur; W.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = W;
 })().catch(e => { console.warn('3D niet beschikbaar', e); flat(); });
