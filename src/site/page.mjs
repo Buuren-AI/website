@@ -25,7 +25,7 @@ export function page(L, v, demo = false) {
   const opts = (list, sel) => list.map(([v, x]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${x}</option>`).join('');
   /* bedrijfsgegevens voor zoekmachines. Alleen wat klopt: het platform en de prijzen staan er pas in als ze te koop zijn */
   const facts = () => { const B = 'https://buuren.ai', org = { '@id': B + '/#organization' }, url = B + self; return { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Organization', ...org, name: 'Buuren.AI', url: B + '/', logo: B + '/icon-512.png', slogan: C.slogan, description: t(C.desc), email: 'info@buuren.ai', identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: '98732633' }, founder: { '@type': 'Person', name: w.name, jobTitle: t(w.role) }, areaServed: ['NL', 'CA', 'US', 'MX'], knowsLanguage: ['nl', 'en', 'es'] },
+    { '@type': 'Organization', ...org, name: 'Buuren.AI', url: B + '/', logo: B + '/icon-512.png', slogan: C.slogan, description: t(C.desc), email: 'info@buuren.ai', identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: C.firm.kvk }, founder: { '@type': 'Person', name: w.team[0].name, jobTitle: en ? 'Founder' : 'Oprichter' }, areaServed: ['NL', 'CA', 'US', 'MX'], knowsLanguage: ['nl', 'en', 'es'] },
     { '@type': 'WebSite', '@id': B + '/#website', name: 'Buuren.AI', url: B + '/', inLanguage: ['nl', 'en'], publisher: org },
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: ti, description: de, inLanguage: en ? 'en' : 'nl', isPartOf: { '@id': B + '/#website' }, about: org },
     ...demo ? [{ '@type': 'BreadcrumbList', itemListElement: [['Buuren.AI', B + root], [t(d.name) + ' demo', url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] : []] }; };
@@ -90,8 +90,9 @@ ${ch(7, 'try', `<div class="txt">${head(C.cdh, C.cdk)}<p>${t(C.cdp)}</p>
 ${ch(8, '', `<div class="txt w"><h2>${t(C.c10h)}</h2><p>${t(C.c10p)}</p><dl class="paper">${C.pts.map(([a, b]) => `<div><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl></div>`)}
 ${ch(9, 'offer', `<div class="full"><div class="head"><h2>${t(C.c11h)}</h2><p>${t(C.c11p)}</p></div>
   <div class="tickets">${C.plans.map(([n, p, per, who, li, go], i) => `<article class="t${i}"><div><h3>${t(n)}</h3><p>${t(who)}</p><ul>${li.map(x => `<li>${t(x)}</li>`).join('')}</ul></div><footer><strong>${t(p)}</strong>${per ? `<span>${t(per)}</span>` : ''}<a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="${t(n)}">${t(go)}</a></footer></article>`).join('')}</div>
-  <div class="paper who" id="over"><div><p class="lab">${t(w.lab)}</p><h3>${w.name}</h3><p class="role">${t(w.role)}</p>${w.p.map(x => `<p>${t(x)}</p>`).join('')}</div>
-  <div class="adv"><h3>${t(C.advH)}</h3><p>${t(C.advP)}</p><a class="btn main" href="#aan-boord" data-int="call">${t(C.call)}</a></div></div></div>`)}
+  <div class="paper who" id="over"><div class="us"><div><p class="lab">${t(w.lab)}</p><h3>${t(w.h)}</h3></div><p>${t(w.p)}</p></div>
+  <div class="team">${w.team.map(m => `<div><h4>${m.name}</h4><p class="role">${t(m.role)}</p><p>${t(m.p)}</p></div>`).join('')}</div><p class="creed">${t(w.end)}</p>
+  <div class="adv"><div><h3>${t(C.advH)}</h3><p>${t(C.advP)}</p></div><a class="btn main" href="#aan-boord" data-int="call">${t(C.call)}</a></div></div></div>`)}
 ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
   <div class="paper sheet"><form id="aanmelden" name="${en ? 'waitlist-en' : 'wachtlijst-nl'}" method="POST" action="${en ? '/en/thanks.html' : '/bedankt.html'}" data-netlify="true" netlify-honeypot="website">
     <input type="hidden" name="form-name" value="${en ? 'waitlist-en' : 'wachtlijst-nl'}"><input type="hidden" name="demo" value="">
@@ -111,7 +112,7 @@ ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
   <ol id="stops">${IDS.map((id, i) => `<li><a href="#${id}"${i ? '' : ' aria-current="step"'}><i></i><span>${t(C.stops[i])}</span></a></li>`).join('')}<li class="boot" aria-hidden="true"></li></ol>
   <button class="step next" type="button" data-d="1"><span>${t(C.next)}</span>${icon('M9 5l7 7-7 7')}</button>
 </nav>
-<footer class="end"><span>© 2026 Buuren.AI</span><span lang="en">${C.slogan}</span><a href="mailto:info@buuren.ai">info@buuren.ai</a><a href="${en ? '/en' : ''}/privacy.html">${en ? 'Privacy statement' : 'Privacyverklaring'}</a><a href="#over">${t(w.link)}</a><span>KvK 98732633</span></footer>${demo ? '</template>' : ''}
+<footer class="end"><span>© 2026 Buuren.AI</span><span lang="en">${C.slogan}</span><a href="mailto:info@buuren.ai">info@buuren.ai</a><a href="${en ? '/en' : ''}/privacy.html">${en ? 'Privacy statement' : 'Privacyverklaring'}</a><a href="#over">${t(w.lab)}</a><span class="firm"><span>${C.firm.street}, ${C.firm.city}${en ? ', the Netherlands' : ''}</span><span>KvK ${C.firm.kvk}</span><span>${en ? 'VAT ID' : 'Btw-id'} ${C.firm.vat}</span></span></footer>${demo ? '</template>' : ''}
 </body>
 </html>
 `;
