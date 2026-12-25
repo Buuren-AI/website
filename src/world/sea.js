@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { U, GLSL_COMMON } from './poster.js';
 
+export const oldW = { value: 0 }; // 0: grote kaart van Nederland, 1: Europa en Afrika op schaal
 export const shipU = { uShip: { value: new T.Vector4(0, 0, -1, 0) }, uWake: { value: 1 }, uShipS: { value: 1 } };
 
 export function makeSea(coasts, small) {
@@ -11,14 +12,14 @@ export function makeSea(coasts, small) {
   for (let i = 0; i < R - 1; i++) for (let j = 0; j < S; j++) { const a = 1 + i * S + j, b = 1 + i * S + (j + 1) % S; idx.push(a, b, a + S, b, b + S, a + S); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const m = new T.ShaderMaterial({
-    uniforms: { ...U, ...shipU, uNA: { value: coasts.na.tex }, uSA: { value: coasts.sa.tex }, uNL: { value: coasts.nl.tex }, uBA: { value: new T.Vector4(...coasts.na.box) }, uBS: { value: new T.Vector4(...coasts.sa.box) }, uBL: { value: new T.Vector4(...coasts.nl.box) } },
+    uniforms: { ...U, ...shipU, uNA: { value: coasts.na.tex }, uSA: { value: coasts.sa.tex }, uOW: { value: coasts.ow.tex }, uBO: { value: new T.Vector4(...coasts.ow.box) }, uOld: oldW, uNL: { value: coasts.nl.tex }, uBA: { value: new T.Vector4(...coasts.na.box) }, uBS: { value: new T.Vector4(...coasts.sa.box) }, uBL: { value: new T.Vector4(...coasts.nl.box) } },
     vertexShader: /* glsl */`uniform float uTime;varying vec3 vWorld;varying float vH;
       void main(){vec4 w=modelMatrix*vec4(position,1.);
         float k=exp(-length(position.xz)*.012);
         float h=sin(w.x*.55+uTime*.9+sin(w.z*.21)*1.6)*.13+sin(w.x*.23-w.z*.31+uTime*.6)*.12+sin(w.z*.83+w.x*.4+uTime*1.3)*.05;
         w.y+=h*k-.02;vH=h*k;vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: /* glsl */`varying vec3 vWorld;varying float vH;
-      uniform vec3 uDeep,uSea,uCrest,uShal;uniform sampler2D uNA,uSA,uNL;uniform vec4 uBA,uBS,uBL,uShip;uniform float uWake,uShipS;
+      uniform vec3 uDeep,uSea,uCrest,uShal;uniform sampler2D uNA,uSA,uOW,uNL;uniform float uOld;uniform vec4 uBA,uBS,uBO,uBL,uShip;uniform float uWake,uShipS;
       ${GLSL_COMMON}
       float waves(vec2 p,float s){vec2 q=p/s;q+=vec2(vn(q*.6+uTime*.05),0.)*1.4;return fbm(q*vec2(.62,.2)+vec2(uTime*.09,uTime*.02));}
       float coast(sampler2D t,vec4 b,vec2 p){vec2 u=(p-b.xy)/(b.zw-b.xy);if(u.x<.004||u.y<.004||u.x>.996||u.y>.996)return 1.;return (.5-texture2D(t,vec2(u.x,1.-u.y)).r)*2.;}
@@ -38,7 +39,7 @@ export function makeSea(coasts, small) {
         float path=smoothstep(.9,1.,az)*smoothstep(-.02,.12,uSunDir.y)*uGlow*smoothstep(-.7,-.02,v.y);
         col=mix(col,uSun,smoothstep(.0,.05,line+g*.08-(.72-path*.3))*path);
         /* kust */
-        float d=min(min(coast(uNA,uBA,p),coast(uSA,uBS,p))*14.,coast(uNL,uBL,p)*8.5);
+        float d=min(min(coast(uNA,uBA,p),coast(uSA,uBS,p))*14.,min(coast(uNL,uBL,p)*8.5+uOld*30.,coast(uOW,uBO,p)*14.+(1.-uOld)*30.));
         float sh=smoothstep(7.,0.,d+g*2.);
         col=mix(col,uShal,sh*.75);
         float wob=vn(p*.35)*1.8;float ring=fract(d*.42+uTime*.07+wob*.35);

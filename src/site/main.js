@@ -30,6 +30,15 @@ addEventListener('click', e => {
   history.replaceState(null, '', a.hash); if (!a.closest('header')) { const h = $('h1,h2', s); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
 });
 
+/* ---- pijltjes: per klik een hoofdstuk verder of terug, ook met de pijltoetsen ---- */
+const steps = $$('.step'); let goal = null;
+function step(d) {
+  const n = goal && performance.now() - goal.at < 1500 ? goal.n : Math.round(cur), i = clamp(n + d, 0, secs.length - 1); goal = { n: i, at: performance.now() };
+  measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * (secs[i].matches('.offer,.join') ? 0 : .4) : 0, behavior: reduced ? 'instant' : 'smooth' });
+}
+steps.forEach(b => { b.onclick = () => step(+b.dataset.d); });
+addEventListener('keydown', e => { if (demo.on || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[role=tablist]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
+
 /* ---- landen en sectoren ---- */
 const marks = $('#marks'), pins = [];
 function setPick(p, focus) {
@@ -76,7 +85,7 @@ let paint = p => {
   secs.forEach((s, i) => { const d = Math.abs(p - i); if (d > 1.2 && s._o === 0) return; const o = i > 11 ? 1 : s.classList.contains('land') ? clamp(1 - (d - .12) / .4) : clamp(1 - (d - .12) / .34); if (o !== s._o) { s._o = o; s.style.setProperty('--o', o.toFixed(3)); s.style.visibility = o ? '' : 'hidden'; } });
   const n = Math.round(p), portrait = innerWidth / innerHeight < .8, tone = (portrait ? n === 1 || n === 2 : INK.has(n)) ? 'ink' : 'light';
   if (tone !== toneNow) document.body.dataset.tone = toneNow = tone;
-  if (nNow !== n) document.body.dataset.n = nNow = n;
+  if (nNow !== n) { document.body.dataset.n = nNow = n; steps[0].disabled = !n; steps[1].disabled = n === secs.length - 1; }
   const r = p < 5.5 ? p / 5.5 : p < 9.4 ? 1 : 1 - (p - 9.4) / 3.6 * .8; routeB.style.left = r * 100 + '%'; routeB.style.scale = p > 9.4 ? '-1 1' : '1 1';
     if (pick && Math.abs(p - ['can', 'usa', 'mex'].indexOf(pick.c) - 7) > .45) setPick(null);
 }
@@ -84,7 +93,7 @@ function place(p) {
   const n = Math.round(p), c = ['can', 'usa', 'mex'][n - 7], phone = innerWidth < 861, lim = phone ? 0 : ($('.panel').offsetWidth || 0) + 60;
   for (const q of pins) {
     let o = 0;
-    if (demo.on) o = 0; else if (q.later) { o = clamp(1 - Math.abs(p - 6) * 2.6); if (o) world.project(q.pos, scr); if (o !== q.o) { q.o = o; q.e.style.opacity = o; q.e.style.visibility = o > .05 ? 'visible' : 'hidden'; } if (o) q.e.style.transform = `translate(${scr.x.toFixed(1)}px,${scr.y.toFixed(1)}px) translate(-50%,-50%)`; continue; } else if (q.berg) o = clamp(1 - Math.abs(p - 2.02) * 2.6); else if (q.c === c) o = clamp(1 - (Math.abs(p - n) - .1) * 5) * (pick && !(pick.s === q.s) ? 0 : 1);
+    if (demo.on) o = 0; else if (q.later) { o = clamp(1 - Math.abs(p - 6) * 2.6); if (o) world.project(q.pos, scr); if (o !== q.o) { q.o = o; q.e.style.opacity = o; q.e.style.visibility = o > .05 ? 'visible' : 'hidden'; } if (o) q.e.style.transform = `translate(${Math.min(scr.x, innerWidth - q.e.offsetWidth / 2 - 8).toFixed(1)}px,${scr.y.toFixed(1)}px) translate(-50%,-50%)`; continue; } else if (q.berg) o = clamp(1 - Math.abs(p - 2.02) * 2.6); else if (q.c === c) o = clamp(1 - (Math.abs(p - n) - .1) * 5) * (pick && !(pick.s === q.s) ? 0 : 1);
     if (o) { world.project(q.pos, scr); if (!scr.on || scr.x > innerWidth - (phone ? 24 : 72) || q.berg && (scr.x < 100 || scr.y < 130) || scr.x < lim && !q.berg || phone && !q.berg && scr.y > innerHeight * .47 || q.berg && !phone && scr.x > innerWidth * .58) o = 0; }
     if (o !== q.o) { q.o = o; q.e.style.opacity = o; q.e.style.visibility = o > .05 ? 'visible' : 'hidden'; }
     if (o) q.e.style.transform = `translate(${scr.x.toFixed(1)}px,${scr.y.toFixed(1)}px) translateY(-100%)` + (q.berg ? ' translateX(-50%)' : '');
@@ -103,7 +112,7 @@ addEventListener('scroll', () => { if (!world) paint(cur = target = progress(scr
   await document.fonts?.load('500 60px "Red Hat Display"').catch(() => { });
   world = await createWorld(cv, { small, reduced });
   for (const q of world.lands.pins) { const e = el('button', 'pin'); e.type = 'button'; e.tabIndex = -1; e.append(el('span', '', t(D.SECTORS[q.s]))); e.onclick = () => setPick({ c: q.c, s: q.s }); e.onpointerenter = () => hot(q.c, q.s, true); e.onpointerleave = () => hot(q.c, q.s, false); marks.append(e); pins.push({ ...q, e }); }
-  { const [x, z] = world.places.later.label, e = el('div', 'dl home later', t(C.laterMap)); marks.append(e); pins.push({ later: 1, pos: world.vec(x, 8, z), e }); }
+  for (const [k, cls, txt] of [['later', 'dl home later', C.laterMap], ['home', 'dl home nl', C.nl]]) { const [x, z] = world.places[k].label, e = el('div', cls, t(txt)); marks.append(e); pins.push({ later: 1, pos: world.vec(x, 8, z), e }); }
   world.bergs.tops.forEach((pos, i) => { if (!C.bergs[i] || !pos) return; const e = el('div', 'berg', t(C.bergs[i])); marks.append(e); pins.push({ berg: 1, pos, e }); });
   demo.attach(world);
   let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), w = 0, h = 0, last = 0, drop = false, slow = 0, frames = 0, idle = 0;

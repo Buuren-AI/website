@@ -114,15 +114,21 @@ export function makeLands(coasts, small) {
   ct.at(P.nld.utrecht[0], TOP, P.nld.utrecht[1], 0, 1, () => skyline(ct, 12, 2.4, 2.4, hc)); ct.at(P.nld.eindhoven[0], TOP, P.nld.eindhoven[1], 0, 1, () => skyline(ct, 14, 2.8, 3, [PAL.white, PAL.steel, PAL.teal])); ct.at(P.nld.denhaag[0] + 2, TOP, P.nld.denhaag[1] - 2, 0, 1, () => skyline(ct, 10, 1.8, 3.4, [PAL.white, PAL.brick, PAL.steel]));
   nl.add(k); nl.add(ct, { city: true }); 
   const trees = [];
-  const scatter = (polys, n, box, s, test, y = TOP) => { let c = 0, t = 0; while (c < n && t++ < n * 12) { const x = box[0] + R() * (box[2] - box[0]), z = box[1] + R() * (box[3] - box[1]); if (inside(polys, x, z) && (!test || test(x, z))) { trees.push([x, y, z, s * (.42 + R() * .4), polys === L.can ? 1 : polys === L.usa ? 2 : 0]); c++; } } };
+  const scatter = (polys, n, box, s, test, y = TOP) => { let c = 0, t = 0; while (c < n && t++ < n * 12) { const x = box[0] + R() * (box[2] - box[0]), z = box[1] + R() * (box[3] - box[1]); if (inside(polys, x, z) && (!test || test(x, z))) { trees.push([x, y, z, s * (.42 + R() * .4), polys === L.can ? 1 : polys === L.usa ? 2 : polys === L.sam ? 3 : 0]); c++; } } };
   const [vx, vz] = P.nld.veluwe; scatter(L.nld, small ? 160 : 380, [vx - 10, vz - 9, vx + 12, vz + 11], .8); scatter(L.nld, small ? 90 : 260, [30, 0, 80, 50], .7);
-  nl.light(li);
+  nl.light(li); for (const s of spin) s.parent = nl.g;
 
   /* ---- Noord-Amerika ---- */
-  const ca = mk('can', L.can, TOP, '#3f7772', '#639088', '#e2dcc6', 1, coasts.na);
-  const us = mk('usa', L.usa, TOP, '#d9b26a', '#cdb979', '#f0e0ba', .8, coasts.na);
-  const mx = mk('mex', L.mex, TOP, '#bd6248', '#cf8560', '#efd6a8', 0, coasts.na);
+  const ca = mk('can', L.can, TOP, '#b23f38', '#c65b4b', '#efd9c4', 1, coasts.na);
+  const us = mk('usa', L.usa, TOP, '#4166ab', '#5b80bf', '#e6e2d2', .8, coasts.na);
+  const mx = mk('mex', L.mex, TOP, '#2f7f55', '#53986a', '#ece0b4', 0, coasts.na);
   mk('cam', L.cam, .6, '#aab3a6', '#b9bfae', '#ded6bd', 0, coasts.na);
+
+  /* Groenland en de Oude Wereld: rustig van kleur, Nederland springt eruit in oranje */
+  mk('grl', L.grl, .7, '#cfd6d3', '#e3e7e4', '#eceee8', 1, coasts.na);
+  mk('old', L.old, .8, '#b3b195', '#c6bd9b', '#e2d9bd', 0, coasts.ow);
+  const ho = mk('hol', L.hol, 1.15, '#e07b2c', '#ea9145', '#f6dcb0', 0, coasts.ow);
+  { const n = spin.length, h = P.home, q = new Kit(); q.at(h.mill[0], .95, h.mill[1], 0, 1.1, () => mill(q)); q.at(h.rotterdam[0], .95, h.rotterdam[1], 0, .42, () => { crane(q, 0, 0); stack(q, 2.4, -.6, 3, 3); }); ho.add(q); for (let i = n; i < spin.length; i++) spin[i].parent = ho.g; }
 
   /* Midden- en Zuid-Amerika: volgt later, dus rustig van kleur, wel met Andes en regenwoud */
   const sa = mk('sam', L.sam, .8, '#9db096', '#b7bd9f', '#e2d9bd', 0, coasts.sa);
@@ -149,10 +155,10 @@ export function makeLands(coasts, small) {
 
   /* bergen */
   const rk = GEO.ranges, both = [...L.can, ...L.usa];
-  k = new Kit(); range(k, rk.rockies, 3.6, L.can, '#5a7280', '#f8faf9', free); range(k, rk.coast, 3.4, L.can, '#4c6a70', '#f8faf9'); ca.add(k);
-  k = new Kit(); range(k, rk.rockies, 3.6, L.usa, '#a5785a', '#f8f2e6', free); range(k, rk.coast, 3.4, L.usa, '#987253', '#f8f2e6', free); range(k, rk.appal, 2.6, L.usa, '#98985f'); us.add(k);
-  k = new Kit(); range(k, rk.smocc, 4.2, L.mex, '#8f4638', null, free); range(k, rk.smori, 4, L.mex, '#9a4e3e', null, free);
-  peak(k, -328, 111, 5, 3, '#6b3d44', '#f5eee2'); peak(k, -331.4, 109.6, 4, 2.6, '#754247', '#f5eee2');
+  k = new Kit(); range(k, rk.rockies, 3.6, L.can, '#7c4b4d', '#f8faf9', free); range(k, rk.coast, 3.4, L.can, '#6d4347', '#f8faf9'); ca.add(k);
+  k = new Kit(); range(k, rk.rockies, 3.6, L.usa, '#51688f', '#f8f6f0', free); range(k, rk.coast, 3.4, L.usa, '#495f86', '#f8f6f0', free); range(k, rk.appal, 2.6, L.usa, '#5f7fae'); us.add(k);
+  k = new Kit(); range(k, rk.smocc, 4.2, L.mex, '#2c5f48', null, free); range(k, rk.smori, 4, L.mex, '#336b50', null, free);
+  peak(k, -328, 111, 5, 3, '#3d5a4d', '#f5eee2'); peak(k, -331.4, 109.6, 4, 2.6, '#46655a', '#f5eee2');
 
   { const q = new Kit(); range(q, rk.andes, 4.4, L.sam, '#8b9088', '#f1efe6'); sa.add(q); }
 
@@ -162,7 +168,7 @@ export function makeLands(coasts, small) {
   k = new Kit(); k.at(-327.6, TOP, 103.6, 0, .8, () => skyline(k, 26, 3, 5, [PAL.cream, PAL.pink, PAL.white, '#f3b562', PAL.teal])); k.at(-333, TOP, 79, 0, .8, () => skyline(k, 14, 2.2, 4, [PAL.cream, PAL.white, PAL.sun])); mx.add(k, { city: true });
 
   /* VS: akkercirkels, steden */
-  k = new Kit(); const gr = ['#96a566', '#7d9664', '#c0925a', '#e2c687', '#aba86c'];
+  k = new Kit(); const gr = ['#7f9fd0', '#35568f', '#a9bfe0', '#e3d3a0', '#5c80b8'];
   for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = -337 + i * 3.1, z = 20 + j * 3.1; if (R() < .82 && free(x, z)) k.cyl(1.36, 1.36, .12, gr[Math.floor(R() * 5)], x, TOP - .02, z, 24); }
   for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { const x = -318 + i * 3.2, z = 3 + j * 2.9 - 6; if (free(x, z) && inside(L.usa, x, z)) k.box(2.9, .1, 2.6, gr[Math.floor(R() * 5)], x, TOP, z); }
   us.add(k);
@@ -184,9 +190,9 @@ export function makeLands(coasts, small) {
   scatter(L.usa, small ? 150 : 380, [-288, 10, -240, 52], .8, (x, z) => free(x, z) && Math.hypot(x + 252, z - 12) > 5);
   { const [x, z] = P.later.label; scatter(L.sam, small ? 420 : 1000, [x - 50, z - 46, x + 42, z + 24], 1.15, (a, b) => !near(rk.andes, a, b, 9) && ((a - x + 4) / 44) ** 2 + ((b - z + 12) / 30) ** 2 < .7 + R() * .5, .8); }
   const tg = new Kit().cone(.62, 1.5, '#fff', 0, .25, 0, 6).cone(.46, 1.1, '#fff', 0, 1, 0, 6, .5).box(.14, .3, .14, '#7a5a3c').geo();
-  const M = new T.Matrix4(), tc = ['#2a5550', '#36655a', '#244a4a', '#4a7567'];
-  for (const w of [0, 1, 2]) { const own = trees.filter(t => t[4] === w), tm = poster(), ti = new T.InstancedMesh(tg, tm, own.length); if (w) [ca, us][w - 1].mats.push(tm);
-  own.forEach(([x, y, z, s], i) => { ti.setMatrixAt(i, M.makeScale(s, s * (1 + R() * .4), s).setPosition(x, y, z)); ti.setColorAt(i, new T.Color(tc[i % 4])); }); ti.castShadow = true; ti.receiveShadow = true; ti.frustumCulled = false; (w ? [ca, us][w - 1].g : out.group).add(ti); }
+  const M = new T.Matrix4(), tcs = [['#2a5550', '#36655a', '#244a4a', '#4a7567'], ['#7c2a2c', '#92352f', '#64262b', '#a8503f'], ['#28456f', '#35588a', '#223b60', '#456a9a']]; // Canada: esdoorns
+  for (const w of [0, 1, 2, 3]) { const own = trees.filter(t => t[4] === w), tm = poster(), ti = new T.InstancedMesh(tg, tm, own.length); if (w % 3) [ca, us][w - 1].mats.push(tm);
+  own.forEach(([x, y, z, s], i) => { ti.setMatrixAt(i, M.makeScale(s, s * (1 + R() * .4), s).setPosition(x, y, z)); ti.setColorAt(i, new T.Color(tcs[w % 3][i % 4])); }); ti.castShadow = true; ti.receiveShadow = true; ti.frustumCulled = false; [nl, ca, us, sa][w].g.add(ti); }
 
   /* rotors */
   const mkRotor = (type) => { const kk = new Kit(); if (type) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4; kk.add(new T.BoxGeometry(.03, 1, .05).translate(0, .5, 0), PAL.ink, 0, 0, 0, a).add(new T.BoxGeometry(.03, .74, .22).translate(.02, .6, .1), PAL.cream, 0, 0, 0, a); } else { for (let i = 0; i < 3; i++) { const s = new T.Shape([[-.03, 0], [.05, 0], [.075, .2], [.015, 1], [-.015, 1]].map(p => new T.Vector2(...p))); const g = new T.ExtrudeGeometry(s, { depth: .03, bevelEnabled: false }); g.rotateY(Math.PI / 2); kk.add(g, PAL.white, 0, 0, 0, i * 2.0944); } kk.add(new T.SphereGeometry(.075, 10, 8), PAL.red); } return kk.geo(); };

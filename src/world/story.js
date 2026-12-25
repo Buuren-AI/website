@@ -14,8 +14,8 @@ export const CH = [
     pos: [-128, 66, 78], look: [-236, -4, 18], fov: 40, sh: [.28, .1, .02, -.03], size: 130, m: { pos: [-118, 92, 96] } },
   { id: 'loods', top: '#40748d', mid: '#91b2b8', hor: '#efddbd', sun: '#fbeec8', sunAt: [-1, .14, .55], sunR: .08, rays: 0, glow: 1, light: [.35, .6, .75], lt: '#fcefd9', sd: '#677a89', fog: .0062, cloud: 1, deep: '#1f4756', sea: '#2f6671', crest: '#f3e9d4', shal: '#86b8b2', night: 0,
     pos: [16.1, 3.2, 22.9], look: [-3, 3.4, -1], rel: 1, fov: 42, sh: [.25, .16, .02, -.14], size: 32, m: { pos: [16.1, 3.7, 23.6] } },
-  { id: 'overzicht', top: '#345d8a', mid: '#86abc0', hor: '#d4e4e5', sun: '#fcf4db', sunAt: [-.8, .5, -.4], sunR: .05, rays: 0, glow: .3, light: [-.5, .75, .35], lt: '#fefaf1', sd: '#63778f', fog: .0005, cloud: 0, deep: '#235171', sea: '#32688a', crest: '#ddebeb', shal: '#7ab3b9', night: 0,
-    pos: [-240, 625, 520], look: [-254, 0, 144], fov: 40, sh: [-.17, 0, 0, -.19], size: 330, m: { pos: [-240, 960, 640], look: [-248, 0, 100] } },
+  { id: 'overzicht', top: '#2f6470', mid: '#86b0b4', hor: '#d4e4e5', sun: '#fcf4db', sunAt: [-.8, .5, -.4], sunR: .05, rays: 0, glow: .3, light: [-.5, .75, .35], lt: '#fefaf1', sd: '#63778f', fog: .00018, cloud: 0, deep: '#1c4c58', sea: '#2d6672', crest: '#ddebeb', shal: '#7ab3b9', night: 0,
+    pos: [-152, 775, 622], look: [-162, 0, 132], fov: 40, sh: [-.17, 0, 0, -.19], size: 330, m: { pos: [-135, 1310, 866], look: [-141, 0, 86] } },
   { id: 'canada', top: '#577e8f', mid: '#a2bbc0', hor: '#edf1e8', sun: '#fdfae8', sunAt: [.6, .35, -.8], sunR: .05, rays: 0, glow: .5, light: [-.6, .55, .5], lt: '#fafaef', sd: '#597183', fog: .0024, cloud: .9, deep: '#1f4454', sea: '#2c5f6d', crest: '#e9f1ee', shal: '#89b6b4', night: 0,
     pos: [-258, 88, 78], look: [-285, 0, -20], fov: 40, sh: [-.17, .02, 0, -.17], size: 95, m: { pos: [-250, 128, 104], look: [-290, 0, -18] } },
   { id: 'vs', top: '#477896', mid: '#9fbabd', hor: '#f0e2bf', sun: '#faf0c5', sunAt: [-.7, .3, -.7], sunR: .06, rays: 0, glow: .9, light: [.6, .55, .5], lt: '#fcf3d9', sd: '#7b7586', fog: .002, cloud: .9, deep: '#23526b', sea: '#336f85', crest: '#efefe0', shal: '#8abbb9', night: 0,
@@ -23,7 +23,7 @@ export const CH = [
   { id: 'mexico', top: '#8d4a48', mid: '#d69372', hor: '#f1d3a4', sun: '#faedbd', sunAt: [-.35, .2, -1], sunR: .1, rays: 0.08, glow: 1, light: [-.65, .5, .45], lt: '#fae8c4', sd: '#755c72', fog: .0042, cloud: 0, deep: '#215964', sea: '#2c787a', crest: '#f2e5ca', shal: '#9ecdbc', night: .1,
     pos: [-298, 46, 146], look: [-329, 0, 85], fov: 42, sh: [-.17, .02, 0, -.17], size: 75, m: { pos: [-292, 50, 160], look: [-330, 0, 84] } },
   { id: 'demo', top: '#1b2a49', mid: '#35507a', hor: '#8fa6bd', sun: '#fbe6c4', sunAt: [-.8, .5, -.4], sunR: .02, rays: 0, glow: .1, light: [-.5, .75, .35], lt: '#f4f1ea', sd: '#4d6288', fog: .0004, cloud: 0, deep: '#1c3157', sea: '#27436e', crest: '#7f9abb', shal: '#4d7295', night: .1,
-    pos: [-160, 760, 610], look: [-168, 0, 112], fov: 36, sh: [-.23, 0, 0, -.2], size: 330, m: { pos: [-165, 1130, 780], look: [-172, 0, 84] } },
+    pos: [-122, 850, 670], look: [-130, 0, 122], fov: 36, sh: [-.23, 0, 0, -.2], size: 330, m: { pos: [-135, 1310, 866], look: [-141, 0, 86] } },
   { id: 'samen', top: '#172645', mid: '#6a4457', hor: '#e59468', sun: '#fbd3a2', sunAt: [-.8, .13, -.62], sunR: 0.15, rays: 0.1, glow: 1, light: [.7, .5, .55], lt: '#f7caa2', sd: '#42435a', fog: .0062, cloud: 0, deep: '#141d2c', sea: '#253648', crest: '#e4b28d', shal: '#3f5662', night: .8,
     pos: [21.1, 5, 18.6], look: [0, 3.2, 0], rel: 1, fov: 42, sh: [-.19, 0, .02, -.27], size: 24, m: { pos: [33.5, 6.5, 28.5] } },
   { id: 'aanbod', top: '#101625', mid: '#1c283c', hor: '#354e62', sun: '#fbeed0', sunAt: [-.9, .42, .3], sunR: .035, rays: 0, glow: .45, light: [.3, .8, .45], lt: '#adc0dc', sd: '#353f58', fog: .008, cloud: .5, deep: '#0f1624', sea: '#1c2b3d', crest: '#9bb2c0', shal: '#354e62', night: 1,
@@ -39,5 +39,5 @@ export const ROUTES = {
   can: [[-150, 10], [-176, 6], [-200, -2], [-215, -5], [-221.5, -8]],
   usa: [[-150, 10], [-182, 17], [-214, 25], [-236, 23], [-246, 17.5]],
   mex: [[-150, 10], [-190, 34], [-224, 62], [-246, 82], [-262, 92], [-284, 88], [-303, 95], [-315, 104.5]],
-  nl: [[-3, 2], [-50, 3], [-100, 8], [-150, 10]]
+  nl: [[72, -27], [64, -21.5], [50, -14], [22, -9], [-40, 0], [-100, 8], [-150, 10]]
 };

@@ -20,6 +20,7 @@ export const COPY = {
 
   c6h: ['Drie landen. Twee richtingen.', 'Three countries. Two directions.'], c6p: ['Vanuit Nederland naar Noord-Amerika, en andersom. Kies een land en bekijk per sector een voorbeeld.', 'From the Netherlands to North America, and the other way round. Pick a country and see an example for each sector.'],
   later: ['Midden- en Zuid-Amerika volgen later.', 'Central and South America will follow later.'],
+  prev: ['Vorige', 'Previous'], next: ['Volgende', 'Next'], how: ['Scroll, of blader met de pijltjes links en rechts.', 'Scroll, or use the arrows on the left and right.'],
   laterMap: ['Midden- en Zuid-Amerika\nvolgt later', 'Central and South America\ncoming later'],
   countries: { can: ['Canada', 'Canada'], usa: ['Verenigde Staten', 'United States'], mex: ['Mexico', 'Mexico'] },
   intro: {

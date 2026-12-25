@@ -72,8 +72,8 @@ export function makeDemo({ L, root, reduced, toForm }) {
     preset(c, s, dir, go) { Object.assign(st, { c, s, dir, phase: 'kies', focus: null, compare: false }); if (st.on) render(); if (go) sail(); },
     attach(w) {
       world = w; const lab = (cls, txt, on) => { const e = el('button', cls, txt, on); e.tabIndex = -1; marks.append(e); return e; };
-      for (const c of Object.keys(C.countries)) { const e = lab('dl', t(C.countries[c]), () => { st.c = c; st.phase === 'kies' ? render() : (st.compare = false, sail()); }); e.onpointerenter = () => { world.hover = c; }; e.onpointerleave = () => { world.hover = null; }; const [x, z] = w.places[c].label; pins.push({ e, land: c, pos: w.vec(x, 8, z) }); }
-      { const e = lab('dl home', nl); const [x, z] = w.places.nld.utrecht; pins.push({ e, land: 'nld', pos: w.vec(x, 8, z) }); }
+      for (const c of Object.keys(C.countries)) { const e = lab('dl ' + c, t(C.countries[c]), () => { st.c = c; st.phase === 'kies' ? render() : (st.compare = false, sail()); }); e.onpointerenter = () => { world.hover = c; }; e.onpointerleave = () => { world.hover = null; }; const [x, z] = w.places[c].label; pins.push({ e, land: c, pos: w.vec(x, 8, z + (innerWidth <= 860 ? { can: -20, usa: 4, mex: 26 }[c] : 0)) }); }
+      { const e = lab('dl home', nl); const [x, z] = w.places.home.label; pins.push({ e, land: 'nld', pos: w.vec(x, 8, z) }); }
       { const e = lab('dl home later', t(C.laterMap)); const [x, z] = w.places.later.label; pins.push({ e, land: 'later', pos: w.vec(x, 8, z) }); }
       T.stops.forEach((x, i) => { const e = lab('ds', null, () => { st.focus = st.focus === i ? null : i; mark(); work.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); e.append(el('i', '', i + 1), el('span', '', t(x))); pins.push({ e, i, pos: w.vec(0, 0, 0) }); });
       if (st.on) render();

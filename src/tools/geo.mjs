@@ -18,10 +18,16 @@ const na = geoConicEqualArea().parallels([20, 60]).rotate([92, 0]).scale(6371 / 
 const ny0 = na([-74, 40.6]);
 const pNA = ll => { const p = na(ll); return [p[0] - ny0[0] + NA_NY[0], p[1] - ny0[1] + NA_NY[1]]; };
 /* Zuid-Amerika: eigen projectie op dezelfde schaal (de kegel hierboven trekt het zuiden scheef), gedraaid en geschoven tot het op Panama aansluit */
-const sa = geoAzimuthalEqualArea().rotate([60, 18]).scale(6371 / NA_KM).translate([0, 0]), JOIN = [-77.35, 8.3], TURN = -.15;
+const sa = geoAzimuthalEqualArea().rotate([60, 18]).scale(6371 / NA_KM).translate([0, 0]), JOIN = [-77.35, 8.3], TURN = -.04;
 const turn = ([x, z]) => [x * Math.cos(TURN) - z * Math.sin(TURN), x * Math.sin(TURN) + z * Math.cos(TURN)];
 const j0 = turn(sa(JOIN)), j1 = pNA(JOIN);
 const pSA = ll => { const p = turn(sa(ll)); return [p[0] - j0[0] + j1[0], p[1] - j0[1] + j1[1]]; };
+/* Europa, Afrika en Azië: zelfde schaal, met Rotterdam op OW. Zo klopt de breedtegraad met Panama en blijft de Atlantische Oceaan open.
+   De grote Nederlandse kaart (nld, nei) is voor de eerste scènes; daarna neemt deze kaart het over. */
+const OW = [75, -28], ow = geoAzimuthalEqualArea().rotate([-18, -18]).scale(6371 / NA_KM).translate([0, 0]), o0 = ow([4.1, 51.97]);
+const pOW = ll => { const p = ow(ll); return [p[0] - o0[0] + OW[0], p[1] - o0[1] + OW[1]]; };
+/* Groenland ligt aan de rand van beide kaarten: eigen projectie, zodat de vorm klopt */
+const gr = geoAzimuthalEqualArea().rotate([42, -72]).scale(6371 / NA_KM).translate([-178, -112]), pGR = ll => gr(ll);
 const nl = geoMercator().scale(6371 / 5.4 / Math.cos(52 * Math.PI / 180) * Math.cos(52 * Math.PI / 180) * 1.6).translate([0, 0]);
 const r0 = nl([4.02, 51.98]);
 const pNL = ll => { const p = nl(ll); return [p[0] - r0[0], p[1] - r0[1]]; };
@@ -43,12 +49,16 @@ function shapes(id, minW, proj, minA, clip) {
 }
 const inBox = (w, s, e, n) => r => r.every(([x, y]) => x > w && x < e && y > s && y < n);
 const NAW = 0.012;
+const NEW = new Set(['124', '840', '484', '304', '528', '010', '320', '084', '340', '222', '558', '188', '591', '192', '214', '332', '044', '630', '388', '032', '068', '076', '152', '170', '218', '328', '600', '604', '740', '780', '858', '862', '238', '239', '260']);
 const land = {
-  can: shapes('124', NAW, pNA, 5, inBox(-142, 41, -50, 77)),
-  usa: shapes('840', NAW, pNA, 5, inBox(-170, 20, -60, 72)),
+  can: shapes('124', NAW, pNA, 5, inBox(-142, 41, -50, 84)),
+  usa: shapes('840', NAW, pNA, 2, inBox(-172, 18, -60, 72)),
   mex: shapes('484', NAW, pNA, 2, null),
-  cam: ['320', '084', '340', '222', '558', '188', '591', '192', '214', '332'].flatMap(i => shapes(i, NAW, pNA, 1.5, null)),
+  cam: ['320', '084', '340', '222', '558', '188', '591', '192', '214', '332', '044', '630'].flatMap(i => shapes(i, NAW, pNA, 1.5, null)),
   sam: [...['032', '068', '076', '152', '170', '218', '328', '600', '604', '740', '780', '858', '862'].flatMap(i => shapes(i, NAW, pSA, 1.5, inBox(-83, -57, -33, 13.5))), ...shapes('250', NAW, pSA, 1.5, inBox(-56, 1, -50, 7))],
+  grl: shapes('304', NAW, pGR, 4, null),
+  hol: shapes('528', .002, pOW, .3, inBox(3, 50, 8, 54)),
+  old: world.objects.countries.geometries.filter(g => g.id && !NEW.has(String(g.id))).flatMap(g => shapes(String(g.id), .03, pOW, 1.6, r => r.some(([x]) => x > -26) && r.every(([x, y]) => (x > -26 || y > 60) && !(x < -40 && y < 60)))),
   nld: shapes('528', 0.00025, pNL, 0.6, inBox(3, 50, 8, 54)),
   nei: ['056', '276'].flatMap(i => shapes(i, 0.002, pNL, 4, inBox(2, 47, 16, 56)))
 };
@@ -60,8 +70,9 @@ const P = {
   mex: { veracruz: [-96.5, 19.3], cdmx: [-99.4, 19.8], monterrey: [-100.4, 25.6], queretaro: [-100.8, 21.4], guadalajara: [-103.6, 20.8], tijuana: [-115.8, 31.6], sonora: [-110.6, 29.6], chihuahua: [-106, 28.4], puebla: [-97.8, 18.4], yucatan: [-89.4, 20.4], sinaloa: [-107, 25], label: [-102, 23] }
 };
 P.later = { label: [-60, -11] };
+P.home = { label: [5.2, 52.2], mill: [5.9, 52.5], rotterdam: [4.5, 51.9] };
 const places = {};
-for (const c in P) { places[c] = {}; for (const k in P[c]) places[c][k] = (c === 'later' ? pSA : pNA)(P[c][k]).map(v => +v.toFixed(2)); }
+for (const c in P) { places[c] = {}; for (const k in P[c]) places[c][k] = (c === 'later' ? pSA : c === 'home' ? pOW : pNA)(P[c][k]).map(v => +v.toFixed(2)); }
 places.nld = {};
 for (const [k, ll] of Object.entries({ rotterdam: [4.35, 51.93], maasvlakte: [4.08, 51.94], amsterdam: [4.9, 52.37], westland: [4.24, 52.0], denhaag: [4.33, 52.09], bollen: [4.55, 52.28], alkmaar: [4.78, 52.62], flevo: [5.55, 52.5], friesland: [5.75, 53.1], groningen: [6.6, 53.2], twente: [6.7, 52.3], utrecht: [5.12, 52.08], eindhoven: [5.45, 51.45], kinderdijk: [4.66, 51.86], zeeland: [3.85, 51.5], veluwe: [5.85, 52.2] })) places.nld[k] = pNL(ll).map(v => +v.toFixed(2));
 
@@ -112,14 +123,18 @@ function sdf(keys, box, w, h, range) {
   }
   return png(w, h, Uint8Array.from(d, (v, i) => Math.round(127.5 + (inside[i] ? 1 : -1) * Math.min(1, v / range) * 127.5)));
 }
-const boxNA = [-480, -190, -160, 230], boxNL = [-48, -97, 122, 73];
+const boxNL = [-48, -97, 122, 73];
 const ext = l => { const b = [1e9, 1e9, -1e9, -1e9]; for (const r of l.flat()) for (const p of r) for (const i of [0, 1]) { b[i] = Math.min(b[i], p[i]); b[i + 2] = Math.max(b[i + 2], p[i]); } return b; };
 const boxSA = ext(land.sam).map((v, i) => Math.round(v + (i < 2 ? -17 : 17)));
+const pad = l => ext(l).map((v, i) => Math.round(v + (i < 2 ? -17 : 17)));
+const boxNA = pad([...land.can, ...land.usa, ...land.mex, ...land.cam, ...land.grl]), boxOW = pad([...land.old, ...land.hol]).map((v, i) => [Math.max(v, -120), Math.max(v, -240), Math.min(v, 330), Math.min(v, 360)][i]);
+const size = (b, w) => [w, Math.round(w * (b[3] - b[1]) / (b[2] - b[0]))];
 const out = new URL('../../public/assets/sea/', import.meta.url);
-writeFileSync(new URL('coast-na.png', out), sdf(['can', 'usa', 'mex', 'cam', 'sam'], boxNA, 448, 588, 14));
-writeFileSync(new URL('coast-sa.png', out), sdf(['sam', 'cam'], boxSA, 352, Math.round(352 * (boxSA[3] - boxSA[1]) / (boxSA[2] - boxSA[0])), 14));
+writeFileSync(new URL('coast-na.png', out), sdf(['can', 'usa', 'mex', 'cam', 'sam', 'grl'], boxNA, ...size(boxNA, 512), 14));
+writeFileSync(new URL('coast-ow.png', out), sdf(['old', 'hol'], boxOW, ...size(boxOW, 560), 14));
+writeFileSync(new URL('coast-sa.png', out), sdf(['sam', 'cam'], boxSA, ...size(boxSA, 352), 14));
 writeFileSync(new URL('coast-nl.png', out), sdf(['nld', 'nei'], boxNL, 256, 256, 8));
-writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land, places, ranges: rng, boxNA, boxSA, boxNL, rangeNA: 14, rangeNL: 8 }));
+writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land, places, ranges: rng, boxNA, boxSA, boxOW, boxNL, rangeNA: 14, rangeNL: 8 }));
 let b = [1e9, 1e9, -1e9, -1e9]; for (const k of ['can', 'usa', 'mex', 'cam']) for (const r of land[k].flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])];
-console.log('NA', b, 'SA', boxSA); console.log(places);
+console.log('NA', b, 'SA', boxSA, 'OW', boxOW, boxNA, 'groenland', ext(land.grl), 'afrika en europa', ext(land.old)); console.log(places);
 b = [1e9, 1e9, -1e9, -1e9]; for (const r of land.nld.flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; console.log('NL', b);

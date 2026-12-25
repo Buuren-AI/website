@@ -41,6 +41,7 @@ export function page(L, v, demo = false) {
 <a class="skip" href="#start">${t(C.skip)}</a>
 <canvas id="sea" aria-hidden="true"></canvas>
 <div id="marks" aria-hidden="true"></div>
+${[[-1, C.prev, 'M15 5l-7 7 7 7'], [1, C.next, 'M9 5l7 7-7 7']].map(([d, l, p]) => `<button class="step ${d < 0 ? 'prev' : 'next'}" type="button" data-d="${d}" aria-label="${t(l)}" title="${t(l)}"${d < 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg></button>`).join('')}
 <header>
   <a class="logo" href="#start" aria-label="${t(C.home)}"></a>
   <div class="route" aria-hidden="true"><span>${t(C.nl)}</span><i><b></b></i><span>${t(C.na)}</span></div>
@@ -55,7 +56,7 @@ export function page(L, v, demo = false) {
   <div class="bar"><a class="logo" href="${root}" data-close aria-label="Buuren.AI"></a><b>${t(d.name)}</b><span class="tag">${t(d.tag)}</span><a class="x" href="${root}" data-close>${t(C.demo.close)}</a></div>
   <div class="work" tabindex="-1"><noscript>JavaScript</noscript></div>
 </div>
-<main>${ch(0, 'start', 'hero', `<div class="txt"><h1><span class="far">${t(C.h1a)}</span> <span class="far2">${t(C.h1b)}</span> <span class="near">${t(C.h1c)}</span></h1><p>${t(C.lead)}</p><div class="acts"><a class="btn big" href="#vertrek">${t(C.start)}</a><a class="btn big line" href="${root}demo/" data-demo>${t(C.tryDemo)}</a></div></div>`)}
+<main>${ch(0, 'start', 'hero', `<div class="txt"><h1><span class="far">${t(C.h1a)}</span> <span class="far2">${t(C.h1b)}</span> <span class="near">${t(C.h1c)}</span></h1><p>${t(C.lead)}</p><div class="acts"><a class="btn big" href="#vertrek">${t(C.start)}</a><a class="btn big line" href="${root}demo/" data-demo>${t(C.tryDemo)}</a></div><p class="how">${t(C.how)}</p></div>`)}
 ${story(1, 'vertrek', '', C.c1h, C.c1p)}${story(2, 'mist', 'right ink', C.c2h, C.c2p)}${story(3, 'antwoord', 'right', C.c3h, C.c3p, C.c3k)}${story(4, 'koers', 'right', C.c4h, C.c4p, C.c4k)}${story(5, 'loods', 'right ink', C.c5h, C.c5p, C.c5k)}
 ${ch(6, 'overzicht', '', `<div class="txt"><h2>${t(C.c6h)}</h2><p>${t(C.c6p)}</p><div class="go">${['can', 'usa', 'mex'].map(c => `<a class="${c}" data-hover="${c}" href="#${C.countries[c][0].toLowerCase().replace(/ /g, '-')}">${t(C.countries[c])}</a>`).join('')}</div><p class="small">${t(C.later)}</p></div>`)}
 ${country(7, 'can')}${country(8, 'usa')}${country(9, 'mex')}

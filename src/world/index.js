@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { U } from './poster.js';
-import { makeSea, makeSky, shipU } from './sea.js';
+import { makeSea, makeSky, shipU, oldW } from './sea.js';
 import { makeShip, makePilot } from './ship.js';
 import { makeLands, makeBergs, makeLighthouse, makeRoutes, makeClouds, GEO } from './land.js';
 import { makePieces } from './pieces.js';
@@ -16,8 +16,8 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
   const rd = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   rd.outputColorSpace = T.LinearSRGBColorSpace; rd.shadowMap.enabled = true; rd.shadowMap.type = T.PCFShadowMap;
   const logoImg = new Image(); logoImg.src = logo;
-  const [na, sa, nl] = await Promise.all([loadTex(base + 'coast-na.png'), loadTex(base + 'coast-sa.png'), loadTex(base + 'coast-nl.png'), logoImg.decode().catch(() => { })]);
-  const coasts = { na: { tex: na, box: GEO.boxNA }, sa: { tex: sa, box: GEO.boxSA }, nl: { tex: nl, box: GEO.boxNL } };
+  const [na, sa, ow, nl] = await Promise.all([loadTex(base + 'coast-na.png'), loadTex(base + 'coast-sa.png'), loadTex(base + 'coast-ow.png'), loadTex(base + 'coast-nl.png'), logoImg.decode().catch(() => { })]);
+  const coasts = { na: { tex: na, box: GEO.boxNA }, sa: { tex: sa, box: GEO.boxSA }, ow: { tex: ow, box: GEO.boxOW }, nl: { tex: nl, box: GEO.boxNL } };
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .3, 2600);
   const sun = new T.DirectionalLight('#fff', Math.PI); sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
   const pause = () => new Promise(r => setTimeout(r)); // laat de pagina ademen tijdens het bouwen
@@ -42,8 +42,8 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
   /* ---- demo: dezelfde wereld als kaartentafel. phase: kies | vaar | plan ---- */
   const DM = CH.find(c => c.id === 'demo'); let dm = 0; const dPos = new T.Vector3(), dLook = new T.Vector3(), dA = new T.Vector3(), dB = new T.Vector3(), dT = new T.Vector3();
   api.demo = { on: false, c: 'mex', s: 'agri', dir: 1, phase: 'kies', t: 0, focus: null };
-  api.STOPS = [.1, .31, .52, .73, 1];
-  const nlEnd = new T.Vector3(...[GEO.places.nld.rotterdam[0], 2, GEO.places.nld.rotterdam[1]]);
+  api.STOPS = [.24, .38, .52, .73, 1];
+  const nlEnd = new T.Vector3(GEO.places.home.label[0], 2, GEO.places.home.label[1]);
   api.stop = (i, out = new T.Vector3()) => { const d = api.demo, c = routes.userData.full[d.c]; if (i === 4) return d.dir > 0 ? out.copy(lands.countries[d.c].marks[d.s].g.position).setY(4) : out.copy(nlEnd); const u = api.STOPS[i]; return c.getPointAt(d.dir > 0 ? u : 1 - u, out); };
   /* afstand waarbij 'span' wereldeenheden in het vrije deel van het scherm passen */
   const fit = (span, min) => Math.max(min, span / .65 * H / (W * (1 - 2 * Math.abs(portrait ? 0 : api.demo.shift || 0))));
@@ -55,7 +55,7 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
     if (d.phase === 'vaar') { const u = d.dir > 0 ? d.t : 1 - d.t; C.getPointAt(clamp(u), dA); C.getTangentAt(clamp(u), dT).multiplyScalar(d.dir); dLook.copy(dA).addScaledVector(dT, portrait ? 6 : 14); dPos.copy(dA).addScaledVector(dT, portrait ? -78 : -58); dPos.y = portrait ? 104 : 62; dPos.z += 30; }
     else if (d.phase === 'plan' && d.focus != null) { api.piece(d.focus, dLook); if (d.focus < 4) dLook.y = 5; const far = d.focus === 4 ? .8 : .82; dPos.copy(dLook).add(dA.set(14, 52, 56).multiplyScalar(far * (portrait ? 1.2 : 1))); }
     else if (d.phase === 'plan') { C.getPointAt(0, dA); C.getPointAt(1, dB); dLook.copy(dA).lerp(dB, .5); dLook.z += d.c === 'mex' ? -8 : 4; dPos.copy(dLook).addScaledVector(TILT, fit(Math.abs(dA.x - dB.x) + (portrait ? 56 : 96), 380)); }
-    else { dLook.set(portrait ? -170 : -172, 0, portrait ? 96 : 124); dPos.copy(dLook).addScaledVector(TILT, fit(portrait ? 505 : 440, portrait ? 1300 : 860)); }
+    else { dLook.set(portrait ? -140 : -118, 0, portrait ? 92 : 112); dPos.copy(dLook).addScaledVector(TILT, fit(portrait ? 640 : 655, 900)); }
     const k = snap ? 1 : 1 - Math.exp(-dt * (d.phase === 'vaar' ? 3.2 : 2.1)); d.pos = (d.pos || dPos.clone()).lerp(dPos, k); d.look = (d.look || dLook.clone()).lerp(dLook, k);
   };
 
@@ -72,7 +72,7 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
 
     /* schip */
     let [sx, sz] = sail(p), hi = lerp(HEAD[i], HEAD[i + 1], t); const bob = T0; let big = p > 9.3 && p < 10.6 ? 1 + 3 * ss(9.4, 9.9, p) * (1 - ss(10.1, 10.5, p)) : 1;
-    if (ds > .3) { const d = api.demo, C = routes.userData.full[d.c], w = d.phase === 'kies' ? .04 : d.phase === 'plan' ? .97 : clamp(d.t, .01, .985), u = d.dir > 0 ? w : 1 - w; C.getPointAt(u, dA); C.getTangentAt(u, dT).multiplyScalar(d.dir); sx = dA.x; sz = dA.z; hi = Math.atan2(-dT.z, dT.x); const g = d.phase === 'vaar' ? 1.5 : d.phase === 'plan' && d.focus != null ? 1.1 : 3.6; d.big = lerp(d.big || g, g, dk * .8); big = d.big; }
+    if (ds > .3) { const d = api.demo, C = routes.userData.full[d.c], w = d.phase === 'kies' ? .13 : d.phase === 'plan' ? .97 : clamp(d.t, .01, .985), u = d.dir > 0 ? w : 1 - w; C.getPointAt(u, dA); C.getTangentAt(u, dT).multiplyScalar(d.dir); sx = dA.x; sz = dA.z; hi = Math.atan2(-dT.z, dT.x); const near = .3 + .7 * ss(.02, .26, u), g = d.phase === 'vaar' ? 1.5 * near : d.phase === 'plan' && d.focus != null ? 1.1 * near : d.phase === 'kies' ? 2.4 : 3.4 * near; /* klein in het Kanaal, groot op open zee */ d.big = lerp(d.big || g, g, dk * .8); big = d.big; }
     ship.scale.setScalar(big); shipU.uShipS.value = big;
     ship.position.set(sx, Math.sin(bob * .8) * .07, sz); ship.rotation.set(Math.sin(bob * .55) * .012, hi, Math.sin(bob * .7) * .009, 'YXZ');
     shipU.uShip.value.set(sx, sz, Math.cos(hi), -Math.sin(hi));
@@ -113,6 +113,8 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
       r.uFlow.value += (api.dir - r.uFlow.value) * kd; r.uOn.value += (((!on && q !== 0) || on === q ? 1 : .0) - r.uOn.value) * kd; });
     clouds.children.forEach((c, q) => { c.position.x = c.userData.x + Math.sin(T0 * .02 + q) * 6; }); clouds.visible = (p > .4 && p < 1.7) || (p > 3.55 && p < 4.5) || (p > 5.4 && p < 9.5); if (ds) clouds.visible = false;
     bergs.mesh.visible = p > 1 && p < 3.94 && !ds; bergs.mesh.position.y = -9 * ss(3.4, 3.95, p);
+
+    { const w = Math.max(ss(2.3, 2.9, p), ds); oldW.value = w; for (const c of ['nld', 'nei']) { const g = lands.countries[c].g; g.visible = w < 1; g.position.y = -30 * w; } for (const c of ['old', 'hol']) { const g = lands.countries[c].g; g.visible = w > 0; g.position.y = -6 * (1 - w); } }
 
     /* landen lichten op */
     const cur = ds > .5 ? (api.demo.phase === 'kies' || api.demo.compare ? null : api.demo.c) : p > 6.45 && p < 9.5 ? ['can', 'usa', 'mex'][Math.round(p) - 7] : null;

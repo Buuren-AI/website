@@ -74,7 +74,7 @@ export function poster(opts = {}) {
           vec2 cu=(vWorld.xz-uBox.xy)/(uBox.zw-uBox.xy);
           float cd=texture2D(uCoast,vec2(cu.x,1.-cu.y)).r-.5;
           albedo=mix(uSand,albedo,smoothstep(.01,uSnow<0.?.05:.075,cd+g*.03));
-          albedo=mix(albedo,vec3(.95,.97,.96),smoothstep(-34.,-82.,vWorld.z+n*26.-13.+g*16.)*max(uSnow,0.));
+          albedo=mix(albedo,vec3(.95,.97,.96),smoothstep(-56.,-104.,vWorld.z+n*26.-13.+g*16.)*max(uSnow,0.));
         }
         #endif
         float lit=smoothstep(-.02,.78,reflectedLight.directDiffuse.r+g*.26);
