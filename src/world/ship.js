@@ -53,13 +53,13 @@ function nameTexture(img) {
 export function makeShip(logo) {
   const ship = new T.Group(), k = new Kit();
   k.add(strip(0, .33), PAL.brick).add(strip(.33, .345, 56, 1), PAL.cream).add(strip(.345, .93), PAL.ink).add(strip(.93, 1, 56, 1), PAL.cream);
-  cap(0, PAL.brick, k, 0, .33); cap(0, PAL.ink, k, .33, .93); cap(0, PAL.cream, k, .93, 1); deck(k, '#6d625f');
+  cap(0, PAL.brick, k, 0, .33); cap(0, PAL.ink, k, .33, .93); cap(0, PAL.cream, k, .93, 1); deck(k, '#7d4a3c');
   /* brug en schoorsteen */
   const bx = -L / 2 + 2.5, dy = 2;
   k.box(1.3, 4.3, 2.4, PAL.white, bx, dy, 0);
   for (let i = 0; i < 4; i++) k.box(1.34, .14, 2.2, '#3a4f6b', bx, dy + .65 + i * .72, 0);
   k.box(1, .62, 3.2, PAL.white, bx + .22, dy + 4.3, 0).box(1.04, .26, 3.04, PAL.ink, bx + .24, dy + 4.46, 0).box(1.16, .06, 3.3, PAL.steel, bx + .2, dy + 4.92, 0);
-  for (const s of [1, -1]) { for (let i = 0; i < 26; i++) k.box(.025, .26, .025, PAL.cream, -L / 2 + .4 + i * .52, 2.14, s * BEAM * .475); k.box(13.1, .025, .025, PAL.cream, -L / 2 + 6.9, 2.4, s * BEAM * .475); k.box(1.1, .3, .34, PAL.steel, bx - .1, dy + 1.5, s * 1.38).box(.9, .1, .3, PAL.white, bx - .1, dy + 1.8, s * 1.38); }
+  for (const s of [1, -1]) { for (let i = 0; i < 26; i++) k.box(.025, .26, .025, PAL.cream, -L / 2 + .4 + i * .52, 2.14, s * BEAM * .475); k.box(13.1, .025, .025, PAL.cream, -L / 2 + 6.9, 2.4, s * BEAM * .475); k.box(1.1, .3, .34, PAL.red, bx - .1, dy + 1.5, s * 1.38).box(.9, .1, .3, PAL.white, bx - .1, dy + 1.8, s * 1.38); }
   k.box(.08, 1.1, .08, PAL.ink, bx, dy + 5.1, 0).box(.1, .1, 1, PAL.cream, bx, dy + 5.75, 0).cyl(.22, .22, .3, PAL.white, bx - .3, dy + 5.1, .8);
   k.box(.8, 3.1, 1.1, PAL.ink, bx - 1.25, dy, 0).box(.84, .34, 1.14, PAL.cream, bx - 1.25, dy + 2.3, 0).box(.5, .4, .3, PAL.steel, bx - 1.25, dy + 3.1, .2).box(.5, .4, .3, PAL.steel, bx - 1.25, dy + 3.1, -.25);
   /* voorschip */
@@ -79,7 +79,7 @@ export function makeShip(logo) {
     q.box(.03, ch * .8, .03, '#ddd', s * cl / 2, .05, .09).box(.03, ch * .8, .03, '#ddd', s * cl / 2, .05, -.09).box(.02, ch * .96, .015, '#ccc', s * cl / 2, 0, 0);
     for (let i = 0; i < 8; i++) q.box(.05, ch * .78, .03, '#eee', -cl / 2 + .14 + i * .12, .06, s * cw * .475);
   }
-  const cols = [PAL.red, PAL.deep, PAL.deep, PAL.deep, PAL.slate, PAL.slate, PAL.slate, PAL.mist, PAL.mist, PAL.cream, PAL.cream, '#46587a'];
+  const cols = [PAL.red, PAL.red, PAL.brick, PAL.sun, PAL.teal, PAL.deep, PAL.deep, PAL.cream, '#637089', '#637089', '#3f6f93'];
   const r = rng(11), list = [], tiers = [5, 6, 7, 7, 6, 7, 7, 6, 6, 5, 4];
   for (let b = 0; b < 11; b++) for (let i = 0; i < 6; i++) {
     const max = tiers[b] - (r() < .3 ? 1 : 0) - (b == 10 && (i == 0 || i == 5) ? 9 : 0) - (b == 9 && (i == 0 || i == 5) ? 1 : 0);
@@ -115,7 +115,7 @@ export function makeShip(logo) {
 export function makePilot() {
   const k = new Kit(), s = new T.Shape([[-1.1, -.42], [.55, -.42], [1.35, 0], [.55, .42], [-1.1, .42]].map(p => new T.Vector2(...p)));
   const h = new T.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 1 }); h.rotateX(-Math.PI / 2);
-  k.add(h, PAL.ink, 0, 0, 0).box(2.1, .08, .9, PAL.ink, -.1, .02, 0).box(1, .5, .66, PAL.white, -.1, .55, 0).box(.7, .34, .6, PAL.white, 0, 1.05, 0).box(.74, .18, .62, PAL.ink, 0, 1.13, 0).box(.85, .07, .72, PAL.steel, 0, 1.39, 0).cyl(.03, .02, .8, PAL.ink, -.25, 1.4, 0, 6);
+  k.add(h, PAL.sun, 0, 0, 0).box(2.1, .08, .9, PAL.ink, -.1, .02, 0).box(1, .5, .66, PAL.white, -.1, .55, 0).box(.7, .34, .6, PAL.white, 0, 1.05, 0).box(.74, .18, .62, PAL.ink, 0, 1.13, 0).box(.85, .07, .72, PAL.red, 0, 1.39, 0).cyl(.03, .02, .8, PAL.ink, -.25, 1.4, 0, 6).box(.02, .26, .42, PAL.red, -.25, 1.9, .22);
   const g = new T.Group(); g.add(k.mesh(poster()));
   g.add(new T.Mesh(new Kit().box(.1, .1, .1, '#fff', -.25, 2.2, 0).geo(), glow('#fff3c4', .9))); return g;
 }

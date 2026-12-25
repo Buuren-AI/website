@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trade Assistant, demo | Buuren.AI</title>
-<meta name="description" content="Buuren.AI helps organisations do business between the Netherlands and Canada, the United States and Mexico, with AI, strategic advice and local knowledge.">
+<meta name="description" content="Sail from Rotterdam to Canada, the United States and Mexico and discover the opportunities for your organisation. AI, strategic advice and local knowledge.">
 <link rel="canonical" href="https://buuren.ai/en/demo/">
 <link rel="alternate" hreflang="nl" href="https://buuren.ai/demo/">
 <link rel="alternate" hreflang="en" href="https://buuren.ai/en/demo/">
@@ -12,49 +12,79 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://buuren.ai/en/demo/">
 <meta property="og:title" content="Trade Assistant, demo | Buuren.AI">
-<meta property="og:description" content="Buuren.AI helps organisations do business between the Netherlands and Canada, the United States and Mexico, with AI, strategic advice and local knowledge.">
+<meta property="og:description" content="Sail from Rotterdam to Canada, the United States and Mexico and discover the opportunities for your organisation. AI, strategic advice and local knowledge.">
 <meta property="og:image" content="https://buuren.ai/assets/sea/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#eef1f4">
+<meta name="theme-color" content="#1b2a49">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/sea/redhat-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/sea/style.css?5e43b9a3">
-<script type="module" src="/assets/sea/app.js?5e43b9a3"></script>
+<link rel="stylesheet" href="/assets/sea/style.css?57db405a">
+<script type="module" src="/assets/sea/app.js?57db405a"></script>
 </head>
-<body class="demo">
+<body data-tone="light" class="demo">
 <a class="skip" href="#start">Skip to content</a>
 <canvas id="sea" aria-hidden="true"></canvas>
 <div id="marks" aria-hidden="true"></div>
 <header>
   <a class="logo" href="#start" aria-label="Buuren.AI, back to start"></a>
+  <div class="route" aria-hidden="true"><span>Netherlands</span><i><b></b></i><span>North America</span></div>
   <nav>
-    <a class="wide" href="/en/demo/" data-demo>Demo</a><a class="wide" href="#landen">Countries</a><a class="wide" href="#abonnementen">Plans</a>
+    <a class="wide" href="/en/demo/" data-demo>Demo</a><a class="wide" href="#overzicht">Countries</a><a class="wide" href="#aanbod">Plans</a>
+    <button type="button" id="sound" aria-pressed="false" aria-label="Sound on" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
     <a class="lg" href="/" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a>
-    <a class="btn" href="#wachtlijst">Waitlist</a>
+    <a class="btn" href="#aan-boord">Waitlist</a>
   </nav>
 </header>
 <div id="app" role="dialog" aria-modal="true" aria-label="Trade Assistant">
   <div class="bar"><a class="logo" href="/en/" data-close aria-label="Buuren.AI"></a><b>Trade Assistant</b><span class="tag">Demo with prepared examples</span><a class="x" href="/en/" data-close>Back to the site</a></div>
-  <div class="ask"></div>
   <div class="work" tabindex="-1"><noscript>JavaScript</noscript></div>
-  <div class="map" title="World map, drag to rotate"></div>
 </div>
 <main>
-<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span>The distance is great.</span> <span>Your next step doesn’t have to be.</span></h1><p>We help organisations do business between the Netherlands and Canada, the United States and Mexico.</p><div class="acts"><a class="btn big" href="/en/demo/" data-demo>Open the demo</a><a class="btn big line" href="#overzicht">See how it works</a></div></div></div></section>
+<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span class="far">The distance</span> <span class="far2">is great.</span> <span class="near">Your next step doesn’t have to be.</span></h1><p>We help organisations do business between the Netherlands and Canada, the United States and Mexico.</p><div class="acts"><a class="btn big" href="#vertrek">Start the crossing</a><a class="btn big line" href="/en/demo/" data-demo>Open the demo</a></div></div></div></section>
 
-<section class="ch right" id="overzicht" data-ch="1"><div class="stick"><div class="txt"><h2>The information exists. The overview does not.</h2><p>Import duties, rules of origin, certifications and permits. Much of the information is public, but scattered. And it changes.</p></div></div></section>
-<section class="ch right" id="antwoord" data-ch="2"><div class="stick"><div class="txt"><p class="k">Direct answers with AI</p><h2>Rules made clear.</h2><p>Ask your question in your own words. The Trade Assistant shows where the opportunities are, which rules and tariffs apply and what the first step is.</p></div></div></section>
-<section class="ch right" id="ter-plaatse" data-ch="3"><div class="stick"><div class="txt"><p class="k">Local knowledge</p><h2>Someone who knows the market.</h2><p>Business works differently in every country. We have our own experience and contacts in Mexico and work in Dutch, English and Spanish. In Canada and the United States we are building the network step by step.</p></div></div></section>
-<section class="ch " id="advies" data-ch="4"><div class="stick"><div class="txt"><p class="k">Strategic advice</p><h2>A well-founded choice.</h2><p>Which market first, by which route and on what budget? We weigh the options with you and turn the chosen direction into a plan.</p></div></div></section>
+<section class="ch " id="vertrek" data-ch="1"><div class="stick"><div class="txt"><h2>Here, you know the way.</h2><p>You know your product, your customers and the rules. Across the ocean you start afresh, in three countries that each have their own market.</p></div></div></section>
+<section class="ch right ink" id="mist" data-ch="2"><div class="stick"><div class="txt"><h2>Out at sea, visibility drops.</h2><p>Import duties, rules of origin, certifications, permits. Much of the information is public, but scattered. And it changes.</p></div></div></section>
+<section class="ch right" id="antwoord" data-ch="3"><div class="stick"><div class="txt"><p class="k">Direct answers with AI</p><h2>Rules made clear.</h2><p>Ask your question in your own words. The Trade Assistant shows where the opportunities are, which rules and tariffs apply and what the first step is.</p></div></div></section>
+<section class="ch right" id="koers" data-ch="4"><div class="stick"><div class="txt"><p class="k">Strategic advice</p><h2>You set a course.</h2><p>Which market first, by which route and on what budget? We weigh the options with you and turn the chosen direction into a plan.</p></div></div></section>
+<section class="ch right ink" id="loods" data-ch="5"><div class="stick"><div class="txt"><p class="k">Local knowledge</p><h2>With a pilot on board.</h2><p>Business works differently in every country. We have our own experience and contacts in Mexico and work in Dutch, English and Spanish. In Canada and the United States we are building the network step by step.</p></div></div></section>
 
-<section class="ch " id="landen" data-ch="5"><div class="stick"><div class="txt"><h2>Three countries, in both directions.</h2><p>We are starting with Canada, the United States and Mexico. Choose a country to open an example plan.</p><ul class="lands"><li><a href="/en/demo/" data-demo="can"><b>Canada</b><span>A trade agreement with the EU, provinces with their own rules, and two languages.</span><i></i></a></li><li><a href="/en/demo/" data-demo="usa"><b>United States</b><span>The largest market of the three. Rules differ by state, so choosing the state comes first.</span><i></i></a></li><li><a href="/en/demo/" data-demo="mex"><b>Mexico</b><span>Industry, horticulture and energy on the move. Relationships and trust open doors here.</span><i></i></a></li></ul><p class="small">Central and South America will follow later.</p></div></div></section>
-<div class="solid">
-<section class="how" id="werkwijze"><div class="full"><div class="head"><h2>How we work together.</h2><p>Doing business with Buuren.AI means knowing where you stand.</p></div><ol><li><h3>You start with a question</h3><p>Explore the map and ask your first three questions free of charge. Advice only comes in when you need it.</p></li><li><h3>You can check everything</h3><p>On the platform every answer refers to the official source, with the date it was last checked.</p></li><li><h3>We are honest about the limits</h3><p>We provide overview and direction. If your situation calls for a lawyer or customs specialist, we say so.</p></li></ol></div></section>
-<section class="plans" id="abonnementen"><div class="full"><div class="head"><h2>Plans</h2><p>The platform is in development. These are the intended plans, excluding VAT. Prices may still change.</p></div>
-  <div class="cards"><article><h3>Introduction</h3><p>To explore the possibilities</p><p class="price"><strong>Free</strong></p><ul><li>Interactive map</li><li>Basic profile of the three countries</li><li>Three questions to the assistant</li></ul><a class="btn line" href="#wachtlijst" data-int="assistant">Sign up</a></article><article><h3>Entrepreneur</h3><p>For 1 user</p><p class="price"><strong>€99</strong> per month</p><ul><li>Canada, the US and Mexico, all sectors</li><li>Tailored step-by-step plans</li><li>Alerts when things change</li></ul><a class="btn line" href="#wachtlijst" data-int="assistant">Sign up</a></article><article><h3>Organisation</h3><p>For 5 users</p><p class="price"><strong>€249</strong> per month</p><ul><li>Everything in Entrepreneur</li><li>Shared files</li><li>An advisory session every quarter</li></ul><a class="btn line" href="#wachtlijst" data-int="assistant">Sign up</a></article></div>
-  <div class="adv"><h3>Prefer advice first?</h3><p>An opportunity scan for the most promising country, a market entry plan for one country, or guidance during execution.</p><a class="btn line" href="#wachtlijst" data-int="advice">Ask about the options</a></div></div></section>
-<section class="join" id="wachtlijst"><div class="full"><div><h2>Join the waitlist.</h2><p>Leave your details and we will let you know when you can start.</p></div>
+<section class="ch " id="overzicht" data-ch="6"><div class="stick"><div class="txt"><h2>Three countries. Two directions.</h2><p>From the Netherlands to North America, and the other way round. Pick a country and see an example for each sector.</p><div class="go"><a class="can" data-hover="can" href="#canada">Canada</a><a class="usa" data-hover="usa" href="#verenigde-staten">United States</a><a class="mex" data-hover="mex" href="#mexico">Mexico</a></div><p class="small">Central and South America will follow later.</p></div></div></section>
+
+<section class="ch land can" id="canada" data-ch="7"><div class="stick">
+    <div class="panel" data-country="can">
+      <h2>Canada</h2>
+      <div class="dir" role="group" aria-label="Trade direction"><button type="button" data-dir="out" aria-pressed="true">From the Netherlands</button><button type="button" data-dir="in" aria-pressed="false">To the Netherlands</button></div>
+      <div class="menu"><p class="intro">A trade agreement with the EU, provinces with their own rules, and two languages.</p><h3>Choose a sector</h3>
+        <ul><li><button type="button" data-s="agri">Agriculture and food</button></li><li><button type="button" data-s="energy">Energy</button></li><li><button type="button" data-s="industry">Industry</button></li><li><button type="button" data-s="trade">Trade and logistics</button></li><li><button type="button" data-s="water">Water and climate</button></li><li><button type="button" data-s="health">Health and life sciences</button></li><li><button type="button" data-s="tech">Technology</button></li></ul></div>
+      <div class="ans" hidden tabindex="-1"></div>
+    </div></div></section>
+<section class="ch land usa" id="verenigde-staten" data-ch="8"><div class="stick">
+    <div class="panel" data-country="usa">
+      <h2>United States</h2>
+      <div class="dir" role="group" aria-label="Trade direction"><button type="button" data-dir="out" aria-pressed="true">From the Netherlands</button><button type="button" data-dir="in" aria-pressed="false">To the Netherlands</button></div>
+      <div class="menu"><p class="intro">The largest market of the three. Rules differ by state, so choosing the state comes first.</p><h3>Choose a sector</h3>
+        <ul><li><button type="button" data-s="agri">Agriculture and food</button></li><li><button type="button" data-s="energy">Energy</button></li><li><button type="button" data-s="industry">Industry</button></li><li><button type="button" data-s="trade">Trade and logistics</button></li><li><button type="button" data-s="water">Water and climate</button></li><li><button type="button" data-s="health">Health and life sciences</button></li><li><button type="button" data-s="tech">Technology</button></li></ul></div>
+      <div class="ans" hidden tabindex="-1"></div>
+    </div></div></section>
+<section class="ch land mex" id="mexico" data-ch="9"><div class="stick">
+    <div class="panel" data-country="mex">
+      <h2>Mexico</h2>
+      <div class="dir" role="group" aria-label="Trade direction"><button type="button" data-dir="out" aria-pressed="true">From the Netherlands</button><button type="button" data-dir="in" aria-pressed="false">To the Netherlands</button></div>
+      <div class="menu"><p class="intro">Industry, horticulture and energy on the move. Relationships and trust open doors here.</p><h3>Choose a sector</h3>
+        <ul><li><button type="button" data-s="agri">Agriculture and food</button></li><li><button type="button" data-s="energy">Energy</button></li><li><button type="button" data-s="industry">Industry</button></li><li><button type="button" data-s="trade">Trade and logistics</button></li><li><button type="button" data-s="water">Water and climate</button></li><li><button type="button" data-s="health">Health and life sciences</button></li><li><button type="button" data-s="tech">Technology</button></li></ul></div>
+      <div class="ans" hidden tabindex="-1"></div>
+    </div></div></section>
+
+<section class="ch " id="demo" data-ch="10"><div class="stick"><div class="txt"><h2>Set your own course.</h2><p>Choose a country, a sector and a direction. The Trade Assistant sails the route for you and turns it into a plan.</p><a class="btn big" href="/en/demo/" data-demo>Open the demo</a><p class="small">Demo with prepared examples.</p></div></div></section>
+
+<section class="ch " id="samen" data-ch="11"><div class="stick"><div class="txt w"><h2>On board together.</h2><p>Doing business with Buuren.AI means knowing where you stand.</p><dl><div><dt>You start with a question</dt><dd>Explore the map and ask your first three questions free of charge. Advice only comes in when you need it.</dd></div><div><dt>You can check everything</dt><dd>On the platform every answer refers to the official source, with the date it was last checked.</dd></div><div><dt>We are honest about the limits</dt><dd>We provide overview and direction. If your situation calls for a lawyer or customs specialist, we say so.</dd></div></dl></div></div></section>
+
+<section class="ch offer" id="aanbod" data-ch="12"><div class="stick"><div class="full"><div class="head"><h2>Choose how you board.</h2><p>The platform is in development. These are the intended plans, excluding VAT. Prices may still change.</p></div>
+  <div class="tickets"><article class="t0"><div><h3>Introduction</h3><p>To explore the possibilities</p><ul><li>Interactive map</li><li>Basic profile of the three countries</li><li>Three questions to the assistant</li></ul></div><footer><strong>Free</strong><a href="#aan-boord" data-int="assistant">Sign up</a></footer></article><article class="t1"><div><h3>Entrepreneur</h3><p>For 1 user</p><ul><li>Canada, the US and Mexico, all sectors</li><li>Tailored step-by-step plans</li><li>Alerts when things change</li></ul></div><footer><strong>€99</strong><span>per month</span><a href="#aan-boord" data-int="assistant">Sign up</a></footer></article><article class="t2"><div><h3>Organisation</h3><p>For 5 users</p><ul><li>Everything in Entrepreneur</li><li>Shared files</li><li>An advisory session every quarter</li></ul></div><footer><strong>€249</strong><span>per month</span><a href="#aan-boord" data-int="assistant">Sign up</a></footer></article></div>
+  <div class="adv"><h3>Prefer advice first?</h3><p>An opportunity scan for the most promising country, a market entry plan for one country, or guidance during execution.</p><a class="btn line" href="#aan-boord" data-int="advice">Ask about the options</a></div></div></div></section>
+
+<section class="ch join" id="aan-boord" data-ch="13"><div class="stick"><div class="txt w"><h2>Be first on board.</h2><p>Sign up and we will let you know when you can start.</p>
   <form name="waitlist-en" method="POST" action="/en/thanks.html" data-netlify="true" netlify-honeypot="website">
     <input type="hidden" name="form-name" value="waitlist-en"><input type="hidden" name="demo" value="">
     <p hidden><label>Leave empty <input name="website"></label></p>
@@ -64,8 +94,7 @@
     <label for="question">Your plan or question (optional)<textarea id="question" name="question" rows="2" placeholder="For example: we want to export cheese to Mexico"></textarea></label>
     <label class="ck"><input type="checkbox" name="consent" value="ja" required><span>I agree to the <a href="/en/privacy.html">privacy policy</a>.</span></label>
     <button class="btn big" type="submit">Sign up</button>
-  </form></div></section>
-</div>
+  </form></div></div></section>
 </main>
 <footer class="end"><span>© 2026 Buuren.AI</span><span lang="en">Rules made clear. Futures made possible.</span><a href="mailto:info@buuren.ai">info@buuren.ai</a><a href="/en/privacy.html">Privacy policy</a><span>KvK 98732633</span></footer>
 </body>

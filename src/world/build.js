@@ -29,8 +29,14 @@ export class Kit {
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()));
     a.add(b).multiplyScalar(.5); return this.add(g, color, a.x, a.y, a.z);
   }
+  /* zadeldak: nok langs x */
+  gable(w, h, d, color, x = 0, y = 0, z = 0, ry = 0) {
+    const s = new T.Shape([new T.Vector2(-d / 2, 0), new T.Vector2(d / 2, 0), new T.Vector2(0, h)]);
+    const g = new T.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }); g.translate(0, 0, -w / 2); g.rotateY(Math.PI / 2);
+    return this.add(g, color, x, y, z, 0, ry);
+  }
   geo() { const g = mergeGeometries(this.parts); this.parts.forEach(p => p.dispose()); this.parts = []; return g; }
   mesh(mat, cast = true) { const m = new T.Mesh(this.geo(), mat); m.castShadow = cast; m.receiveShadow = true; return m; }
 }
 
-export const PAL = { ink: '#1b2a49', red: '#b4553f', sand: '#c9c4b8', cream: '#e9e7e1', white: '#f3f3f0', slate: '#637089', deep: '#2c3f61', mist: '#a9b4c2', brick: '#7c4a40', steel: '#8b97a6', glass: '#c3cdd6' };
+export const PAL = { ink: '#1b2a49', red: '#bf4a33', sun: '#dcab5b', cream: '#f3e8d6', white: '#f7f6f2', teal: '#2f6d78', deep: '#274566', pink: '#c98b74', grass: '#7f9f72', pine: '#2a5550', brick: '#96482f', steel: '#8b9aa8', glass: '#bcd6d6' };
