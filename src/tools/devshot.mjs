@@ -1,0 +1,13 @@
+/* Los beeld van de 3D-wereld, voor controle: node src/tools/devshot.mjs uit-map breedte hoogte p1 p2 ... */
+import { build } from 'esbuild'; import http from 'node:http'; import { readFileSync, existsSync, mkdirSync } from 'node:fs'; import { createRequire } from 'node:module';
+const { chromium } = createRequire('/')('playwright');
+const [out, w, h, ...ps] = process.argv.slice(2); mkdirSync(out, { recursive: true });
+const root = new URL('../../', import.meta.url).pathname;
+const js = (await build({ stdin: { contents: `import {createWorld} from './src/world/index.js';(async()=>{const c=document.getElementById('c');const w=await createWorld(c,{small:innerWidth<700});w.size(innerWidth,innerHeight,1);window.W=w;window.shot=(p,pick)=>{w.p=p;w.pick=pick||null;w.zoom=pick?1:0;if(pick)w.zp=w.lands.countries[pick.c].marks[pick.s].g.position;w.land=null;w.frame(7.3,3);return w.rd.info.render};window.ok=1})().catch(e=>console.error(e.stack))`, resolveDir: root }, bundle: true, format: 'esm', write: false })).outputFiles[0].text;
+const html = `<!doctype html><style>@font-face{font-family:Anybody;src:url(/f.woff2);font-weight:100 900;font-stretch:50% 150%}body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas id=c></canvas><script type=module src=/t.js></script>`;
+const srv = http.createServer((q, r) => { const u = q.url; if (u === '/') return r.setHeader('content-type', 'text/html'), r.end(html); if (u === '/t.js') return r.setHeader('content-type', 'text/javascript'), r.end(js); if (u === '/x') return r.end(readFileSync(root + 'public/assets/sea/anybody.woff2')); const f = root + 'public' + u; existsSync(f) ? (f.endsWith('.svg') && r.setHeader('content-type', 'image/svg+xml'), r.end(readFileSync(f))) : (r.statusCode = 404, r.end()); }).listen(0);
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await b.newPage({ viewport: { width: +w, height: +h } });
+pg.on('console', m => /error|warn/.test(m.type()) && console.log(m.type(), m.text().slice(0, 1500))); pg.on('pageerror', e => console.log(e.stack));
+await pg.goto(`http://localhost:${srv.address().port}/`); await pg.waitForFunction('window.ok', null, { timeout: 90000 });
+for (const p of ps) { const [n, c, s] = p.split(':'); const t0 = Date.now(); const i = await pg.evaluate(([n, c, s]) => { const i = shot(+n, c ? { c, s } : null); return [i.calls, i.triangles, document.getElementById('c').toDataURL('image/jpeg', .9)]; }, [n, c, s]); (await import('node:fs')).writeFileSync(`${out}/${p.replace(/:/g, '-')}.jpg`, Buffer.from(i[2].split(',')[1], 'base64')); console.log(p, i[0], 'calls', i[1], 'tris', Date.now() - t0, 'ms'); }
+await b.close(); srv.close();
