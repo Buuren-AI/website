@@ -14,7 +14,7 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
-    # alles komt van de eigen site; dit houdt ook de balken van Netlify weg die in een voorbeeld over de knoppen vallen
+    # alles komt van de eigen site; ook de balk van Netlify over een voorbeeld laadt daardoor niet (het lege vlak ervan is in de css verborgen)
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
