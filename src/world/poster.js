@@ -42,7 +42,7 @@ export function poster(opts = {}) {
   const { land, city, own = {}, ...rest } = opts;
   const m = new T.MeshLambertMaterial({ vertexColors: true, ...rest });
   const uni = { uDim: { value: 0 }, uPop: { value: 0 }, ...own };
-  if (land) Object.assign(uni, { uCoast: { value: land.tex }, uBox: { value: new T.Vector4(...land.box) }, uSand: { value: c(land.sand) }, uSnow: { value: land.snow ?? 0 }, uVar: { value: c(land.vary) } });
+  if (land) Object.assign(uni, { uCoast: { value: land.tex }, uBox: { value: new T.Vector4(...land.box) }, uSand: { value: c(land.sand) }, uSnow: { value: land.snow ?? 0 }, uBio: { value: land.bio ?? 0 }, uVar: { value: c(land.vary) } });
   m.userData.u = uni;
   m.defines = { ...(land && { LANDY: 1 }), ...(city && { CITYL: 1 }) };
   m.customProgramCacheKey = () => (land ? 'l' : '') + (city ? 'c' : '') + 'p';
@@ -60,7 +60,7 @@ export function poster(opts = {}) {
       .replace('#include <common>', `#include <common>
         varying vec3 vWorld;varying vec3 vWN;uniform float uDim,uPop;
         #ifdef LANDY
-        uniform sampler2D uCoast;uniform vec4 uBox;uniform vec3 uSand,uVar;uniform float uSnow;
+        uniform sampler2D uCoast;uniform vec4 uBox;uniform vec3 uSand,uVar;uniform float uSnow,uBio;
         #endif
         ${GLSL_COMMON}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -71,6 +71,12 @@ export function poster(opts = {}) {
         if(N.y>.5){
           float n=fbm(vWorld.xz*.045);
           albedo=mix(albedo,uVar,smoothstep(.38,.7,n+g*.22)*.85);
+          if(uBio>.5){ /* klimaatgordels van Europa en Afrika, op breedtegraad */
+            float la=52.-(vWorld.z+28.)/4.04+(n-.5)*9.+g*3.;
+            albedo=mix(albedo,vec3(.86,.78,.6),smoothstep(12.,17.,la)*smoothstep(35.,30.,la));
+            albedo=mix(albedo,vec3(.53,.63,.5),smoothstep(-13.,-7.,la)*smoothstep(11.,6.,la)*.85);
+            albedo=mix(albedo,vec3(.62,.69,.55),smoothstep(38.,45.,la)*.75);
+            albedo=mix(albedo,vec3(.93,.94,.92),smoothstep(66.,73.,la)*.8);}
           vec2 cu=(vWorld.xz-uBox.xy)/(uBox.zw-uBox.xy);
           float cd=texture2D(uCoast,vec2(cu.x,1.-cu.y)).r-.5;
           albedo=mix(uSand,albedo,smoothstep(.01,uSnow<0.?.05:.075,cd+g*.03));

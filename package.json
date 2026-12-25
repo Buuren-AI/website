@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "geo": "node src/tools/geo.mjs",
-    "build": "node src/tools/build.mjs"
+    "build": "node src/tools/build.mjs",
+    "test": "node src/tools/test.mjs",
+    "stills": "node src/tools/stills.mjs"
   },
   "devDependencies": {
     "d3-geo": "^3.1.1",

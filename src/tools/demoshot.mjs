@@ -13,12 +13,12 @@ for (const s of ps) {
   const [cmd, a] = s.split(':');
   await pg.evaluate(async ([cmd, a]) => {
     const $ = x => document.querySelector(x), F = __world.frame, W = Object.assign(() => { }, {}), run = n => { for (let i = 0; i < n; i++) step(90); }; __world.frame = W;
-    const v = () => $('#app').dataset.v, kies = () => { if (v() === 'vergelijk') $('.bk').click(); if (v() === 'vaar') $('.work > .btn.line').click(); if (v() === 'plan') document.querySelectorAll('.work .acts .btn')[2].click(); };
-    if (cmd[0] === '@') { kies(); const [c, sec, dir] = cmd.slice(1).split(','); if (($('.row select') === $('.row:first-child select')) !== (dir === 'in')) $('.swap').click(); const e = $('#d-land'); e.value = c; e.onchange(); $(`[data-k=${sec}]`).click(); }
+    const v = () => $('#app').dataset.v, sails = () => $('#app').classList.contains('vaart'), skip = () => sails() && $('.tools .line').click(), kies = () => { if (v() === 'vergelijk') $('.bk').click(); skip(); if (v() === 'plan') $('.tools .line').click(); };
+    if (cmd[0] === '@') { kies(); for (const k of cmd.slice(1).split(',')) $(`[data-k=${k}]`).click(); }
     if (cmd === 'kies') kies();
-    if (cmd === 'vaar') { kies(); $('.work .go').click(); run(Math.round(8.5 / .09 * a)); }
-    if (cmd === 'plan' || cmd === 'vergelijk') { if (v() === 'kies') $('.work .go').click(); if (v() === 'vaar') run(110); if (a) document.querySelectorAll('.stops .hd')[a - 1].click(); if (cmd === 'vergelijk') document.querySelector('.work .acts .btn').click(); }
-    __world.frame = F; for (let i = 0; i < (cmd[0] === '@' ? 0 : 14); i++) F(100 + i * .1, .1); step(1);
+    if (cmd === 'vaar') { kies(); $('.work .go').click(); run(Math.round(6.5 / .09 * a)); }
+    if (cmd === 'plan' || cmd === 'vergelijk') { if (v() === 'kies') $('.work .go').click(); if (sails()) run(80); if (+a) document.querySelectorAll('.stops .hd')[a - 1].click(); if (a === 'eind') $('.work').scrollTop = 1e5; if (a === 'mid') $('.work').scrollTop = 620; if (cmd === 'vergelijk') $('.phead .txtb').click(); }
+    __world.frame = F; for (let i = 0; i < (cmd[0] === '@' ? 0 : 14); i++) F(100 + i * .1, .1); step(24);
   }, [cmd, a]);
   if (cmd[0] !== '@') await pg.screenshot({ path: `${out}/${s.replace(/:/g, '-')}.jpg`, type: 'jpeg', quality: 90 });
 }

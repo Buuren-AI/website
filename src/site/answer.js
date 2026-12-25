@@ -11,6 +11,7 @@ export function answer(L, c, s, dir) {
     tariff: [t(ag.t), t(ag[dir]), t(ag.w)],
     req: [t(C.req), t(out ? (s === 'agri' && c !== 'usa' ? R.any : R[s] || R.any) : D.REQ_IN[s])],
     choice: t((D.ADVICE[s] || D.ADVICE.other)[out ? 0 : 1]),
+    rec: t((D.RECOMMEND[s] || D.RECOMMEND.other)[out ? 0 : 1]),
     local: t(out ? D.LOCAL[n] : C.localNL), step: t(D.STEP[dir])
   };
 }

@@ -6,12 +6,14 @@ import { makeDemo } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L], reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25; // liggende telefoon krijgt de indeling met tekst naast het beeld
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const secs = $$('.ch'), root = L ? '/en/' : '/';
+const secs = $$('.ch'), root = L ? '/en/' : '/', LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-let world, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', pick = null, tab = 0;
+const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* opslag staat uit: dan zonder */ } } };
+let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null;
 
-/* ---- scroll naar hoofdstuk ---- */
+/* ---- scroll naar scène ---- */
 function measure() { vh = innerHeight; tops = secs.map(s => { const r = s.getBoundingClientRect(), a = r.top + scrollY; return [a, Math.max(a, a + r.height - vh)]; }); }
 function progress(y) {
   const D0 = .07;
@@ -20,47 +22,72 @@ function progress(y) {
     if (y < a) { const e = tops[i - 1][1]; return i - 1 + D0 + (y - e) / (a - e) * (1 - 2 * D0); }
     if (y <= b) return i + (b > a ? ((y - a) / (b - a) * 2 - 1) * D0 : 0);
   }
-  return tops.length - 1;
+  return END;
 }
-/* een ankerlink landt midden in het stilstaande deel van een hoofdstuk */
+/* een sprong landt midden in het stilstaande deel van een scène */
+function go(i, instant) { goal = null; measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * (i >= OFFER ? 0 : .4) : 0, behavior: instant || reduced || Math.abs(i - cur) > 2.5 ? 'instant' : 'smooth' }); }
+function focusOn(i) { const h = $('h1,h2', secs[i]); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30); }
 addEventListener('click', e => {
-  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const s = document.getElementById(a.hash.slice(1)), i = secs.indexOf(s); if (i < 0) return;
+  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
   e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; }
-  measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * .4 : 0, behavior: reduced || Math.abs(i - cur) > 4 ? 'instant' : 'smooth' });
-  history.replaceState(null, '', a.hash); if (!a.closest('header')) { const h = $('h1,h2', s); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
+  if (i === MAP && land) setLand(null); sheet(false); go(i); say(i); if (!a.closest('.reis')) focusOn(i);
 });
 
-/* ---- pijltjes: per klik een hoofdstuk verder of terug, ook met de pijltoetsen ---- */
-const steps = $$('.step'); let goal = null;
+/* ---- reisbalk: waar ben je, wat komt er nu ---- */
+const reis = $('.reis'), steps = $$('.step'), hier = $('.hier'), stops = $$('#stops a'), boot = $('.boot'), live = $('#live');
+const say = i => { live.textContent = `${i + 1} / ${END + 1}, ${t(C.stops[i])}`; };
+function sheet(on) { reis.classList.toggle('open', on); hier.setAttribute('aria-expanded', on); }
 function step(d) {
-  const n = goal && performance.now() - goal.at < 1500 ? goal.n : Math.round(cur), i = clamp(n + d, 0, secs.length - 1); goal = { n: i, at: performance.now() };
-  measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * (secs[i].matches('.offer,.join') ? 0 : .4) : 0, behavior: reduced ? 'instant' : 'smooth' });
+  const n = goal && performance.now() - goal.at < 1500 ? goal.n : Math.round(cur); if (d < 0 && n === MAP && land) return setLand(null, true);
+  const i = clamp(n + d, 0, END); go(i); goal = { n: i, at: performance.now() }; say(i);
 }
-steps.forEach(b => { b.onclick = () => step(+b.dataset.d); });
-addEventListener('keydown', e => { if (demo.on || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[role=tablist]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
+steps.forEach(b => { b.onclick = () => { sheet(false); step(+b.dataset.d); }; });
+hier.onclick = () => { const on = !reis.classList.contains('open'); sheet(on); if (on) $('[aria-current]', reis)?.focus({ preventScroll: true }); };
+addEventListener('pointerdown', e => { if (!e.target.closest('.reis')) sheet(false); });
+addEventListener('keydown', e => {
+  if (demo.on || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape') { if (reis.classList.contains('open')) { sheet(false); hier.focus(); } else if (pick) setPick(null, true); else if (land) setLand(null, true); return; }
+  if (e.target.closest?.('input,textarea,select,[role=tablist]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); }
+});
+
+/* ---- taalwissel: zelfde plek en zelfde keuzes in de andere taal ---- */
+const lg = $('header .lg'), lgBase = lg.getAttribute('href');
+const here = () => land ? `#landen-${[land, pick?.s || '', dir].join('-')}` : now > 0 ? '#' + secs[now].id : '';
+const relink = () => { lg.href = lgBase + here(); };
+const OLD = { overzicht: 'landen', canada: 'landen-can', 'verenigde-staten': 'landen-usa', mexico: 'landen-mex' };
+function follow(hash) {
+  const h = hash.slice(1), [id, c, s, d] = (OLD[h] || h).startsWith('landen') ? (OLD[h] || h).split('-') : [h], i = secs.findIndex(x => x.id === id); if (i < 0) return false;
+  if (d === 'in') setDir('in'); go(i, true); if (LANDS.includes(c)) { setLand(c); if (D.SECTORS[s]) setPick({ c, s }); } return true;
+}
+lg.addEventListener('click', () => { const f = $('form[data-netlify]'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); });
 
 /* ---- landen en sectoren ---- */
-const marks = $('#marks'), pins = [];
-function setPick(p, focus) {
-  const old = pick; pick = p; if (world) world.pick = p; pins.forEach(q => q.e.classList.toggle('on', !!p && q.c === p.c && q.s === p.s));
-  for (const pan of $$('.panel')) { const on = p && pan.dataset.country === p.c; $('.menu', pan).hidden = !!on; const a = $('.ans', pan); a.hidden = !on; if (on) { answer(a, p); a.scrollTop = 0; if (focus) a.focus({ preventScroll: true }); } else if (focus && old && pan.dataset.country === old.c) $(`[data-s=${old.s}]`, pan)?.focus({ preventScroll: true }); }
+const marks = $('#marks'), pins = [], landSec = $('.land'), intro = $('.land>.stick>.txt');
+function setLand(c, focus) {
+  if (c === land) return; const old = land; if (pick) setPick(null); land = c; if (world) { world.land = c; world.hover = null; }
+  c ? landSec.dataset.c = c : delete landSec.dataset.c; document.body.classList.toggle('inland', !!c);
+  $$('.panel').forEach(p => { p.inert = p.dataset.country !== c; }); intro.inert = !!c; if (!world) still();
+  relink(); if (!focus) return; const h = c ? $(`.panel[data-country=${c}] h2`) : $(`.go [data-land=${old}]`); h.focus({ preventScroll: true });
 }
+function setPick(p, focus) {
+  const old = pick; pick = p; if (world) world.pick = p; pins.forEach(q => q.s && q.e.classList.toggle('on', !!p && q.c === p.c && q.s === p.s));
+  for (const pan of $$('.panel')) { const on = p && pan.dataset.country === p.c; pan.classList.toggle('open', !!on); $('.menu', pan).hidden = !!on; const a = $('.ans', pan); a.hidden = !on; if (on) { answer(a, p); a.scrollTop = 0; if (focus) a.focus({ preventScroll: true }); } else if (focus && old && pan.dataset.country === old.c) $(`[data-s=${old.s}]`, pan)?.focus({ preventScroll: true }); }
+  relink();
+}
+function setDir(d) { dir = d; $$('[data-dir]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dir === dir)); if (world) world.dir = dir === 'out' ? 1 : -1; if (pick) setPick(pick); relink(); }
 function answer(box, { c, s }) {
-  const A = lookup(L, c, s, dir);
-  box.textContent = '';
+  const A = lookup(L, c, s, dir); box.textContent = '';
   const bk = el('button', 'bk', t(C.back)); bk.type = 'button'; bk.onclick = () => setPick(null, true);
   box.append(bk, el('p', 'q', A.question));
   const tabs = el('div', 'tabs'), body = el('div'); tabs.setAttribute('role', 'tablist'); body.setAttribute('role', 'tabpanel');
-  C.tabs.forEach((x, i) => { const b = el('button', '', t(x)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === tab); b.onclick = () => { tab = i; answer(box, { c, s }); $$('[role=tab]', box)[i].focus({ preventScroll: true }); }; tabs.append(b); });
-  if (!tab) {
-    const dl = el('dl'), row = (a, b) => { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); dl.append(d); };
-    row(...A.opp); row(...A.tariff); row(...A.req); row(t(C.step), A.step); body.append(dl);
-  } else {
-    const dl = el('dl'), d = el('div'), v = tab === 1 ? A.choice : A.local;
-    d.append(el('dt', '', t(tab === 1 ? C.advT : C.locT)), el('dd', tab === 1 ? 'big' : '', v)); dl.append(d); body.append(dl);
-  }
-  const ask = el('a', 'btn', t(C.toDemo)); ask.href = root + 'demo/';
-  ask.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); demo.preset(c, s, dir); demo.open(); demo.preset(c, s, dir, true); });
+  C.tabs.forEach((x, i) => {
+    const b = el('button', '', t(x)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === tab); b.tabIndex = i === tab ? 0 : -1;
+    const to = n => { tab = (n + 3) % 3; answer(box, { c, s }); $$('[role=tab]', box)[tab].focus({ preventScroll: true }); };
+    b.onclick = () => to(i); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); to(i + d); } }; tabs.append(b);
+  });
+  const dl = el('dl'), row = (a, b, cls = '') => { const d = el('div'); d.append(el('dt', '', a), el('dd', cls, b)); dl.append(d); };
+  if (!tab) { row(...A.opp); row(...A.tariff); row(...A.req); row(t(C.step), A.step); } else if (tab === 1) { row(t(C.demo.rec), A.rec, 'big'); row(t(C.advT), A.choice); } else row(t(C.locT), A.local, 'big');
+  body.append(dl); const ask = el('a', 'btn main', t(C.toDemo)); ask.href = `${root}demo/?c=${c}&s=${s}&d=${dir}&v=plan`; ask.dataset.plan = [c, s, dir].join();
   box.append(tabs, body, el('p', 'note', t(C.note)), ask);
 }
 for (const pan of $$('.panel')) {
@@ -68,67 +95,100 @@ for (const pan of $$('.panel')) {
   $$('[data-s]', pan).forEach(b => { b.onclick = () => setPick({ c, s: b.dataset.s }, true); b.onpointerenter = () => hot(c, b.dataset.s, true); b.onpointerleave = () => hot(c, b.dataset.s, false); });
 }
 function hot(c, s, on) { if (world) world.hot = on ? c + s : null; const b = $(`.panel[data-country=${c}] [data-s=${s}]`); b?.classList.toggle('hot', on); pins.forEach(p => p.c === c && p.s === s && p.e.classList.toggle('on', on || (pick && pick.c === c && pick.s === s))); }
-$$('[data-dir]').forEach(b => b.onclick = () => { dir = b.dataset.dir; $$('[data-dir]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dir === dir)); if (world) world.dir = dir === 'out' ? 1 : -1; if (pick) setPick(pick); });
-$$('[data-hover]').forEach(a => { a.onpointerenter = a.onfocus = () => world && (world.hover = a.dataset.hover); a.onpointerleave = a.onblur = () => world && (world.hover = null); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && pick && !demo.on) setPick(null, true); });
+const over = c => { if (world && !land) world.hover = c; pins.forEach(p => p.land && p.e.classList.toggle('on', p.land === c)); };
+$$('[data-dir]').forEach(b => { b.onclick = () => setDir(b.dataset.dir); });
+$$('.land [data-land]').forEach(b => { b.onclick = () => setLand(b.dataset.land, true); if (b.dataset.hover) { b.onpointerenter = b.onfocus = () => over(b.dataset.hover); b.onpointerleave = b.onblur = () => over(null); } });
+$$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
 $('#sound').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); const l = t(on ? C.soundOff : C.sound); b.setAttribute('aria-label', l); b.title = l; sound(on); };
 
+/* ---- wachtlijst ---- */
+const form = $('form[data-netlify]'), mine = $('.mine'), status = $('.status');
+function setKoers(k, save = true) {
+  const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
+  if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
+}
+$('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
+{ const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
+form.addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value;
+  try {
+    const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() }); if (!r.ok) throw new Error(r.status);
+    /* alleen bevestigen als de server de aanmelding heeft aangenomen */
+    const box = el('div', 'thanks'), h = el('h3', '', t(C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(C.f.okP).replace('{e}', mail))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
+  } catch { b.disabled = false; status.className = 'status bad'; status.textContent = t(C.f.bad); }
+});
+
 /* ---- demo ---- */
-const demo = makeDemo({ L, root, reduced, toForm: txt => { history.replaceState({}, '', root + '#aan-boord'); $('[name=demo]').value = txt; $('[name=assistant]').checked = true; measure(); scrollTo({ top: tops[tops.length - 1][0], behavior: 'instant' }); $('#name').focus({ preventScroll: true }); } });
-$$('[data-demo]').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); demo.open(); }));
-if (document.body.classList.contains('demo')) demo.open(false);
+const demo = makeDemo({ L, root, reduced, keep, toForm: k => { setKoers(k); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); } });
+addEventListener('click', e => {
+  const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
+  if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();
+});
+const pf = $('.pickf'); pf.addEventListener('submit', e => { e.preventDefault(); const v = pf.elements; demo.open({ c: v.c.value, s: v.s.value, dir: v.d.value }); });
+pf.elements.c.addEventListener('change', () => { if (world) world.hover = pf.elements.c.value; });
+if (document.body.classList.contains('demo')) demo.open(null, false);
 
 /* ---- per beeld ---- */
-const INK = new Set([1, 2, 5]), routeB = $('.route b'), scr = {};
-let toneNow = '', nNow = -1;
-let paint = p => {
-  secs.forEach((s, i) => { const d = Math.abs(p - i); if (d > 1.2 && s._o === 0) return; const o = i > 11 ? 1 : s.classList.contains('land') ? clamp(1 - (d - .12) / .4) : clamp(1 - (d - .12) / .34); if (o !== s._o) { s._o = o; s.style.setProperty('--o', o.toFixed(3)); s.style.visibility = o ? '' : 'hidden'; } });
-  const n = Math.round(p), portrait = innerWidth / innerHeight < .8, tone = (portrait ? n === 1 || n === 2 : INK.has(n)) ? 'ink' : 'light';
-  if (tone !== toneNow) document.body.dataset.tone = toneNow = tone;
-  if (nNow !== n) { document.body.dataset.n = nNow = n; steps[0].disabled = !n; steps[1].disabled = n === secs.length - 1; }
-  const r = p < 5.5 ? p / 5.5 : p < 9.4 ? 1 : 1 - (p - 9.4) / 3.6 * .8; routeB.style.left = r * 100 + '%'; routeB.style.scale = p > 9.4 ? '-1 1' : '1 1';
-    if (pick && Math.abs(p - ['can', 'usa', 'mex'].indexOf(pick.c) - 7) > .45) setPick(null);
+const INK = new Set([1, 2, 5]), scr = {}, posterBox = $('#poster'); let toneNow = '', stillNow = 'start';
+/* stilstaand beeld per scène: tot de 3D-wereld klaar is, en blijvend als die er niet is */
+function still() {
+  const name = land || secs[now].id; if (world || name === stillNow || now === 0 && !posterBox.children.length) return; stillNow = name;
+  const d = el('i'); d.style.backgroundImage = `url(/assets/sea/still/${name}${innerWidth / innerHeight < .8 ? '-tall' : ''}.jpg)`; posterBox.append(d); setTimeout(() => { while (posterBox.children.length > 1 && posterBox.firstChild !== d) posterBox.firstChild.remove(); }, 1200);
+}
+function paint(p) {
+  secs.forEach((s, i) => { const d = Math.abs(p - i); if (d > 1.2 && s._o === 0) return; const o = i >= OFFER ? 1 : clamp(1 - (d - .12) / (i === MAP ? .4 : .34)); if (o !== s._o) { s._o = o; s.style.setProperty('--o', o.toFixed(3)); s.style.visibility = o ? '' : 'hidden'; } });
+  const n = Math.round(p), tone = innerWidth / innerHeight >= .8 && innerWidth > 860 && INK.has(n) ? 'ink' : 'light'; if (tone !== toneNow) document.body.dataset.tone = toneNow = tone;
+  boot.style.left = (p + .5) / (END + 1) * 100 + '%';
+  if (now !== n) {
+    now = n; document.body.dataset.n = n; steps[0].disabled = !n; steps[1].disabled = n === END; steps[1].lastElementChild.previousElementSibling.dataset.to = n < END ? t(C.stops[n + 1]) : '';
+    stops.forEach((a, i) => { i === n ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.classList.toggle('past', i < n); }); $('.nr').textContent = `${n + 1} / ${END + 1}`; $('b', hier).textContent = t(C.stops[n]); still(); relink();
+  }
+  if (land && Math.abs(p - MAP) > .5) setLand(null);
 }
 function place(p) {
-  const n = Math.round(p), c = ['can', 'usa', 'mex'][n - 7], phone = innerWidth < 861, lim = phone ? 0 : ($('.panel').offsetWidth || 0) + 60;
+  const ph = phone(), near = 1 - (Math.abs(p - MAP) - .1) * 5, lim = ph ? 0 : ($('.panel').offsetWidth || 0) + 16, low = innerHeight * (ph ? .42 : .9), roof = ph && !land && near > -1 ? intro.getBoundingClientRect().top - 26 : 1e4;
   for (const q of pins) {
     let o = 0;
-    if (demo.on) o = 0; else if (q.later) { o = clamp(1 - Math.abs(p - 6) * 2.6); if (o) world.project(q.pos, scr); if (o !== q.o) { q.o = o; q.e.style.opacity = o; q.e.style.visibility = o > .05 ? 'visible' : 'hidden'; } if (o) q.e.style.transform = `translate(${Math.min(scr.x, innerWidth - q.e.offsetWidth / 2 - 8).toFixed(1)}px,${scr.y.toFixed(1)}px) translate(-50%,-50%)`; continue; } else if (q.berg) o = clamp(1 - Math.abs(p - 2.02) * 2.6); else if (q.c === c) o = clamp(1 - (Math.abs(p - n) - .1) * 5) * (pick && !(pick.s === q.s) ? 0 : 1);
-    if (o) { world.project(q.pos, scr); if (!scr.on || scr.x > innerWidth - (phone ? 24 : 72) || q.berg && (scr.x < 100 || scr.y < 130) || scr.x < lim && !q.berg || phone && !q.berg && scr.y > innerHeight * .47 || q.berg && !phone && scr.x > innerWidth * .58) o = 0; }
+    if (demo.on) o = 0; else if (q.berg) o = clamp(1 - Math.abs(p - 2.02) * 2.6); else if (q.s) o = q.c === land ? clamp(near) * (pick && pick.s !== q.s ? 0 : 1) : 0; else o = land ? 0 : clamp(1 - Math.abs(p - MAP) * 2.6);
+    if (o) { world.project(q.pos, scr); const w = (q.w ||= q.e.offsetWidth) / 2 + 8; if (q.s) { if (!scr.on || scr.x > innerWidth - (ph ? 24 : w) || scr.x - (ph ? 0 : w) < lim || scr.y > low) o = 0; } else if (q.berg) { if (!scr.on || scr.x < w + 20 || scr.y < 110 || scr.y > innerHeight * (ph ? .4 : .8) || !ph && scr.x > innerWidth * .6) o = 0; } else if (scr.y > roof || !ph && scr.x - w < intro.offsetWidth) o = 0; else scr.x = Math.min(scr.x, innerWidth - w); }
     if (o !== q.o) { q.o = o; q.e.style.opacity = o; q.e.style.visibility = o > .05 ? 'visible' : 'hidden'; }
-    if (o) q.e.style.transform = `translate(${scr.x.toFixed(1)}px,${scr.y.toFixed(1)}px) translateY(-100%)` + (q.berg ? ' translateX(-50%)' : '');
+    if (o) q.e.style.transform = `translate(${scr.x.toFixed(1)}px,${scr.y.toFixed(1)}px) translate(-50%,${q.s || q.berg ? '-100%' : '-50%'})`;
   }
 }
-measure(); cur = target = progress(scrollY); paint(cur);
-addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure);
+measure(); cur = target = progress(scrollY); paint(cur); if (location.hash) { follow(location.hash); cur = target = progress(scrollY); paint(cur); }
+addEventListener('hashchange', () => follow(location.hash)); addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure);
 new ResizeObserver(measure).observe(document.body);
-
 addEventListener('scroll', () => { if (!world) paint(cur = target = progress(scrollY)); }, { passive: true });
 
-/* ---- 3D ---- */
+/* ---- 3D: pas laden als het apparaat het aankan; anders dezelfde reis met stilstaande beelden ---- */
+const flat = () => { nogl = true; world = null; document.body.classList.add('nogl'); still(); };
 (async () => {
-  const cv = $('#sea'), small = innerWidth < 861 || (navigator.hardwareConcurrency || 8) < 4;
+  const cv = $('#sea'), small = innerWidth < 861 || (navigator.hardwareConcurrency || 8) < 4, probe = document.createElement('canvas').getContext('webgl2');
+  if (!probe || keep.get('uitval') > 1 || navigator.connection?.saveData || /[?&]3d=0/.test(location.search)) return flat(); probe.getExtension('WEBGL_lose_context')?.loseContext();
   const { createWorld } = await import('../world/index.js');
   await document.fonts?.load('500 60px "Red Hat Display"').catch(() => { });
-  world = await createWorld(cv, { small, reduced });
-  for (const q of world.lands.pins) { const e = el('button', 'pin'); e.type = 'button'; e.tabIndex = -1; e.append(el('span', '', t(D.SECTORS[q.s]))); e.onclick = () => setPick({ c: q.c, s: q.s }); e.onpointerenter = () => hot(q.c, q.s, true); e.onpointerleave = () => hot(q.c, q.s, false); marks.append(e); pins.push({ ...q, e }); }
-  for (const [k, cls, txt] of [['later', 'dl home later', C.laterMap], ['home', 'dl home nl', C.nl]]) { const [x, z] = world.places[k].label, e = el('div', cls, t(txt)); marks.append(e); pins.push({ later: 1, pos: world.vec(x, 8, z), e }); }
-  world.bergs.tops.forEach((pos, i) => { if (!C.bergs[i] || !pos) return; const e = el('div', 'berg', t(C.bergs[i])); marks.append(e); pins.push({ berg: 1, pos, e }); });
-  demo.attach(world);
-  let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), w = 0, h = 0, last = 0, drop = false, slow = 0, frames = 0, idle = 0;
-  const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; world.size(w, h, ratio); return true; } };
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') world.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; }, { passive: true });
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
-  const loop = now => {
-    requestAnimationFrame(loop);
-    const raw = (now - last) / 1000, dt = Math.min(.1, raw); last = now; const resized = size(drop); drop = false;
-    target = progress(scrollY); const far = Math.abs(target - cur) > 2.5;
-    const was = cur; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
+  const W = await createWorld(cv, { small, reduced, words: C.oceans.map(t) }); world = W; W.land = land; W.pick = pick; W.dir = dir === 'out' ? 1 : -1;
+  const label = (tag, cls, txt, pos, more) => { const e = el(tag, cls, txt); if (tag === 'button') { e.type = 'button'; e.tabIndex = -1; } marks.append(e); pins.push({ pos, e, ...more }); return e; }, at = k => { const [x, z] = W.places[k].label; return W.vec(x, 8, z); };
+  for (const q of W.lands.pins) { const e = label('button', 'pin', null, q.pos, q); e.append(el('span', '', t(D.SECTORS[q.s]))); e.onclick = () => setPick({ c: q.c, s: q.s }); e.onpointerenter = () => hot(q.c, q.s, true); e.onpointerleave = () => hot(q.c, q.s, false); }
+  for (const c of LANDS) { const e = label('button', 'dl ' + c, t(C.countries[c]), at(c), { land: c }); e.onclick = () => setLand(c, true); e.onpointerenter = () => over(c); e.onpointerleave = () => over(null); }
+  label('div', 'dl home later', t(C.laterMap), at('later')); label('div', 'dl home nl', t(C.nl), at('home'));
+  W.bergs.tops.forEach((pos, i) => { if (C.bergs[i] && pos) label('div', 'berg', t(C.bergs[i]), pos, { berg: 1 }); });
+  demo.attach(W);
+  let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, slow = 0, frames = 0, rest = 0;
+  const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; W.size(w, h, ratio); return true; } };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { W.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (now < OFFER || demo.on) rest = 0; } }, { passive: true });
+  for (const k of ['click', 'keydown', 'change', 'touchstart']) addEventListener(k, () => { rest = 0; }, { passive: true, capture: true });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); keep.set('uitval', (keep.get('uitval') || 0) + 1); setTimeout(() => location.reload(), 400); });
+  const loop = time => {
+    requestAnimationFrame(loop); const raw = (time - prev) / 1000; prev = time; target = progress(scrollY);
+    /* in rust minder beelden per seconde: dat scheelt accu en warmte. Zonder beweging (verminderde beweging) helemaal geen */
+    const calm = target === cur && !demo.busy; rest = calm ? rest + raw : 0; if (rest > 2.5) { if (reduced && !size()) return; const fps = now >= OFFER && !demo.on ? 20 : small ? (rest > 15 ? 15 : 30) : 60; if ((time - last) / 1000 < 1 / fps - .005) return; }
+    const dt = Math.min(.1, (time - last) / 1000); last = time; size(drop); drop = false;
+    const far = Math.abs(target - cur) > 2.5; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
     if (far) { cv.style.transition = 'none'; cv.style.opacity = 0; requestAnimationFrame(() => { cv.style.transition = ''; cv.style.opacity = ''; }); }
-    if (reduced && was === cur && !resized && idle++ > 90 && !pick && !demo.on) return; if (was !== cur || pick) idle = 0;
-    paint(cur); world.p = cur; demo.tick(dt); world.frame(now / 1000, dt); place(cur); demo.place(scr);
+    paint(cur); W.p = cur; demo.tick(dt); W.frame(time / 1000, dt); place(cur); demo.place(scr);
     /* scherpte omlaag als het apparaat het niet bijhoudt */
-    if (raw < .5 && ++frames > 40) { slow = slow * .95 + raw * .05; if (frames > 90 && slow > .027 && ratio > .75) { ratio = Math.max(.75, ratio * .82); drop = true; frames = 0; slow = 0; } }
+    if (rest < 1 && raw < .5 && ++frames > 40) { slow = slow * .95 + raw * .05; if (frames > 90 && slow > .027 && ratio > .75) { ratio = Math.max(.75, ratio * .82); drop = true; frames = 0; slow = 0; } }
   };
-  size(); world.p = cur; world.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = world;
-})().catch(e => { console.warn('3D niet beschikbaar', e); world = null; paint = () => { }; secs.forEach(s => { s.style.visibility = ''; s.style.setProperty('--o', 1); }); document.body.classList.add('nogl'); });
+  size(); W.p = cur; W.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = W; setTimeout(() => posterBox.remove(), 1600);
+})().catch(e => { console.warn('3D niet beschikbaar', e); flat(); });

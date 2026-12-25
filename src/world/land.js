@@ -1,5 +1,6 @@
 import * as T from 'three';
 import GEO from './geo.json';
+import { unpack } from './pack.js';
 import { Kit, PAL, rng } from './build.js';
 import { poster, glow, U, GLSL_COMMON } from './poster.js';
 
@@ -81,10 +82,10 @@ function range(k, pts, step, polys, rock, snow, ok = () => true) {
 
 export function makeLands(coasts, small) {
   const out = { group: new T.Group(), countries: {}, pins: [], spin };
-  const L = GEO.land, P = GEO.places;
-  const mk = (key, polys, h, base, vary, sand, snow, coast) => {
+  const L = Object.fromEntries(Object.entries(GEO.land).map(([k, v]) => [k, unpack(v)])), P = GEO.places;
+  const mk = (key, polys, h, base, vary, sand, snow, coast, bio) => {
     const g = new T.Group(), mats = [];
-    const lm = poster({ land: { tex: coast.tex, box: coast.box, sand, vary, snow } }); mats.push(lm);
+    const lm = poster({ land: { tex: coast.tex, box: coast.box, sand, vary, snow, bio } }); mats.push(lm);
     const m = new Kit().add(slab(polys, h), base).mesh(lm); g.add(m); out.group.add(g);
     const obj = { g, mats, add(k, opts) { const mt = poster(opts); mats.push(mt); const me = k.mesh(mt); g.add(me); return me; }, light(k) { g.add(new T.Mesh(k.geo(), glow('#ffcf78', .8))); } };
     out.countries[key] = obj; return obj;
@@ -126,7 +127,7 @@ export function makeLands(coasts, small) {
 
   /* Groenland en de Oude Wereld: rustig van kleur, Nederland springt eruit in oranje */
   mk('grl', L.grl, .7, '#cfd6d3', '#e3e7e4', '#eceee8', 1, coasts.na);
-  mk('old', L.old, .8, '#b3b195', '#c6bd9b', '#e2d9bd', 0, coasts.ow);
+  const oud = mk('old', L.old, .8, '#b3b195', '#c6bd9b', '#e2d9bd', 0, coasts.ow, 1);
   const ho = mk('hol', L.hol, 1.15, '#e07b2c', '#ea9145', '#f6dcb0', 0, coasts.ow);
   { const n = spin.length, h = P.home, q = new Kit(); q.at(h.mill[0], .95, h.mill[1], 0, 1.1, () => mill(q)); q.at(h.rotterdam[0], .95, h.rotterdam[1], 0, .42, () => { crane(q, 0, 0); stack(q, 2.4, -.6, 3, 3); }); ho.add(q); for (let i = n; i < spin.length; i++) spin[i].parent = ho.g; }
 
@@ -161,6 +162,7 @@ export function makeLands(coasts, small) {
   peak(k, -328, 111, 5, 3, '#3d5a4d', '#f5eee2'); peak(k, -331.4, 109.6, 4, 2.6, '#46655a', '#f5eee2');
 
   { const q = new Kit(); range(q, rk.andes, 4.4, L.sam, '#8b9088', '#f1efe6'); sa.add(q); }
+  { const q = new Kit(); for (const [n, c] of [['alps', '#8d9189'], ['scand', '#8a938f'], ['atlas', '#a8946f'], ['ethio', '#a08e6c'], ['drak', '#97906f'], ['cauc', '#929182']]) range(q, rk[n], 4.2, null, c, '#f1efe6'); oud.add(q); }
 
   /* Mexico: agave, stad */
   for (let i = 0; i < 90; i++) { const x = -352 + (i % 10) * .85, z = 88 + Math.floor(i / 10) * .8; if (inside(L.mex, x, z) && free(x, z)) k.facet(new T.ConeGeometry(.3, .7, 5), '#2f9d94', x, TOP + .3, z).facet(new T.ConeGeometry(.38, .4, 5), '#1f8a8c', x, TOP + .16, z, 0, .6); }

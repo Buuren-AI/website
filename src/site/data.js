@@ -151,6 +151,15 @@ export const DATA = (function () {
     other: [['Welke opdrachtgever of partner geeft je in dit land de eerste referentie?', 'Which client or partner will give you your first reference in this country?'], ['Welke Nederlandse partner opent de deur naar je eerste klant?', 'Which Dutch partner opens the door to your first customer?']]
   };
 
+  /* Aanbeveling bij die keuze: algemene denkrichting, geen feiten over een markt. [vanuit, naar] */
+  var RECOMMEND = {
+    agri: [['Kies één regio en één teelt als startpunt. Toets de vraag bij twee of drie afnemers voordat je de logistiek vastlegt.', 'Choose one region and one crop as your starting point. Test demand with two or three buyers before you commit to logistics.'], ['Start met één product en één importeur, en stem het volume samen af op het seizoen.', 'Start with one product and one importer, and match the volume to the season together.']],
+    energy: [['Begin als leverancier van een partij die al een project heeft. Zo bouw je een referentie op zonder zelf het projectrisico te dragen.', 'Start as a supplier to a party that already has a project. You build a reference without carrying the project risk yourself.'], ['Leg eerst vast welke Europese eisen gelden. Zoek daarna één Nederlandse projectpartner voor een eerste levering.', 'First establish which European requirements apply. Then find one Dutch project partner for a first delivery.']],
+    industry: [['Start met een distributeur en leg vanaf het begin afspraken over service en onderdelen vast.', 'Start with a distributor and agree on service and parts from day one.'], ['Laat eerst je technische documentatie beoordelen en kies daarna wie als importeur optreedt.', 'Have your technical documentation reviewed first, then choose who acts as importer.']],
+    trade: [['Begin met één afnemer en een beperkt assortiment. Reken de marge door met invoerrechten, transport en retouren.', 'Start with one buyer and a limited range. Calculate your margin including duties, transport and returns.'], ['Verscheep de eerste bestellingen rechtstreeks. Leg pas voorraad aan in Nederland als de afname voorspelbaar is.', 'Ship the first orders directly. Only build stock in the Netherlands once demand is predictable.']],
+    other: [['Zoek een eerste opdracht die klein genoeg is om goed te leveren en zichtbaar genoeg om als referentie te dienen.', 'Look for a first assignment that is small enough to deliver well and visible enough to serve as a reference.'], ['Kies een partner die jouw doelgroep al bedient en begin met een afgebakende proef.', 'Choose a partner that already serves your target group and start with a defined pilot.']]
+  };
+
   /* Laag 3: lokale kennis */
   var LOCAL = {
     '124': ['Plan afspraken enkele weken vooruit en wees op tijd. Behandel Canada niet als verlengstuk van de VS. Québec is uitgesproken Franstalig en vraagt om een eigen aanpak.', 'Schedule meetings several weeks ahead and be on time. Do not treat Canada as an extension of the US. Québec is strongly French-speaking and needs its own approach.'],
@@ -158,5 +167,5 @@ export const DATA = (function () {
     '484': ['Spaans is de voertaal. Buiten het noorden is Engels minder gangbaar. Persoonlijke relaties, loyaliteit en vertrouwen wegen zwaarder dan een puur economische redenering.', 'Spanish is the working language, and English is less common outside the north. Personal relationships, loyalty and trust matter more than purely economic reasoning.']
   };
 
-  return { COUNTRIES: COUNTRIES, SECTORS: SECTORS, AGREEMENTS: AGREEMENTS, OPP: OPP, FLOW: FLOW, REQ_IN: REQ_IN, REQ_OUT: REQ_OUT, STEP: STEP, Q: Q, ADVICE: ADVICE, LOCAL: LOCAL };
+  return { COUNTRIES: COUNTRIES, SECTORS: SECTORS, AGREEMENTS: AGREEMENTS, OPP: OPP, FLOW: FLOW, REQ_IN: REQ_IN, REQ_OUT: REQ_OUT, STEP: STEP, Q: Q, ADVICE: ADVICE, RECOMMEND: RECOMMEND, LOCAL: LOCAL };
 })();

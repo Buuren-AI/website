@@ -2,6 +2,7 @@
    plaatsen, en per gebied een afstandskaart tot de kust (voor de branding).
    Gebruik: npm run geo */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pack } from '../world/pack.js';
 import { createRequire } from 'node:module';
 import { deflateSync } from 'node:zlib';
 import * as topo from 'topojson-client';
@@ -85,7 +86,9 @@ const ranges = {
   smori: [[-100, 24.4, 4], [-99.3, 22.4, 4.4], [-98, 20.6, 3.8]]
 };
 ranges.andes = [[-73.5, 7, 4], [-76.2, 3, 5], [-78.3, -1.5, 6], [-78.6, -7, 6], [-76, -11.5, 6.5], [-71.8, -14.8, 7], [-68.4, -18.5, 7], [-67.8, -23.5, 7.5], [-69.2, -29, 8], [-70, -33.5, 8], [-71, -39, 6], [-72.2, -45, 5.5], [-73, -50, 5]];
-const rng = {}; for (const k in ranges) rng[k] = ranges[k].map(([a, b, h]) => [...(k === 'andes' ? pSA : pNA)([a, b]).map(v => +v.toFixed(2)), h]);
+const ranges2 = { alps: [[6.6, 44.6, 3], [7.8, 46, 4.4], [11, 47, 4.2], [14, 47, 3]], scand: [[7, 60.5, 3], [10, 63, 3.2], [15, 67, 3.4], [19, 69, 3]], atlas: [[-8.4, 31, 3.6], [-4, 33.2, 3.2], [2, 35, 2.6], [7, 35.6, 2.4]], ethio: [[37, 13, 3.4], [38.6, 10, 4], [38, 7, 3.4]], drak: [[27, -31, 2.8], [29.2, -29, 3.6]], cauc: [[40, 43.6, 3.4], [44, 42.7, 4.4], [47, 41.8, 3.4]] };
+Object.assign(ranges, ranges2);
+const rng = {}; for (const k in ranges) rng[k] = ranges[k].map(([a, b, h]) => [...(k === 'andes' ? pSA : k in ranges2 ? pOW : pNA)([a, b]).map(v => +v.toFixed(2)), h]);
 
 /* afstandskaart: 0..1, 0.5 = kustlijn */
 function crc(buf) { let c, t = crc.t ||= Array.from({ length: 256 }, (_, n) => { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }); c = ~0; for (const b of buf) c = t[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; }
@@ -134,7 +137,7 @@ writeFileSync(new URL('coast-na.png', out), sdf(['can', 'usa', 'mex', 'cam', 'sa
 writeFileSync(new URL('coast-ow.png', out), sdf(['old', 'hol'], boxOW, ...size(boxOW, 560), 14));
 writeFileSync(new URL('coast-sa.png', out), sdf(['sam', 'cam'], boxSA, ...size(boxSA, 352), 14));
 writeFileSync(new URL('coast-nl.png', out), sdf(['nld', 'nei'], boxNL, 256, 256, 8));
-writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land, places, ranges: rng, boxNA, boxSA, boxOW, boxNL, rangeNA: 14, rangeNL: 8 }));
+writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land: Object.fromEntries(Object.entries(land).map(([k, v]) => [k, pack(v, ['old', 'sam', 'grl', 'cam'].includes(k) ? .1 : .04)])), places, ranges: rng, boxNA, boxSA, boxOW, boxNL, rangeNA: 14, rangeNL: 8 }));
 let b = [1e9, 1e9, -1e9, -1e9]; for (const k of ['can', 'usa', 'mex', 'cam']) for (const r of land[k].flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])];
 console.log('NA', b, 'SA', boxSA, 'OW', boxOW, boxNA, 'groenland', ext(land.grl), 'afrika en europa', ext(land.old)); console.log(places);
 b = [1e9, 1e9, -1e9, -1e9]; for (const r of land.nld.flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; console.log('NL', b);
