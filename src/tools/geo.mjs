@@ -61,8 +61,14 @@ const land = {
   hol: shapes('528', .002, pOW, .3, inBox(3, 50, 8, 54)),
   old: world.objects.countries.geometries.filter(g => g.id && !NEW.has(String(g.id))).flatMap(g => shapes(String(g.id), .03, pOW, 1.6, r => r.some(([x]) => x > -26) && r.every(([x, y]) => (x > -26 || y > 60) && !(x < -40 && y < 60)))),
   nld: shapes('528', 0.00025, pNL, 0.6, inBox(3, 50, 8, 54)),
-  nei: ['056', '276'].flatMap(i => shapes(i, 0.002, pNL, 4, inBox(2, 47, 16, 56)))
+  nei: ['056', '276'].flatMap(i => shapes(i, 0.00025, pNL, 4, inBox(2, 47, 16, 56)))
 };
+/* het IJsselmeer en het Markermeer staan als land in de brondata; hier met de hand getekend als gat in de kaart, met de Afsluitdijk en de Houtribdijk ertussen */
+const LAKES = [
+  [[5.07, 52.915], [5.17, 52.972], [5.27, 53.018], [5.35, 53.062], [5.4, 53.02], [5.385, 52.95], [5.34, 52.89], [5.4, 52.85], [5.52, 52.86], [5.68, 52.84], [5.62, 52.79], [5.58, 52.72], [5.565, 52.66], [5.62, 52.615], [5.8, 52.6], [5.81, 52.575], [5.64, 52.575], [5.53, 52.55], [5.46, 52.555], [5.38, 52.63], [5.315, 52.71], [5.21, 52.76], [5.12, 52.78], [5.1, 52.84]],
+  [[5.27, 52.68], [5.35, 52.6], [5.41, 52.535], [5.38, 52.48], [5.27, 52.43], [5.15, 52.395], [5.13, 52.36], [5.09, 52.355], [5.06, 52.39], [5.08, 52.43], [5.1, 52.48], [5.07, 52.53], [5.1, 52.6], [5.12, 52.63], [5.19, 52.625]]
+];
+land.nld.sort((a, b) => Math.abs(area(b[0])) - Math.abs(area(a[0]))); for (const l of LAKES) land.nld[0].push(l.map(pNL).map(p => p.map(v => Math.round(v * 100) / 100)));
 for (const k in land) console.log(k, land[k].length, land[k].flat().reduce((s, r) => s + r.length, 0));
 
 const P = {
@@ -76,6 +82,8 @@ const places = {};
 for (const c in P) { places[c] = {}; for (const k in P[c]) places[c][k] = (c === 'later' ? pSA : c === 'home' ? pOW : pNA)(P[c][k]).map(v => +v.toFixed(2)); }
 places.nld = {};
 for (const [k, ll] of Object.entries({ rotterdam: [4.35, 51.93], maasvlakte: [4.08, 51.94], amsterdam: [4.9, 52.37], westland: [4.24, 52.0], denhaag: [4.33, 52.09], bollen: [4.55, 52.28], alkmaar: [4.78, 52.62], flevo: [5.55, 52.5], friesland: [5.75, 53.1], groningen: [6.6, 53.2], twente: [6.7, 52.3], utrecht: [5.12, 52.08], eindhoven: [5.45, 51.45], kinderdijk: [4.66, 51.86], zeeland: [3.85, 51.5], veluwe: [5.85, 52.2] })) places.nld[k] = pNL(ll).map(v => +v.toFixed(2));
+/* Nieuwe Waterweg, Maas en Waal: van de kust bij Hoek van Holland naar de Duitse grens */
+places.rhine = [[4.06, 51.99], [4.14, 51.965], [4.25, 51.92], [4.36, 51.9], [4.49, 51.91], [4.63, 51.88], [4.8, 51.825], [4.97, 51.82], [5.2, 51.85], [5.43, 51.88], [5.65, 51.86], [5.87, 51.85], [6.0, 51.87], [6.14, 51.88]].map(ll => pNL(ll).map(v => +v.toFixed(2)));
 
 /* bergketens als lijnen [lng,lat,hoogte] */
 const ranges = {
