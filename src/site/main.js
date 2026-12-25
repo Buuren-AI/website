@@ -32,7 +32,7 @@ function go(i, instant) { goal = null; measure(); const [p, q] = tops[i]; scroll
 function focusOn(i) { const h = $('h1,h2', secs[i]); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30); }
 addEventListener('click', e => {
   const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
-  e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; const q = $('#question'), p = a.dataset.forPlan; if (q && p && (!q.value || q.value === planQ)) q.value = planQ = t(C.planQ).replace('{p}', p); }
+  e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; sendAs(); const q = $('#question'), p = a.dataset.forPlan; if (q && p && (!q.value || q.value === planQ)) q.value = planQ = t(C.planQ).replace('{p}', p); }
   if (i === MAP && land) setLand(null); sheet(false); go(i); say(i); if (!a.closest('.reis')) focusOn(i);
 });
 
@@ -107,23 +107,26 @@ $('#sound').onclick = e => { const b = e.currentTarget, on = b.getAttribute('ari
 /* ---- wachtlijst ---- */
 /* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
 const form = $('#aanmelden'), mine = $('.mine'), status = $('.status');
+/* vraag je alleen of ook een gesprek aan, dan zegt de knop dat */
+const talk = form.elements.call; function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(talk.checked ? C.f.sendC : C.f.send); }
+talk.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
   const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
   if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
-{ const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
+{ const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
 form.addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value;
+  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = talk.checked, wait = !call || form.elements.assistant.checked;
   try {
     const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.fromEntries(new FormData(form))).toString() }); if (!r.ok) throw new Error(r.status);
     /* alleen bevestigen als de server de aanmelding heeft aangenomen */
-    const box = el('div', 'thanks'), h = el('h3', '', t(C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(C.f.okP).replace('{e}', mail))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
+    const box = el('div', 'thanks'), h = el('h3', '', t(call ? C.f.callH : C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : C.f.okP).replace('{e}', mail) + (call && wait ? ' ' + t(C.f.callW) : ''))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
   } catch { b.disabled = false; status.className = 'status bad'; status.textContent = t(C.f.bad); }
 });
 
 /* ---- demo ---- */
-const demo = makeDemo({ L, root, reduced, keep, toForm: k => { setKoers(k); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); } });
+const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) talk.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
   if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();
