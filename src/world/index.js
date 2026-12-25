@@ -85,7 +85,7 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
     const a = key(i), b = key(i + 1), T0 = reduced ? 0 : time;
     U.uTime.value = T0; U.uSeed.value = reduced ? 0 : Math.floor(time * 8) % 7 * 1.37;
     for (const k in COLS) U[COLS[k]].value.copy(tmpA.set(a[k])).lerp(tmpB.set(b[k]), t);
-    for (const k in NUMS) U[NUMS[k]].value = lerp(a[k], b[k], t);
+    for (const k in NUMS) U[NUMS[k]].value = k === 'fog' ? Math.exp(lerp(Math.log(a.fog), Math.log(b.fog), t)) : lerp(a[k], b[k], t); // mist naar verhouding, anders trekt het beeld dicht bij grote hoogteverschillen
     const lw = ds > .99 ? 0 : 1 - ss(.16, .46, Math.abs(p - 6)); flyTick(dt, lw, key(6)); const LM = fly.on ? fly.mix : null;
     if (LM) for (const c of LK) { const q = lw * LM[c], C = LAND[c]; if (q < .001) continue; for (const k in COLS) U[COLS[k]].value.lerp(tmpA.set(C[k]), q); for (const k in NUMS) U[NUMS[k]].value = lerp(U[NUMS[k]].value, C[k], q); }
     const landed = LM ? lw * Math.max(LM.can, LM.usa, LM.mex) : 0;
