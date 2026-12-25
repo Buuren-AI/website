@@ -14,13 +14,13 @@ Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`. De demo va
 2. Pas iets aan in `src/`. Bewerk de gebouwde pagina's (`index.html` in `public/`, `public/en/`, `public/demo/` en `public/en/demo/`) niet met de hand, die worden overschreven.
 3. `npm run build`, daarna `npm test` (vereist Playwright). De test kijkt ook of alles op de kaart binnen de kustlijn staat (`src/tools/landcheck.mjs`)
 4. Verandert de kaart zelf (kustlijn, meren, plaatsen)? Pas `src/tools/geo.mjs` aan en draai `npm run geo` voor je bouwt.
-5. Verandert er iets aan camera, licht of kaart? Dan ook `npm run stills`, zodat de stilstaande beelden kloppen.
+5. Verandert er iets aan camera, licht of kaart? Dan ook `npm run stills`, zodat de stilstaande beelden kloppen. De deelafbeelding `public/assets/sea/og.jpg` is een schermbeeld van de eerste scène op 1200 bij 630, zonder menu en knoppen.
 
 De site bestaat uit elf scènes, met onderin een vaste balk die laat zien waar je bent. De drie landen zitten samen in scène zeven (`#landen`). Een land, sector en richting staan in het adres, bijvoorbeeld `/#landen-mex-agri-out`; de taalwissel neemt ze mee. Oude links zoals `#mexico` blijven werken.
 
 Zonder 3D (geen WebGL, databesparing of `?3d=0`) toont de site dezelfde reis met de beelden uit `public/assets/sea/still/`.
 
-Handig: `src/world/story.js` bevat per scène het licht, de kleuren en de camera. `npm run geo` maakt de kaartdata opnieuw. `src/tools/pageshot.mjs` maakt schermbeelden per scène, `src/tools/demoshot.mjs` van de demo (vereist Playwright).
+Handig: `src/world/story.js` bevat per scène het licht, de kleuren en de camera. De kleurstelling heet "Blauwe avond"; de kleuren van knoppen en vlakken staan bovenaan `src/site/style.css`. `npm run geo` maakt de kaartdata opnieuw. `src/tools/pageshot.mjs` maakt schermbeelden per scène, `src/tools/demoshot.mjs` van de demo (vereist Playwright).
 
 Lokaal bekijken: `cd public && python3 -m http.server 8080` en open http://localhost:8080.
 
@@ -28,9 +28,17 @@ Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull
 
 ## De demo
 
-De demo draait in dezelfde 3D-wereld als de homepage: `src/site/demo.js` (schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
+De demo draait in dezelfde 3D-wereld als de homepage: `src/site/choose.js` (keuzescherm, staat ook als html in de pagina), `src/site/demo.js` (overige schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
 
 ## Hosting
 
 Netlify, gekoppeld aan deze repo. Instellingen: build command leeg, publish directory `public` (staat ook in `netlify.toml`).
 Domein buuren.ai via externe DNS bij Dynadot (A `@` naar 75.2.60.5, CNAME `www` naar het Netlify-adres).
+
+## Vindbaarheid
+
+- Titels, omschrijvingen en koppen staan in `copy.js`. De rode labels (`c2k`, `c6k`, `cdk`) horen bij de kop en noemen het onderwerp in gewone zoektaal.
+- `/demo/` heeft een eigen hoofdkop en tekst. De rest van de site zit daar in een `<template>` en komt pas terug als de demo dichtgaat, zodat de twee pagina's niet hetzelfde zijn.
+- `page.mjs` zet de bedrijfsgegevens als schema.org-gegevens in de pagina. Zet het platform en de prijzen er pas bij als ze echt te koop zijn.
+- `public/sitemap.xml` en de kop van de privacypagina's worden met de hand bijgehouden.
+- Het icoon staat als `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` en `icon-512.png` (logo voor zoekmachines) in `public/`. Verandert het, verhoog dan `?v=` in `page.mjs` en in de losse pagina's, anders blijven browsers het oude tonen.

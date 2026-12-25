@@ -13,8 +13,8 @@ export function makeVeil() {
     fragmentShader: `varying vec2 vQ;uniform vec3 uV,uVC;uniform float uR,uF,uK;${GLSL_COMMON}
       void main(){float g=grain()*.12;
         float l=uV.x*smoothstep(.66,.12,vQ.x+g),r=uV.y*smoothstep(.36,.78,vQ.x+g),b=uV.z*smoothstep(uR,uR-uF,vQ.y+g*.5);
-        float a=max(max(l,r),b),k=uK*smoothstep(.6,.8,vQ.y+g*.5)*(1.-a),s=max(a+k,.0001);
-        gl_FragColor=vec4((uVC*a+vec3(.47,.18,.2)*k)/s,a+k);}` }));
+        float a=max(max(l,r),b),k=uK*smoothstep(.58,.71,vQ.y+g*.5)*(1.-a),s=max(a+k,.0001);
+        gl_FragColor=vec4((uVC*a+vec3(.07,.18,.4)*k)/s,a+k);}` }));
   m.frustumCulled = false; m.renderOrder = 90; m.userData = u; return m;
 }
 

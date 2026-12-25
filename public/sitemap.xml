@@ -4,22 +4,36 @@
     <loc>https://buuren.ai/</loc>
     <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/"/>
   </url>
   <url>
     <loc>https://buuren.ai/en/</loc>
     <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/"/>
   </url>
   <url>
     <loc>https://buuren.ai/demo/</loc>
     <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/demo/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/demo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/demo/"/>
   </url>
   <url>
     <loc>https://buuren.ai/en/demo/</loc>
     <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/demo/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/demo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/demo/"/>
   </url>
-  <url><loc>https://buuren.ai/privacy.html</loc></url>
-  <url><loc>https://buuren.ai/en/privacy.html</loc></url>
+  <url>
+    <loc>https://buuren.ai/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://buuren.ai/en/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://buuren.ai/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://buuren.ai/en/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/privacy.html"/>
+  </url>
 </urlset>
