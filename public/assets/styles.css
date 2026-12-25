@@ -71,6 +71,7 @@ p { margin: 0 0 1em; }
 .nav a { color: var(--text); text-decoration: none; transition: color .2s; }
 .nav a:hover { color: var(--ink); }
 .nav .btn, .nav .btn:hover { color: #fff; }
+.nav .btn-ghost, .nav .btn-ghost:hover { color: var(--ink); }
 .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; font-size: 13px; font-weight: 500; }
 .lang a, .lang span { padding: 3px 10px; border-radius: 999px; text-decoration: none; color: var(--muted); }
 .lang span { background: var(--navy); color: #fff; }

@@ -21,6 +21,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
   const icon = k => { const s = document.createElement('span'); s.className = 'ic'; s.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`; return s; };
   let world = null, pins = [], back = null, shown = null;
   const nl = t(C.nl), from = (d = st.dir) => d === 'out' ? nl : t(C.countries[st.c]), to = (d = st.dir) => d === 'out' ? t(C.countries[st.c]) : nl;
+  const the = x => /^(Verenigde|United|Netherlands)/.test(x) ? t(['de ', 'the ']) + x : x;
   const sync = () => { if (!world) return; Object.assign(world.demo, { on: st.on, c: st.c, s: st.s, dir: st.dir === 'out' ? 1 : -1, phase: st.phase, t: st.t, focus: st.focus, compare: st.compare, shift: !phone() ? -(work.offsetWidth + 24) / 2 / innerWidth : 0 }); };
 
   /* ---- adres ---- */
@@ -50,11 +51,11 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
         if (i === 3) bd.append(el('p', 'why', `${t(C.advT)}: ${note}`)); else if (note) bd.append(el('p', 'nb', note)); x.append(b, bd); x.dataset.i = i; secs.append(x);
       });
       const chk = el('div', 'chk'), ul = el('ul'); chk.append(el('h3', '', t(T.check)), el('p', '', t(T.checkP)), ul);
-      for (const x of [...T[st.dir === 'out' ? 'checkOut' : 'checkIn'], ...(st.c === 'mex' ? [T.checkMex] : st.c === 'usa' && st.dir === 'out' ? [T.checkUsa] : [])]) ul.append(el('li', '', t(x).replace('{c}', (st.c === 'usa' ? t(['de ', 'the ']) : '') + a.country)));
+      for (const x of [...T[st.dir === 'out' ? 'checkOut' : 'checkIn'], ...(st.c === 'mex' ? [T.checkMex] : st.c === 'usa' && st.dir === 'out' ? [T.checkUsa] : [])]) ul.append(el('li', '', t(x).replace('{c}', the(a.country))));
       const todo = el('div', 'todo'), h = el('h3', '', t(T.todo)), cnt = el('span', 'cnt'), steps = T[st.dir === 'out' ? 'stepsOut' : 'stepsIn'], key = i => [st.c, st.s, st.dir, i].join();
       const tally = () => { const n = steps.filter((_, i) => done.has(key(i))).length; cnt.textContent = t(T.done).replace('{n}', n).replace('{m}', steps.length); todo.style.setProperty('--n', n / steps.length); }; h.append(cnt); todo.append(h, el('div', 'pr'));
       steps.forEach((x, i) => { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = done.has(key(i)); c.onchange = () => { c.checked ? done.add(key(i)) : done.delete(key(i)); keep.set('stappen', [...done]); tally(); }; l.append(c, el('span', '', t(x))); todo.append(l); }); tally();
-      const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(C.c4p)), el('button', 'btn main', t(T.ownB), give));
+      const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(T.ownP)), el('button', 'btn main', t(T.ownB), give));
       rest.append(chk, todo, own, el('p', 'foot', t(T.foot)));
       return [head(), secs, rest, tools()];
     },
@@ -63,7 +64,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
       for (const c of LANDS) {
         const a = answer(L, c, st.s, st.dir), x = el('article', `${c}${c === st.c ? ' cur' : ''}`); x.append(el('h3', '', a.country));
         for (const [h, p, w] of [a.opp, a.tariff, a.req]) { const d = el('div'), hh = el('b', '', h); if (w) hh.append(el('em', '', w)); d.append(hh, el('p', '', p)); x.append(d); }
-        x.append(c === st.c ? el('span', 'now', t(T.now)) : el('button', 'btn line', `${t(st.dir === 'out' ? T.choose : T.chooseIn)} ${c === 'usa' ? t(['de ', 'the ']) : ''}${a.country}`, () => { st.c = c; sail(); })); x.onpointerenter = () => world && (world.hover = c); x.onpointerleave = () => world && (world.hover = null); g.append(x);
+        x.append(c === st.c ? el('span', 'now', t(T.now)) : el('button', 'btn line', `${t(st.dir === 'out' ? T.choose : T.chooseIn)} ${the(a.country)}`, () => { st.c = c; sail(); })); x.onpointerenter = () => world && (world.hover = c); x.onpointerleave = () => world && (world.hover = null); g.append(x);
       }
       return [el('button', 'bk', t(T.cmpBack), () => change({ compare: false })), el('h2', '', t(T.cmpH)), el('p', 'pq', `${t(D.SECTORS[st.s])}, ${t(C[st.dir]).toLowerCase().replace(/nederland|netherlands/, x => x[0].toUpperCase() + x.slice(1))}`), g, el('p', 'foot', t(T.foot))];
     }
@@ -83,6 +84,9 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
   function render() {
     const v = st.compare ? 'vergelijk' : st.phase === 'kies' ? 'kies' : 'plan', same = v === shown && v === 'kies'; app.dataset.v = v; shown = v; app.classList.toggle('vaart', st.phase === 'vaar'); work.classList.toggle('stil', same);
     const top = work.scrollTop, sl = work.querySelector('.secs')?.scrollLeft; work.replaceChildren(...views[v]()); work.scrollTop = same ? top : 0; if (sl) work.querySelector('.secs')?.scrollTo(sl, 0); mark(); reveal(); relink();
+    const kans = pins.find(p => p.i === 0); if (kans) { kans.w = 0; kans.e.lastChild.textContent = t(st.dir === 'out' ? T.stops[0] : C.flow); }
+    /* de titel van de pagina is ook de bestandsnaam van de pdf */
+    document.title = v === 'kies' ? t(C.demoTitle) : `${t(T.planT).replace('{a}', the(from())).replace('{b}', the(to())).replace('{s}', t(D.SECTORS[st.s]).toLowerCase())} | Buuren.AI`;
   }
   function reveal() { const S = world?.STOPS || [0, 0, 0, 0, 0]; work.querySelectorAll('.stops section').forEach(x => x.classList.toggle('wacht', st.phase === 'vaar' && st.t < S[x.dataset.i] - .02)); app.style.setProperty('--t', st.t); }
   function mark() { work.querySelectorAll('.stops section').forEach(x => { x.classList.toggle('on', +x.dataset.i === st.focus); x.querySelector('button').setAttribute('aria-pressed', +x.dataset.i === st.focus); }); sync(); }
@@ -95,7 +99,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
     if (k) sail(); else render(); work.focus({ preventScroll: true });
   }
   function close(push = true) {
-    if (!st.on) return; st.on = false; app.hidden = true; shown = null; document.body.classList.remove('demo'); if (push) history.pushState({}, '', root); sync(); pins.forEach(p => { p.e.style.visibility = 'hidden'; }); if (world) world.hover = null; back?.focus?.({ preventScroll: true });
+    if (!st.on) return; st.on = false; app.hidden = true; shown = null; document.title = t(C.title); document.body.classList.remove('demo'); if (push) history.pushState({}, '', root); sync(); pins.forEach(p => { p.e.style.visibility = 'hidden'; }); if (world) world.hover = null; back?.focus?.({ preventScroll: true });
   }
   const api = {
     st, open, close, get on() { return st.on; }, get busy() { return st.on && st.phase === 'vaar'; },
@@ -105,7 +109,7 @@ export function makeDemo({ L, root, reduced, keep, toForm }) {
       { const e = lab('dl home nl', nl); const [x, z] = w.places.home.label; pins.push({ e, land: 'nld', pos: w.vec(x, 8, z) }); }
       { const e = lab('dl home later', t(C.laterMap)); const [x, z] = w.places.later.label; pins.push({ e, land: 'later', pos: w.vec(x, 8, z) }); }
       T.stops.forEach((x, i) => { const e = lab('ds', null, () => { st.focus = st.focus === i ? null : i; mark(); work.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); e.append(el('i', '', i + 1), el('span', '', t(x))); pins.push({ e, i, pos: w.vec(0, 0, 0) }); });
-      if (st.on) sync();
+      if (st.on) render();
     },
     tick(dt) { if (!st.on || !world) return; if (st.phase === 'vaar') { st.t = Math.min(1, st.t + dt / SAIL); reveal(); if (st.t >= 1) arrive(); } sync(); },
     place(scr) {

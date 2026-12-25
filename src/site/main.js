@@ -14,7 +14,7 @@ const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); }
 /* staat 'verminder beweging' aan op het toestel, dan is alles stil. Dat staat er dan bij, met een knop om de beweging voor dit bezoek toch aan te zetten */
 const calmOS = matchMedia('(prefers-reduced-motion:reduce)').matches, reduced = calmOS && !keep.get('beweging'); document.documentElement.classList.toggle('move', !reduced);
 if (calmOS) { const b = el('button', 'txtb motion', t(reduced ? C.motionOn : C.motionOff)); b.type = 'button'; b.onclick = () => { keep.set('beweging', reduced ? 1 : null); location.reload(); }; $('.hero .acts')?.append(b); }
-let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null;
+let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null, planQ = '';
 
 /* ---- scroll naar scène ---- */
 function measure() { vh = innerHeight; tops = secs.map(s => { const r = s.getBoundingClientRect(), a = r.top + scrollY; return [a, Math.max(a, a + r.height - vh)]; }); }
@@ -32,7 +32,7 @@ function go(i, instant) { goal = null; measure(); const [p, q] = tops[i]; scroll
 function focusOn(i) { const h = $('h1,h2', secs[i]); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30); }
 addEventListener('click', e => {
   const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
-  e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; }
+  e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; const q = $('#question'), p = a.dataset.forPlan; if (q && p && (!q.value || q.value === planQ)) q.value = planQ = t(C.planQ).replace('{p}', p); }
   if (i === MAP && land) setLand(null); sheet(false); go(i); say(i); if (!a.closest('.reis')) focusOn(i);
 });
 
@@ -77,7 +77,7 @@ function setPick(p, focus) {
   for (const pan of $$('.panel')) { const on = p && pan.dataset.country === p.c; pan.classList.toggle('open', !!on); $('.menu', pan).hidden = !!on; const a = $('.ans', pan); a.hidden = !on; if (on) { answer(a, p); a.scrollTop = 0; if (focus) a.focus({ preventScroll: true }); } else if (focus && old && pan.dataset.country === old.c) $(`[data-s=${old.s}]`, pan)?.focus({ preventScroll: true }); }
   relink();
 }
-function setDir(d) { dir = d; $$('[data-dir]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dir === dir)); if (world) world.dir = dir === 'out' ? 1 : -1; if (pick) setPick(pick); relink(); }
+function setDir(d) { dir = d; $$('[data-dir]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dir === dir)); $$('.intro').forEach(x => { x.hidden = x.dataset.for !== dir; }); if (world) world.dir = dir === 'out' ? 1 : -1; if (pick) setPick(pick); relink(); }
 function answer(box, { c, s }) {
   const A = lookup(L, c, s, dir); box.textContent = '';
   const bk = el('button', 'bk', t(C.back)); bk.type = 'button'; bk.onclick = () => setPick(null, true);
