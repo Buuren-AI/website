@@ -15,12 +15,12 @@
 <meta property="og:description" content="Vaar mee van Rotterdam naar Canada, de Verenigde Staten en Mexico en ontdek welke kansen er liggen voor jouw organisatie. AI, strategisch advies en lokale kennis.">
 <meta property="og:image" content="https://buuren.ai/assets/sea/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#dc4427">
+<meta name="theme-color" content="#1b2a49">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/sea/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/sea/style.css?4c6fcb39">
-<script type="module" src="/assets/sea/app.js?4c6fcb39"></script>
+<link rel="preload" href="/assets/sea/redhat-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/sea/style.css?d51ee140">
+<script type="module" src="/assets/sea/app.js?d51ee140"></script>
 </head>
 <body data-tone="light">
 <a class="skip" href="#start">Naar de inhoud</a>
@@ -30,14 +30,18 @@
   <a class="logo" href="#start" aria-label="Buuren.AI, naar het begin"></a>
   <div class="route" aria-hidden="true"><span>Nederland</span><i><b></b></i><span>Noord-Amerika</span></div>
   <nav>
-    <a class="wide" href="#overzicht">Landen</a><a class="wide" href="#aanbod">Abonnementen</a>
+    <a class="wide" href="/demo/" data-demo>Demo</a><a class="wide" href="#overzicht">Landen</a><a class="wide" href="#aanbod">Abonnementen</a>
     <button type="button" id="sound" aria-pressed="false" aria-label="Geluid aan" title="Geluid aan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
     <a class="lg" href="/en/" hreflang="en" lang="en" aria-label="English">EN</a>
     <a class="btn" href="#aan-boord">Wachtlijst</a>
   </nav>
 </header>
+<div id="app" role="dialog" aria-modal="true" aria-label="Handelsassistent" hidden>
+  <div class="bar"><a class="logo" href="/" data-close aria-label="Buuren.AI"></a><b>Handelsassistent</b><span class="tag">Demo met vaste voorbeelden</span><a class="x" href="/" data-close>Terug naar de site</a></div>
+  <div class="work" tabindex="-1"><noscript>JavaScript</noscript></div>
+</div>
 <main>
-<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span class="far">De afstand</span> <span class="far2">is groot.</span> <span class="near">Je volgende stap hoeft dat niet te zijn.</span></h1><p>Wij helpen organisaties zakendoen tussen Nederland en Canada, de Verenigde Staten en Mexico.</p><a class="btn big" href="#vertrek">Begin de oversteek</a></div></div></section>
+<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span class="far">De afstand</span> <span class="far2">is groot.</span> <span class="near">Je volgende stap hoeft dat niet te zijn.</span></h1><p>Wij helpen organisaties zakendoen tussen Nederland en Canada, de Verenigde Staten en Mexico.</p><div class="acts"><a class="btn big" href="#vertrek">Begin de oversteek</a><a class="btn big line" href="/demo/" data-demo>Open de demo</a></div></div></div></section>
 
 <section class="ch " id="vertrek" data-ch="1"><div class="stick"><div class="txt"><h2>Hier ken je de weg.</h2><p>Je kent je product, je klanten en de regels. Aan de overkant van de oceaan begin je opnieuw, in drie landen met elk een eigen markt.</p></div></div></section>
 <section class="ch right ink" id="mist" data-ch="2"><div class="stick"><div class="txt"><h2>Op open zee wordt het zicht minder.</h2><p>Invoerrechten, oorsprongsregels, keurmerken, vergunningen. Veel informatie is openbaar, maar versnipperd. En ze verandert.</p></div></div></section>
@@ -72,13 +76,15 @@
       <div class="ans" hidden tabindex="-1"></div>
     </div></div></section>
 
-<section class="ch " id="samen" data-ch="10"><div class="stick"><div class="txt w"><h2>Samen aan boord.</h2><p>Zakendoen met Buuren.AI betekent weten waar je aan toe bent.</p><dl><div><dt>Je begint met een vraag</dt><dd>Verken de kaart en stel je eerste drie vragen kosteloos. Advies komt er pas bij als je het nodig hebt.</dd></div><div><dt>Je kunt alles nagaan</dt><dd>In het platform verwijst elk antwoord naar de officiële bron, met de datum waarop die is gecontroleerd.</dd></div><div><dt>We zijn eerlijk over de grens</dt><dd>We geven overzicht en richting. Vraagt je situatie om een jurist of douanespecialist, dan zeggen we dat.</dd></div></dl></div></div></section>
+<section class="ch " id="demo" data-ch="10"><div class="stick"><div class="txt"><h2>Zet zelf koers.</h2><p>Kies een land, een sector en een richting. De Handelsassistent vaart de route voor je uit en maakt er een koersplan van.</p><a class="btn big" href="/demo/" data-demo>Open de demo</a><p class="small">Demo met vaste voorbeelden.</p></div></div></section>
 
-<section class="ch offer" id="aanbod" data-ch="11"><div class="stick"><div class="full"><div class="head"><h2>Kies hoe je instapt.</h2><p>Het platform is in ontwikkeling. Dit zijn de beoogde abonnementen, exclusief btw. De prijzen kunnen nog wijzigen.</p></div>
+<section class="ch " id="samen" data-ch="11"><div class="stick"><div class="txt w"><h2>Samen aan boord.</h2><p>Zakendoen met Buuren.AI betekent weten waar je aan toe bent.</p><dl><div><dt>Je begint met een vraag</dt><dd>Verken de kaart en stel je eerste drie vragen kosteloos. Advies komt er pas bij als je het nodig hebt.</dd></div><div><dt>Je kunt alles nagaan</dt><dd>In het platform verwijst elk antwoord naar de officiële bron, met de datum waarop die is gecontroleerd.</dd></div><div><dt>We zijn eerlijk over de grens</dt><dd>We geven overzicht en richting. Vraagt je situatie om een jurist of douanespecialist, dan zeggen we dat.</dd></div></dl></div></div></section>
+
+<section class="ch offer" id="aanbod" data-ch="12"><div class="stick"><div class="full"><div class="head"><h2>Kies hoe je instapt.</h2><p>Het platform is in ontwikkeling. Dit zijn de beoogde abonnementen, exclusief btw. De prijzen kunnen nog wijzigen.</p></div>
   <div class="tickets"><article class="t0"><div><h3>Kennismaking</h3><p>Om de mogelijkheden te verkennen</p><ul><li>Interactieve kaart</li><li>Basisprofiel van de drie landen</li><li>Drie vragen aan de assistent</li></ul></div><footer><strong>Kosteloos</strong><a href="#aan-boord" data-int="assistant">Aanmelden</a></footer></article><article class="t1"><div><h3>Ondernemer</h3><p>Voor 1 gebruiker</p><ul><li>Canada, de VS en Mexico, alle sectoren</li><li>Stappenplannen op maat</li><li>Meldingen bij wijzigingen</li></ul></div><footer><strong>€ 99</strong><span>per maand</span><a href="#aan-boord" data-int="assistant">Aanmelden</a></footer></article><article class="t2"><div><h3>Organisatie</h3><p>Voor 5 gebruikers</p><ul><li>Alles van Ondernemer</li><li>Gedeelde dossiers</li><li>Elk kwartaal een adviesgesprek</li></ul></div><footer><strong>€ 249</strong><span>per maand</span><a href="#aan-boord" data-int="assistant">Aanmelden</a></footer></article></div>
   <div class="adv"><h3>Liever eerst advies?</h3><p>Een kansenscan voor het meest kansrijke land, een markttoetredingsplan voor één land, of begeleiding tijdens de uitvoering.</p><a class="btn line" href="#aan-boord" data-int="advice">Vraag naar de mogelijkheden</a></div></div></div></section>
 
-<section class="ch join" id="aan-boord" data-ch="12"><div class="stick"><div class="txt w"><h2>Vaar als eerste mee.</h2><p>Meld je aan en we laten je weten wanneer je kunt starten.</p>
+<section class="ch join" id="aan-boord" data-ch="13"><div class="stick"><div class="txt w"><h2>Vaar als eerste mee.</h2><p>Meld je aan en we laten je weten wanneer je kunt starten.</p>
   <form name="wachtlijst-nl" method="POST" action="/bedankt.html" data-netlify="true" netlify-honeypot="website">
     <input type="hidden" name="form-name" value="wachtlijst-nl"><input type="hidden" name="demo" value="">
     <p hidden><label>Niet invullen <input name="website"></label></p>

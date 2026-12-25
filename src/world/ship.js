@@ -2,17 +2,17 @@ import * as T from 'three';
 import { Kit, PAL, rng } from './build.js';
 import { poster, glow } from './poster.js';
 
-export const L = 14, BEAM = 3.1;
+export const L = 19, BEAM = 3;
 const mix = (a, b, t) => a + (b - a) * t;
 
 /* romp: t van achtersteven (0) naar boeg (1), v van kiel (0) naar dek (1), s = zijde */
 function hull(t, v, s, out = new T.Vector3()) {
-  const u = Math.max(0, (t - .6) / .4), a = Math.max(0, (.14 - t) / .14);
+  const u = Math.max(0, (t - .68) / .32), a = Math.max(0, (.14 - t) / .14);
   const deck = 1 - Math.pow(u, 3.2), wl = 1 - Math.pow(u, 1.55);
   let hw = BEAM / 2 * mix(wl, deck, Math.pow(v, 1.7)) * (1 - a * a * (.18 + .5 * (1 - v)));
   hw *= mix(.72, 1, Math.min(1, v * 3.2));
   const x = -L / 2 + t * L + Math.pow(u, 1.5) * 1.5 * Math.pow(v, 1.3) - a * .2 * v;
-  const y = -.9 + v * 3.05 + Math.pow(u, 2.2) * .75 * v + a * .15 * v;
+  const y = -.9 + v * 3.05 + Math.pow(u, 2.2) * .55 * v + a * .15 * v;
   return out.set(x, y, hw * s);
 }
 function strip(v0, v1, nt = 56, nv = 6, t0 = 0, t1 = 1, off = 0, uv = false) {
@@ -43,46 +43,47 @@ function deck(k, color, drop = .16) {
   for (let i = 0; i < n; i++) { hull(i / n, 1, -1, a); hull(i / n, 1, 1, b); hull((i + 1) / n, 1, -1, c); hull((i + 1) / n, 1, 1, d); for (const w of [a, b, d, a, d, c]) pos.push(w.x, w.y - drop, w.z * .97); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); k.add(g, color);
 }
-function nameTexture(text) {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 160;
-  const x = c.getContext('2d'); x.fillStyle = '#fff1d6'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = '800 132px Anybody, sans-serif'; if ('fontStretch' in x) x.fontStretch = 'expanded';
-  x.fillText(text, 512, 88, 1000); const t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
+/* het echte logo op de boeg, iets aangezet zodat het op afstand leesbaar blijft */
+function nameTexture(img) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 200; const x = c.getContext('2d');
+  if (img) { const w = 900, h = w * img.height / img.width, y = (200 - h) / 2; for (let i = 0; i < 16; i++) x.drawImage(img, 62 + Math.cos(i / 16 * 6.283) * 3.2, y + Math.sin(i / 16 * 6.283) * 3.2, w, h); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#f3e8d6'; x.fillRect(0, 0, 1024, 200); }
+  const t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
 }
 
-export function makeShip() {
+export function makeShip(logo) {
   const ship = new T.Group(), k = new Kit();
-  k.add(strip(0, .33), PAL.red).add(strip(.33, .345, 56, 1), PAL.cream).add(strip(.345, .93), PAL.ink).add(strip(.93, 1, 56, 1), PAL.cream);
-  cap(0, PAL.red, k, 0, .33); cap(0, PAL.ink, k, .33, .93); cap(0, PAL.cream, k, .93, 1); deck(k, '#a8472f');
+  k.add(strip(0, .33), PAL.brick).add(strip(.33, .345, 56, 1), PAL.cream).add(strip(.345, .93), PAL.ink).add(strip(.93, 1, 56, 1), PAL.cream);
+  cap(0, PAL.brick, k, 0, .33); cap(0, PAL.ink, k, .33, .93); cap(0, PAL.cream, k, .93, 1); deck(k, '#7d4a3c');
   /* brug en schoorsteen */
   const bx = -L / 2 + 2.5, dy = 2;
-  k.box(1.5, 4.3, 2.5, PAL.white, bx, dy, 0);
-  for (let i = 0; i < 4; i++) k.box(1.54, .16, 2.3, '#35566b', bx, dy + .65 + i * .72, 0);
-  k.box(1.1, .75, 3.5, PAL.white, bx + .3, dy + 4.3, 0).box(1.16, .3, 3.3, PAL.ink, bx + .32, dy + 4.52, 0).box(1.4, .1, 3.6, PAL.red, bx + .25, dy + 5.05, 0);
+  k.box(1.3, 4.3, 2.4, PAL.white, bx, dy, 0);
+  for (let i = 0; i < 4; i++) k.box(1.34, .14, 2.2, '#3a4f6b', bx, dy + .65 + i * .72, 0);
+  k.box(1, .62, 3.2, PAL.white, bx + .22, dy + 4.3, 0).box(1.04, .26, 3.04, PAL.ink, bx + .24, dy + 4.46, 0).box(1.16, .06, 3.3, PAL.steel, bx + .2, dy + 4.92, 0);
+  for (const s of [1, -1]) { for (let i = 0; i < 26; i++) k.box(.025, .26, .025, PAL.cream, -L / 2 + .4 + i * .52, 2.14, s * BEAM * .475); k.box(13.1, .025, .025, PAL.cream, -L / 2 + 6.9, 2.4, s * BEAM * .475); k.box(1.1, .3, .34, PAL.red, bx - .1, dy + 1.5, s * 1.38).box(.9, .1, .3, PAL.white, bx - .1, dy + 1.8, s * 1.38); }
   k.box(.08, 1.1, .08, PAL.ink, bx, dy + 5.1, 0).box(.1, .1, 1, PAL.cream, bx, dy + 5.75, 0).cyl(.22, .22, .3, PAL.white, bx - .3, dy + 5.1, .8);
-  k.box(1, 3.6, 1.3, PAL.red, bx - 1.45, dy, 0).box(1.04, .5, 1.34, PAL.cream, bx - 1.45, dy + 2.5, 0).box(1.04, .3, 1.34, PAL.ink, bx - 1.45, dy + 3.4, 0);
+  k.box(.8, 3.1, 1.1, PAL.ink, bx - 1.25, dy, 0).box(.84, .34, 1.14, PAL.cream, bx - 1.25, dy + 2.3, 0).box(.5, .4, .3, PAL.steel, bx - 1.25, dy + 3.1, .2).box(.5, .4, .3, PAL.steel, bx - 1.25, dy + 3.1, -.25);
   /* voorschip */
   const f = L / 2 - .9;
-  k.cyl(.09, .05, 2.6, PAL.cream, f, 2.4, 0, 8).box(.06, .06, .9, PAL.cream, f, 4.2, 0).box(.5, .28, .3, PAL.sun, f - .5, 2.4, .42).box(.5, .28, .3, PAL.sun, f - .5, 2.4, -.42);
+  k.cyl(.09, .05, 2.6, PAL.cream, f, 2.4, 0, 8).box(.06, .06, .9, PAL.cream, f, 4.2, 0).box(.4, .2, .24, PAL.steel, f - .5, 2.3, .4).box(.4, .2, .24, PAL.steel, f - .5, 2.3, -.4);
   k.box(.12, .95, 2.75, PAL.cream, f - 1.35, 2.15, 0);
-  for (const s of [1, -1]) { k.box(.12, .42, .1, PAL.steel, f + .72, 1.62, s * .62, s * .6).box(.12, .1, .4, PAL.steel, f + .74, 1.6, s * .64, s * .6); }
+  for (const s of [1, -1]) { k.box(.08, .26, .07, PAL.steel, f + .55, 1.5, s * .74, s * .7); }
   const mat = poster({ side: T.DoubleSide }); ship.add(k.mesh(mat));
 
-  const name = new T.Mesh(strip(.62, .84, 30, 3, .655, .9, .02, true), poster({ vertexColors: false, map: nameTexture('BUUREN.AI'), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const name = new T.Mesh(strip(.62, .84, 30, 3, .735, .925, .02, true), poster({ vertexColors: false, map: nameTexture(logo), transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
   ship.add(name);
 
   /* containers */
-  const cw = .485, ch = .5, cl = 1.12, q = new Kit();
+  const cw = .465, ch = .44, cl = 1.08, q = new Kit();
   q.box(cl, ch * .96, cw * .95, '#fff');
   for (const s of [1, -1]) {
     q.box(.03, ch * .8, .03, '#ddd', s * cl / 2, .05, .09).box(.03, ch * .8, .03, '#ddd', s * cl / 2, .05, -.09).box(.02, ch * .96, .015, '#ccc', s * cl / 2, 0, 0);
     for (let i = 0; i < 8; i++) q.box(.05, ch * .78, .03, '#eee', -cl / 2 + .14 + i * .12, .06, s * cw * .475);
   }
-  const cols = [PAL.red, PAL.red, PAL.sun, PAL.teal, PAL.teal, PAL.cream, PAL.pink, '#2b6f9e', PAL.deep, PAL.sun];
-  const r = rng(11), list = [], tiers = [4, 6, 6, 5, 6, 5, 4];
-  for (let b = 0; b < 7; b++) for (let i = 0; i < 6; i++) {
-    const max = tiers[b] - (r() < .3 ? 1 : 0) - (b == 6 && (i == 0 || i == 5) ? 9 : 0) - (b == 5 && (i == 0 || i == 5) ? 1 : 0);
-    for (let t = 0; t < max; t++) list.push([bx + 1.55 + b * 1.2, 1.98 + t * ch, (i - 2.5) * cw]);
+  const cols = [PAL.red, PAL.red, PAL.brick, PAL.sun, PAL.teal, PAL.deep, PAL.deep, PAL.cream, '#637089', '#637089', '#3f6f93'];
+  const r = rng(11), list = [], tiers = [5, 6, 7, 7, 6, 7, 7, 6, 6, 5, 4];
+  for (let b = 0; b < 11; b++) for (let i = 0; i < 6; i++) {
+    const max = tiers[b] - (r() < .3 ? 1 : 0) - (b == 10 && (i == 0 || i == 5) ? 9 : 0) - (b == 9 && (i == 0 || i == 5) ? 1 : 0);
+    for (let t = 0; t < max; t++) list.push([bx + 1.5 + b * 1.14, 1.98 + t * ch, (i - 2.5) * cw]);
   }
   const im = new T.InstancedMesh(q.geo(), poster(), list.length), M = new T.Matrix4();
   list.forEach((p, i) => { im.setMatrixAt(i, M.makeTranslation(...p)); im.setColorAt(i, new T.Color(cols[Math.floor(r() * cols.length)])); });
@@ -90,8 +91,8 @@ export function makeShip() {
 
   /* lichten */
   const l = new Kit();
-  for (let i = 0; i < 4; i++) for (let j = -4; j <= 4; j++) if (r() < .8) l.box(.03, .13, .15, '#fff', bx + .775, dy + .68 + i * .72, j * .25);
-  for (let j = -6; j <= 6; j++) l.box(.03, .2, .16, '#fff', bx + .9, dy + 4.57, j * .24);
+  for (let i = 0; i < 4; i++) for (let j = -4; j <= 4; j++) if (r() < .8) l.box(.03, .13, .15, '#fff', bx + .67, dy + .68 + i * .72, j * .25);
+  for (let j = -6; j <= 6; j++) l.box(.03, .2, .16, '#fff', bx + .77, dy + 4.49, j * .24);
   l.box(.12, .12, .12, '#fff', f, 5, 0).box(.12, .12, .12, '#fff', bx, dy + 6.2, 0);
   ship.add(new T.Mesh(l.geo(), glow('#ffd27a', .55)));
 

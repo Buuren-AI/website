@@ -4,12 +4,12 @@ export const COPY = {
   desc: ['Vaar mee van Rotterdam naar Canada, de Verenigde Staten en Mexico en ontdek welke kansen er liggen voor jouw organisatie. AI, strategisch advies en lokale kennis.', 'Sail from Rotterdam to Canada, the United States and Mexico and discover the opportunities for your organisation. AI, strategic advice and local knowledge.'],
   skip: ['Naar de inhoud', 'Skip to content'], home: ['Buuren.AI, naar het begin', 'Buuren.AI, back to start'],
   nl: ['Nederland', 'Netherlands'], na: ['Noord-Amerika', 'North America'],
-  nav: [['Landen', 'Countries'], ['Abonnementen', 'Plans']], join: ['Wachtlijst', 'Waitlist'],
+  nav: [['Demo', 'Demo'], ['Landen', 'Countries'], ['Abonnementen', 'Plans']], join: ['Wachtlijst', 'Waitlist'],
   sound: ['Geluid aan', 'Sound on'], soundOff: ['Geluid uit', 'Sound off'], lang: ['Taal', 'Language'],
 
   h1a: ['De afstand', 'The distance'], h1b: ['is groot.', 'is great.'], h1c: ['Je volgende stap hoeft dat niet te zijn.', 'Your next step doesn’t have to be.'],
   lead: ['Wij helpen organisaties zakendoen tussen Nederland en Canada, de Verenigde Staten en Mexico.', 'We help organisations do business between the Netherlands and Canada, the United States and Mexico.'],
-  start: ['Begin de oversteek', 'Start the crossing'],
+  start: ['Begin de oversteek', 'Start the crossing'], tryDemo: ['Open de demo', 'Open the demo'],
 
   c1h: ['Hier ken je de weg.', 'Here, you know the way.'], c1p: ['Je kent je product, je klanten en de regels. Aan de overkant van de oceaan begin je opnieuw, in drie landen met elk een eigen markt.', 'You know your product, your customers and the rules. Across the ocean you start afresh, in three countries that each have their own market.'],
   c2h: ['Op open zee wordt het zicht minder.', 'Out at sea, visibility drops.'], c2p: ['Invoerrechten, oorsprongsregels, keurmerken, vergunningen. Veel informatie is openbaar, maar versnipperd. En ze verandert.', 'Import duties, rules of origin, certifications, permits. Much of the information is public, but scattered. And it changes.'],
@@ -31,7 +31,26 @@ export const COPY = {
   tabs: [['Antwoord', 'Answer'], ['Advies', 'Advice'], ['Lokaal', 'Local']],
   opp: ['Kans', 'Opportunity'], flow: ['Bestaande handel', 'Existing trade'], req: ['Eisen', 'Requirements'], step: ['Eerste stap', 'First step'],
   advT: ['De keuze die we met je afwegen', 'The choice we weigh with you'], locT: ['Goed om te weten', 'Good to know'],
+  toDemo: ['Bekijk als koersplan in de demo', 'See the full plan in the demo'],
   note: ['Vooraf opgesteld voorbeeld, geen juridisch advies.', 'Prepared example, not legal advice.'], ask: ['Stel je eigen vraag', 'Ask your own question'],
+
+  cdh: ['Zet zelf koers.', 'Set your own course.'], cdp: ['Kies een land, een sector en een richting. De Handelsassistent vaart de route voor je uit en maakt er een koersplan van.', 'Choose a country, a sector and a direction. The Trade Assistant sails the route for you and turns it into a plan.'], cdn: ['Demo met vaste voorbeelden.', 'Demo with prepared examples.'],
+  localNL: ['Nederlanders communiceren direct en komen snel ter zake. Afspraken worden ruim vooruit gepland en stipt nagekomen. In het zakenleven kun je vrijwel overal in het Engels terecht.', 'The Dutch communicate directly and get to the point quickly. Meetings are planned well ahead and start on time. English is widely used in business.'],
+  demo: {
+    name: ['Handelsassistent', 'Trade Assistant'], tag: ['Demo met vaste voorbeelden', 'Demo with prepared examples'], close: ['Terug naar de site', 'Back to the site'],
+    h: ['Waar wil je zakendoen?', 'Where do you want to do business?'],
+    from: ['Vanuit', 'From'], to: ['Naar', 'To'], swap: ['Draai de richting om', 'Reverse direction'], sector: ['Sector', 'Sector'], q: ['Voorbeeldvraag', 'Example question'],
+    go: ['Zet koers', 'Set course'], busy: ['De route wordt uitgezet', 'Charting the route'], skip: ['Direct naar het plan', 'Skip to the plan'],
+    stops: [['Kans', 'Opportunity'], ['Tarief', 'Tariff'], ['Eisen', 'Requirements'], ['Keuze', 'Choice'], ['Ter plaatse', 'On the ground']],
+    plan: ['Koersplan', 'Course plan'], choice: ['De strategische keuze', 'The strategic choice'], local: ['Ter plaatse', 'On the ground'],
+    todo: ['Wat je nu kunt doen', 'What you can do now'],
+    stepsOut: [['Bepaal de goederencode van je product.', 'Determine the commodity code of your product.'], ['Zoek het tarief en de oorsprongsregels op.', 'Look up the tariff and the rules of origin.'], ['Controleer de invoereisen in het land van bestemming.', 'Check the import requirements in the destination country.'], ['Leg vast wie de invoer regelt.', 'Decide who handles the import.']],
+    stepsIn: [['Bepaal de Taric-code van je product.', 'Determine the Taric code of your product.'], ['Leg vast wie de importeur in Nederland is.', 'Decide who acts as importer in the Netherlands.'], ['Controleer welke producteisen in de EU gelden.', 'Check which EU product requirements apply.'], ['Zoek uit of je de oorsprong kunt aantonen.', 'Find out whether you can prove origin.']],
+    compare: ['Vergelijk de drie landen', 'Compare the three countries'], cmpBack: ['Terug naar het plan', 'Back to the plan'], choose: ['Zet koers naar', 'Set course for'], chooseIn: ['Zet koers vanuit', 'Set course from'], now: ['Je huidige koers', 'Your current course'],
+    fresh: ['Nieuwe koers', 'New course'], print: ['Bewaar als pdf', 'Save as PDF'],
+    own: ['Wil je een plan voor jouw organisatie?', 'Want a plan for your organisation?'], ownB: ['Geef je vraag door', 'Send us your question'],
+    foot: ['Dit is een voorbeeld en geen juridisch advies. In het platform krijgt elk antwoord een officiële bron en een controledatum.', 'This is an example, not legal advice. On the platform every answer carries an official source and the date it was checked.']
+  },
 
   c10h: ['Samen aan boord.', 'On board together.'], c10p: ['Zakendoen met Buuren.AI betekent weten waar je aan toe bent.', 'Doing business with Buuren.AI means knowing where you stand.'],
   pts: [

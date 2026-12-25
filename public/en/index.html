@@ -15,12 +15,12 @@
 <meta property="og:description" content="Sail from Rotterdam to Canada, the United States and Mexico and discover the opportunities for your organisation. AI, strategic advice and local knowledge.">
 <meta property="og:image" content="https://buuren.ai/assets/sea/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#dc4427">
+<meta name="theme-color" content="#1b2a49">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/assets/sea/anybody.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/sea/style.css?4c6fcb39">
-<script type="module" src="/assets/sea/app.js?4c6fcb39"></script>
+<link rel="preload" href="/assets/sea/redhat-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/sea/style.css?d51ee140">
+<script type="module" src="/assets/sea/app.js?d51ee140"></script>
 </head>
 <body data-tone="light">
 <a class="skip" href="#start">Skip to content</a>
@@ -30,14 +30,18 @@
   <a class="logo" href="#start" aria-label="Buuren.AI, back to start"></a>
   <div class="route" aria-hidden="true"><span>Netherlands</span><i><b></b></i><span>North America</span></div>
   <nav>
-    <a class="wide" href="#overzicht">Countries</a><a class="wide" href="#aanbod">Plans</a>
+    <a class="wide" href="/en/demo/" data-demo>Demo</a><a class="wide" href="#overzicht">Countries</a><a class="wide" href="#aanbod">Plans</a>
     <button type="button" id="sound" aria-pressed="false" aria-label="Sound on" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
     <a class="lg" href="/" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a>
     <a class="btn" href="#aan-boord">Waitlist</a>
   </nav>
 </header>
+<div id="app" role="dialog" aria-modal="true" aria-label="Trade Assistant" hidden>
+  <div class="bar"><a class="logo" href="/en/" data-close aria-label="Buuren.AI"></a><b>Trade Assistant</b><span class="tag">Demo with prepared examples</span><a class="x" href="/en/" data-close>Back to the site</a></div>
+  <div class="work" tabindex="-1"><noscript>JavaScript</noscript></div>
+</div>
 <main>
-<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span class="far">The distance</span> <span class="far2">is great.</span> <span class="near">Your next step doesn’t have to be.</span></h1><p>We help organisations do business between the Netherlands and Canada, the United States and Mexico.</p><a class="btn big" href="#vertrek">Start the crossing</a></div></div></section>
+<section class="ch hero" id="start" data-ch="0"><div class="stick"><div class="txt"><h1><span class="far">The distance</span> <span class="far2">is great.</span> <span class="near">Your next step doesn’t have to be.</span></h1><p>We help organisations do business between the Netherlands and Canada, the United States and Mexico.</p><div class="acts"><a class="btn big" href="#vertrek">Start the crossing</a><a class="btn big line" href="/en/demo/" data-demo>Open the demo</a></div></div></div></section>
 
 <section class="ch " id="vertrek" data-ch="1"><div class="stick"><div class="txt"><h2>Here, you know the way.</h2><p>You know your product, your customers and the rules. Across the ocean you start afresh, in three countries that each have their own market.</p></div></div></section>
 <section class="ch right ink" id="mist" data-ch="2"><div class="stick"><div class="txt"><h2>Out at sea, visibility drops.</h2><p>Import duties, rules of origin, certifications, permits. Much of the information is public, but scattered. And it changes.</p></div></div></section>
@@ -72,13 +76,15 @@
       <div class="ans" hidden tabindex="-1"></div>
     </div></div></section>
 
-<section class="ch " id="samen" data-ch="10"><div class="stick"><div class="txt w"><h2>On board together.</h2><p>Doing business with Buuren.AI means knowing where you stand.</p><dl><div><dt>You start with a question</dt><dd>Explore the map and ask your first three questions free of charge. Advice only comes in when you need it.</dd></div><div><dt>You can check everything</dt><dd>On the platform every answer refers to the official source, with the date it was last checked.</dd></div><div><dt>We are honest about the limits</dt><dd>We provide overview and direction. If your situation calls for a lawyer or customs specialist, we say so.</dd></div></dl></div></div></section>
+<section class="ch " id="demo" data-ch="10"><div class="stick"><div class="txt"><h2>Set your own course.</h2><p>Choose a country, a sector and a direction. The Trade Assistant sails the route for you and turns it into a plan.</p><a class="btn big" href="/en/demo/" data-demo>Open the demo</a><p class="small">Demo with prepared examples.</p></div></div></section>
 
-<section class="ch offer" id="aanbod" data-ch="11"><div class="stick"><div class="full"><div class="head"><h2>Choose how you board.</h2><p>The platform is in development. These are the intended plans, excluding VAT. Prices may still change.</p></div>
+<section class="ch " id="samen" data-ch="11"><div class="stick"><div class="txt w"><h2>On board together.</h2><p>Doing business with Buuren.AI means knowing where you stand.</p><dl><div><dt>You start with a question</dt><dd>Explore the map and ask your first three questions free of charge. Advice only comes in when you need it.</dd></div><div><dt>You can check everything</dt><dd>On the platform every answer refers to the official source, with the date it was last checked.</dd></div><div><dt>We are honest about the limits</dt><dd>We provide overview and direction. If your situation calls for a lawyer or customs specialist, we say so.</dd></div></dl></div></div></section>
+
+<section class="ch offer" id="aanbod" data-ch="12"><div class="stick"><div class="full"><div class="head"><h2>Choose how you board.</h2><p>The platform is in development. These are the intended plans, excluding VAT. Prices may still change.</p></div>
   <div class="tickets"><article class="t0"><div><h3>Introduction</h3><p>To explore the possibilities</p><ul><li>Interactive map</li><li>Basic profile of the three countries</li><li>Three questions to the assistant</li></ul></div><footer><strong>Free</strong><a href="#aan-boord" data-int="assistant">Sign up</a></footer></article><article class="t1"><div><h3>Entrepreneur</h3><p>For 1 user</p><ul><li>Canada, the US and Mexico, all sectors</li><li>Tailored step-by-step plans</li><li>Alerts when things change</li></ul></div><footer><strong>€99</strong><span>per month</span><a href="#aan-boord" data-int="assistant">Sign up</a></footer></article><article class="t2"><div><h3>Organisation</h3><p>For 5 users</p><ul><li>Everything in Entrepreneur</li><li>Shared files</li><li>An advisory session every quarter</li></ul></div><footer><strong>€249</strong><span>per month</span><a href="#aan-boord" data-int="assistant">Sign up</a></footer></article></div>
   <div class="adv"><h3>Prefer advice first?</h3><p>An opportunity scan for the most promising country, a market entry plan for one country, or guidance during execution.</p><a class="btn line" href="#aan-boord" data-int="advice">Ask about the options</a></div></div></div></section>
 
-<section class="ch join" id="aan-boord" data-ch="12"><div class="stick"><div class="txt w"><h2>Be first on board.</h2><p>Sign up and we will let you know when you can start.</p>
+<section class="ch join" id="aan-boord" data-ch="13"><div class="stick"><div class="txt w"><h2>Be first on board.</h2><p>Sign up and we will let you know when you can start.</p>
   <form name="waitlist-en" method="POST" action="/en/thanks.html" data-netlify="true" netlify-honeypot="website">
     <input type="hidden" name="form-name" value="waitlist-en"><input type="hidden" name="demo" value="">
     <p hidden><label>Leave empty <input name="website"></label></p>

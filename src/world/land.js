@@ -91,15 +91,15 @@ export function makeLands(coasts, small) {
   };
 
   /* ---- Nederland ---- */
-  const nl = mk('nld', L.nld, TOP, '#79b36a', '#a9c96b', '#f3dca0', -1, coasts.nl);
-  mk('nei', L.nei, .7, '#8fae8b', '#a3b893', '#e3d3a4', -1, coasts.nl);
+  const nl = mk('nld', L.nld, TOP, '#86a884', '#a5b98a', '#ead9b4', -1, coasts.nl);
+  mk('nei', L.nei, .7, '#a3b3a0', '#b0bca8', '#ddd2b4', -1, coasts.nl);
   let k = new Kit(), li = new Kit(), ct = new Kit();
-  const tul = [PAL.red, PAL.sun, PAL.pink, '#f4f0e0', '#d4356a', '#e8772e'];
+  const tul = [PAL.red, PAL.sun, PAL.pink, '#efe6d3', '#a65368', '#c9794e'];
   for (const [n, w, d, c] of [['bollen', 1.25, 9, 9], ['flevo', 1.5, 11, 10], ['alkmaar', 1.1, 7, 7]]) k.at(P.nld[n][0], TOP, P.nld[n][1], .35, 1, () => { for (let i = 0; i < c; i++) if (inside(L.nld, P.nld[n][0] + (i - c / 2) * w * .9, P.nld[n][1])) k.box(w * .82, .22, d, tul[i % 6], (i - c / 2) * w, 0, 0); });
   k.at(P.nld.maasvlakte[0] + 2, TOP, P.nld.maasvlakte[1] + 1, 0, .8, () => { crane(k, 0, 0); crane(k, 0, 2.4); crane(k, 0, -2.4); stack(k, 3, -2, 5, 9); });
   k.at(P.nld.westland[0] + 2, TOP, P.nld.westland[1] - 3, .4, .62, () => { kits.agri(k, li); k.at(5.4, 0, 0, 0, 1, () => kits.agri(k, li)); });
-  for (const [x, z, s] of [[0, 0, 1.25], [2.6, 1.8, 1.05], [5.2, 3.4, 1.15], [1, 5, 1]]) k.at(P.nld.kinderdijk[0] - 3 + x, TOP, P.nld.kinderdijk[1] + z, 0, s, () => mill(k, s > 1.1 ? PAL.brick : '#5b7f4e'));
-  k.at(P.nld.bollen[0] - 1, TOP, P.nld.bollen[1] - 7.4, 0, 1.3, () => mill(k, '#f4ead2'));
+  for (const [x, z, s] of [[0, 0, .85], [2.2, 1.6, .75]]) k.at(P.nld.kinderdijk[0] - 3 + x, TOP, P.nld.kinderdijk[1] + z, 0, s, () => mill(k, s > 1.1 ? PAL.brick : '#5b7f4e'));
+  k.at(P.nld.bollen[0] - 1, TOP, P.nld.bollen[1] - 7.4, 0, .9, () => mill(k, '#e9dfca'));
   k.at(P.nld.friesland[0] - 6, TOP, P.nld.friesland[1] + 6, 0, 1.4, () => mill(k, PAL.brick));
   /* windpark op zee */
   for (let i = 0; i < 9; i++) { const x = -11 + (i % 3) * 5.4 + Math.floor(i / 3) * 1.6, z = -17 - Math.floor(i / 3) * 7; k.at(x, .1, z, 0, 1.25, () => { k.cyl(.3, .3, .9, PAL.sun, 0, -.5, 0, 10); turbine(k, 5.4, 2.5, -.35); }); }
@@ -114,15 +114,15 @@ export function makeLands(coasts, small) {
   ct.at(P.nld.utrecht[0], TOP, P.nld.utrecht[1], 0, 1, () => skyline(ct, 12, 2.4, 2.4, hc)); ct.at(P.nld.eindhoven[0], TOP, P.nld.eindhoven[1], 0, 1, () => skyline(ct, 14, 2.8, 3, [PAL.white, PAL.steel, PAL.teal])); ct.at(P.nld.denhaag[0] + 2, TOP, P.nld.denhaag[1] - 2, 0, 1, () => skyline(ct, 10, 1.8, 3.4, [PAL.white, PAL.brick, PAL.steel]));
   nl.add(k); nl.add(ct, { city: true }); 
   const trees = [];
-  const scatter = (polys, n, box, s, test, y = TOP) => { let c = 0, t = 0; while (c < n && t++ < n * 12) { const x = box[0] + R() * (box[2] - box[0]), z = box[1] + R() * (box[3] - box[1]); if (inside(polys, x, z) && (!test || test(x, z))) { trees.push([x, y, z, s * (.7 + R() * .7), polys === L.can ? 1 : polys === L.usa ? 2 : 0]); c++; } } };
-  const [vx, vz] = P.nld.veluwe; scatter(L.nld, small ? 90 : 190, [vx - 10, vz - 9, vx + 12, vz + 11], .8); scatter(L.nld, small ? 50 : 120, [30, 0, 80, 50], .7);
+  const scatter = (polys, n, box, s, test, y = TOP) => { let c = 0, t = 0; while (c < n && t++ < n * 12) { const x = box[0] + R() * (box[2] - box[0]), z = box[1] + R() * (box[3] - box[1]); if (inside(polys, x, z) && (!test || test(x, z))) { trees.push([x, y, z, s * (.42 + R() * .4), polys === L.can ? 1 : polys === L.usa ? 2 : 0]); c++; } } };
+  const [vx, vz] = P.nld.veluwe; scatter(L.nld, small ? 160 : 380, [vx - 10, vz - 9, vx + 12, vz + 11], .8); scatter(L.nld, small ? 90 : 260, [30, 0, 80, 50], .7);
   nl.light(li);
 
   /* ---- Noord-Amerika ---- */
-  const ca = mk('can', L.can, TOP, '#2f7d6d', '#57a183', '#e9e2c0', 1, coasts.na);
-  const us = mk('usa', L.usa, TOP, '#edb44b', '#d9c25f', '#fbe7b2', .8, coasts.na);
-  const mx = mk('mex', L.mex, TOP, '#e2603f', '#ee8a4a', '#ffdf9e', 0, coasts.na);
-  mk('cam', L.cam, .6, '#a9b89a', '#bcc4a2', '#e8dcb4', 0, coasts.na);
+  const ca = mk('can', L.can, TOP, '#3f7772', '#639088', '#e2dcc6', 1, coasts.na);
+  const us = mk('usa', L.usa, TOP, '#d9b26a', '#cdb979', '#f0e0ba', .8, coasts.na);
+  const mx = mk('mex', L.mex, TOP, '#bd6248', '#cf8560', '#efd6a8', 0, coasts.na);
+  mk('cam', L.cam, .6, '#aab3a6', '#b9bfae', '#ded6bd', 0, coasts.na);
 
   const spots = {
     can: { agri: [-334, -30], energy: [-249, -27], industry: [-279, -17], trade: [-226.6, -9.8], water: [-311, -24], health: [-256, -8.5], tech: [-352, -37] },
@@ -146,10 +146,10 @@ export function makeLands(coasts, small) {
 
   /* bergen */
   const rk = GEO.ranges, both = [...L.can, ...L.usa];
-  k = new Kit(); range(k, rk.rockies, 3.6, L.can, '#54707a', '#fbfdfb', free); range(k, rk.coast, 3.4, L.can, '#456a68', '#fbfdfb'); ca.add(k);
-  k = new Kit(); range(k, rk.rockies, 3.6, L.usa, '#b9744a', '#fff7e6', free); range(k, rk.coast, 3.4, L.usa, '#a8703f', '#fff7e6', free); range(k, rk.appal, 2.6, L.usa, '#8f9a4c'); us.add(k);
-  k = new Kit(); range(k, rk.smocc, 4.2, L.mex, '#a83a35', null, free); range(k, rk.smori, 4, L.mex, '#b5463a', null, free);
-  peak(k, -328, 111, 5, 3, '#7d3342', '#fff3e2'); peak(k, -331.4, 109.6, 4, 2.6, '#8f3b40', '#fff3e2');
+  k = new Kit(); range(k, rk.rockies, 3.6, L.can, '#5a7280', '#f8faf9', free); range(k, rk.coast, 3.4, L.can, '#4c6a70', '#f8faf9'); ca.add(k);
+  k = new Kit(); range(k, rk.rockies, 3.6, L.usa, '#a5785a', '#f8f2e6', free); range(k, rk.coast, 3.4, L.usa, '#987253', '#f8f2e6', free); range(k, rk.appal, 2.6, L.usa, '#98985f'); us.add(k);
+  k = new Kit(); range(k, rk.smocc, 4.2, L.mex, '#8f4638', null, free); range(k, rk.smori, 4, L.mex, '#9a4e3e', null, free);
+  peak(k, -328, 111, 5, 3, '#6b3d44', '#f5eee2'); peak(k, -331.4, 109.6, 4, 2.6, '#754247', '#f5eee2');
 
   /* Mexico: agave, stad */
   for (let i = 0; i < 90; i++) { const x = -352 + (i % 10) * .85, z = 88 + Math.floor(i / 10) * .8; if (inside(L.mex, x, z) && free(x, z)) k.facet(new T.ConeGeometry(.3, .7, 5), '#2f9d94', x, TOP + .3, z).facet(new T.ConeGeometry(.38, .4, 5), '#1f8a8c', x, TOP + .16, z, 0, .6); }
@@ -157,7 +157,7 @@ export function makeLands(coasts, small) {
   k = new Kit(); k.at(-327.6, TOP, 103.6, 0, .8, () => skyline(k, 26, 3, 5, [PAL.cream, PAL.pink, PAL.white, '#f3b562', PAL.teal])); k.at(-333, TOP, 79, 0, .8, () => skyline(k, 14, 2.2, 4, [PAL.cream, PAL.white, PAL.sun])); mx.add(k, { city: true });
 
   /* VS: akkercirkels, steden */
-  k = new Kit(); const gr = ['#8fae4a', '#6f9a49', '#d08c36', '#f3cf72', '#b9b24e'];
+  k = new Kit(); const gr = ['#96a566', '#7d9664', '#c0925a', '#e2c687', '#aba86c'];
   for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = -337 + i * 3.1, z = 20 + j * 3.1; if (R() < .82 && free(x, z)) k.cyl(1.36, 1.36, .12, gr[Math.floor(R() * 5)], x, TOP - .02, z, 24); }
   for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { const x = -318 + i * 3.2, z = 3 + j * 2.9 - 6; if (free(x, z) && inside(L.usa, x, z)) k.box(2.9, .1, 2.6, gr[Math.floor(R() * 5)], x, TOP, z); }
   us.add(k);
@@ -169,16 +169,16 @@ export function makeLands(coasts, small) {
   /* Canada: Toronto, Vancouver, meren */
   k = new Kit(); k.at(-268, TOP, .6, 0, 1, () => { skyline(k, 20, 2.3, 4.6, [PAL.white, PAL.steel, PAL.glass, PAL.ink]); k.cyl(.26, .1, 7, PAL.white, .3, 0, 1.4, 10).cyl(.3, .6, .4, PAL.red, .3, 5, 1.4).cyl(.6, .3, .35, PAL.white, .3, 5.4, 1.4); }); k.at(-376, TOP, -30.5, 0, 1, () => skyline(k, 12, 1.7, 4, [PAL.glass, PAL.white, PAL.steel])); ca.add(k, { city: true });
   const lake = [[-287, -4.5, 7, 2, .12], [-283.6, 9.5, 1.7, 5.6, -.05], [-275, 2.2, 2.8, 3.8, .5], [-268.6, 10.6, 4.4, 1.2, -.42], [-262, 4.6, 3.4, 1.1, -.12], [-314, -31, 1.7, 5, .25], [-343, -73, 5, 1.7, -.4], [-352, -88, 3.6, 2.6, .2]];
-  k = new Kit(); for (const [x, z, a, b, r] of lake) { const s = new T.Shape(), n = 26; for (let i = 0; i < n; i++) { const t = i / n * 6.283, w = 1 + Math.sin(t * 3 + x) * .12 + Math.sin(t * 5 + z) * .07; const px = Math.cos(t) * a * w, pz = Math.sin(t) * b * w; i ? s.lineTo(px, pz) : s.moveTo(px, pz); } const g = new T.ShapeGeometry(s); g.rotateX(-Math.PI / 2); k.add(g, '#1b7f9c', x, TOP + .05, z, 0, r); busy.push([x, z, Math.max(a, b) + .6]); }
+  k = new Kit(); for (const [x, z, a, b, r] of lake) { const s = new T.Shape(), n = 26; for (let i = 0; i < n; i++) { const t = i / n * 6.283, w = 1 + Math.sin(t * 3 + x) * .12 + Math.sin(t * 5 + z) * .07; const px = Math.cos(t) * a * w, pz = Math.sin(t) * b * w; i ? s.lineTo(px, pz) : s.moveTo(px, pz); } const g = new T.ShapeGeometry(s); g.rotateX(-Math.PI / 2); k.add(g, '#3b7a96', x, TOP + .05, z, 0, r); busy.push([x, z, Math.max(a, b) + .6]); }
   { const m = k.mesh(poster({ polygonOffset: true, polygonOffsetFactor: -1 }), false); out.group.add(m); }
 
   const near = (l, x, z, d) => l.some(p => Math.hypot(p[0] - x, p[1] - z) < d);
   const mtn = [...rk.rockies, ...rk.coast];
-  scatter(L.can, small ? 700 : 1500, [-400, -62, -205, 4], 1, (x, z) => free(x, z) && !near(mtn, x, z, 5));
-  scatter(L.usa, small ? 90 : 200, [-396, -14, -372, 18], 1, (x, z) => free(x, z) && !near(rk.coast, x, z, 3));
-  scatter(L.usa, small ? 120 : 260, [-288, 10, -240, 52], .8, (x, z) => free(x, z) && Math.hypot(x + 252, z - 12) > 5);
+  scatter(L.can, small ? 1100 : 2600, [-400, -62, -205, 4], 1, (x, z) => free(x, z) && !near(mtn, x, z, 5));
+  scatter(L.usa, small ? 120 : 300, [-396, -14, -372, 18], 1, (x, z) => free(x, z) && !near(rk.coast, x, z, 3));
+  scatter(L.usa, small ? 150 : 380, [-288, 10, -240, 52], .8, (x, z) => free(x, z) && Math.hypot(x + 252, z - 12) > 5);
   const tg = new Kit().cone(.62, 1.5, '#fff', 0, .25, 0, 6).cone(.46, 1.1, '#fff', 0, 1, 0, 6, .5).box(.14, .3, .14, '#7a5a3c').geo();
-  const M = new T.Matrix4(), tc = ['#1d5b4f', '#2a6f58', '#174a47', '#3d8060'];
+  const M = new T.Matrix4(), tc = ['#2a5550', '#36655a', '#244a4a', '#4a7567'];
   for (const w of [0, 1, 2]) { const own = trees.filter(t => t[4] === w), tm = poster(), ti = new T.InstancedMesh(tg, tm, own.length); if (w) [ca, us][w - 1].mats.push(tm);
   own.forEach(([x, y, z, s], i) => { ti.setMatrixAt(i, M.makeScale(s, s * (1 + R() * .4), s).setPosition(x, y, z)); ti.setColorAt(i, new T.Color(tc[i % 4])); }); ti.castShadow = true; ti.receiveShadow = true; ti.frustumCulled = false; (w ? [ca, us][w - 1].g : out.group).add(ti); }
 
@@ -223,15 +223,16 @@ export function makeLighthouse() {
 export function makeRoutes(paths) {
   const g = new T.Group(); g.userData.r = [];
   for (const { pts, main } of paths) {
-    const cv = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], .55, p[1]))), n = 160, len = cv.getLength(), pos = [], uv = [], id = [], w = .85;
-    for (let i = 0; i <= n; i++) { const p = cv.getPointAt(i / n), t = cv.getTangentAt(i / n); pos.push(p.x - t.z * w, p.y, p.z + t.x * w, p.x + t.z * w, p.y, p.z - t.x * w); uv.push(i / n * len, 0, i / n * len, 1); if (i < n) id.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
-    const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); b.setIndex(id);
-    const u = { uDraw: { value: 0 }, uOn: { value: 1 }, uFlow: { value: 1 }, uFade: { value: 1 } };
+    const cv = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], .55, p[1]))), n = 160, len = cv.getLength(), pos = [], uv = [], id = [], side = [];
+    for (let i = 0; i <= n; i++) { const p = cv.getPointAt(i / n), t = cv.getTangentAt(i / n); pos.push(p.x, p.y, p.z, p.x, p.y, p.z); side.push(-t.z, t.x, t.z, -t.x); uv.push(i / n * len, 0, i / n * len, 1); if (i < n) id.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); b.setAttribute('side', new T.Float32BufferAttribute(side, 2)); b.setIndex(id);
+    const u = { uW: { value: .85 }, uDraw: { value: 0 }, uOn: { value: 1 }, uFlow: { value: 1 }, uFade: { value: 1 } };
     const m = new T.Mesh(b, new T.ShaderMaterial({ uniforms: { ...U, ...u, uLen: { value: len } }, transparent: true, side: T.DoubleSide, depthWrite: false,
-      vertexShader: `varying vec2 vU;void main(){vU=uv;vec3 p=position;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec2 vU;uniform float uFade,uTime,uDraw,uOn,uFlow,uLen;void main(){float d=fract((vU.x-uTime*3.*uFlow)/4.);float a=smoothstep(.0,.04,d)*smoothstep(.62,.58,d);float e=smoothstep(.0,.12,vU.y)*smoothstep(1.,.88,vU.y);a*=step(vU.x,uDraw*uLen)*e;vec3 c=mix(vec3(1.,.95,.84),vec3(.96,.3,.16),uOn);gl_FragColor=vec4(c,a*mix(.75,1.,uOn)*uFade);}` }));
+      vertexShader: `varying vec2 vU;attribute vec2 side;uniform float uW;void main(){vU=uv;vec3 p=position;p.xz+=side*uW;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader: `varying vec2 vU;uniform float uFade,uTime,uDraw,uOn,uW,uFlow,uLen;void main(){float d=fract((vU.x-uTime*3.*uFlow)/(4.*max(1.,uW/1.1)));float a=smoothstep(.0,.04,d)*smoothstep(.62,.58,d);float e=smoothstep(.0,.12,vU.y)*smoothstep(1.,.88,vU.y);a*=step(vU.x,uDraw*uLen)*e;vec3 c=mix(vec3(.96,.93,.87),vec3(.88,.38,.24),uOn);gl_FragColor=vec4(c,a*mix(.75,1.,uOn)*uFade);}` }));
     m.renderOrder = 3; m.frustumCulled = false; g.add(m); g.userData.r.push({ ...u, main, curve: cv, end: pts[pts.length - 1] });
   }
+  const nl = paths[0].pts, full = {}; ['can', 'usa', 'mex'].forEach((c, i) => { full[c] = new T.CatmullRomCurve3([...nl, ...paths[i + 1].pts.slice(1)].map(p => new T.Vector3(p[0], 0, p[1]))); }); g.userData.full = full;
   return g;
 }
 

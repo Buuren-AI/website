@@ -17,7 +17,7 @@ export const GLSL_COMMON = /* glsl */`
 uniform float uTime,uPx,uSeed,uSunR,uRays,uGlow,uFog,uNight,uCloud;
 uniform vec3 uTop,uMid,uHor,uSun,uSunDir,uLight,uShade;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float grain(){return h21(floor(gl_FragCoord.xy/uPx)+uSeed)-.5;}
+float grain(){return (h21(floor(gl_FragCoord.xy/uPx)+uSeed)-.5)*.42;}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.55+vn(p*2.03+7.1)*.3+vn(p*4.1+3.3)*.15;}
@@ -27,7 +27,7 @@ vec3 air(vec3 d,float g){
   col=mix(col,uTop,smoothstep(.1,.62,e+g*.1));
   float a=acos(clamp(dot(d,uSunDir),-1.,1.));
   float q=a*7.+g*.8; float ring=floor(q)/7.;
-  col=mix(col,uSun,exp(-mix(a,ring,.65)*4.2)*.62*uGlow);
+  col=mix(col,uSun,exp(-mix(a,ring,.25)*4.2)*.62*uGlow);
   return col;
 }
 vec3 fogged(vec3 col,vec3 wp,float g){
@@ -77,7 +77,7 @@ export function poster(opts = {}) {
           albedo=mix(albedo,vec3(.95,.97,.96),smoothstep(-34.,-82.,vWorld.z+n*26.-13.+g*16.)*max(uSnow,0.));
         }
         #endif
-        float lit=smoothstep(.02,.62,reflectedLight.directDiffuse.r+g*.26);
+        float lit=smoothstep(-.02,.78,reflectedLight.directDiffuse.r+g*.26);
         vec3 sh=uShade*(.86+.3*(N.y*.5+.5));
         vec3 outgoing=albedo*mix(sh,uLight,lit);
         #ifdef CITYL

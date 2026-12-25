@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { U, GLSL_COMMON } from './poster.js';
 
-export const shipU = { uShip: { value: new T.Vector4(0, 0, -1, 0) }, uWake: { value: 1 } };
+export const shipU = { uShip: { value: new T.Vector4(0, 0, -1, 0) }, uWake: { value: 1 }, uShipS: { value: 1 } };
 
 export function makeSea(coasts, small) {
   /* poolrooster: fijn dichtbij, grof ver weg */
@@ -18,7 +18,7 @@ export function makeSea(coasts, small) {
         float h=sin(w.x*.55+uTime*.9+sin(w.z*.21)*1.6)*.13+sin(w.x*.23-w.z*.31+uTime*.6)*.12+sin(w.z*.83+w.x*.4+uTime*1.3)*.05;
         w.y+=h*k-.02;vH=h*k;vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: /* glsl */`varying vec3 vWorld;varying float vH;
-      uniform vec3 uDeep,uSea,uCrest,uShal;uniform sampler2D uNA,uNL;uniform vec4 uBA,uBL,uShip;uniform float uWake;
+      uniform vec3 uDeep,uSea,uCrest,uShal;uniform sampler2D uNA,uNL;uniform vec4 uBA,uBL,uShip;uniform float uWake,uShipS;
       ${GLSL_COMMON}
       float waves(vec2 p,float s){vec2 q=p/s;q+=vec2(vn(q*.6+uTime*.05),0.)*1.4;return fbm(q*vec2(.62,.2)+vec2(uTime*.09,uTime*.02));}
       float coast(sampler2D t,vec4 b,vec2 p){vec2 u=(p-b.xy)/(b.zw-b.xy);if(u.x<.004||u.y<.004||u.x>.996||u.y>.996)return 1.;return (.5-texture2D(t,vec2(u.x,1.-u.y)).r)*2.;}
@@ -45,12 +45,12 @@ export function makeSea(coasts, small) {
         col=mix(col,uCrest,smoothstep(.12,.0,abs(ring-.5)-.02+d*.018)*step(d,5.5)*.75);
         col=mix(col,uCrest,smoothstep(.55,.35,d+vn(p*1.5+uTime*.3)*.35));
         /* kielzog */
-        vec2 r=p-uShip.xy;float fx=dot(r,uShip.zw),fz=dot(r,vec2(-uShip.w,uShip.z)),al=abs(fz);
-        if(uWake>.01&&al<40.&&fx<9.){
-          float back=-fx-6.5,n2=fbm(p*vec2(1.3,1.3)+uTime*.12);
+        vec2 r=(p-uShip.xy)/uShipS;float fx=dot(r,uShip.zw),fz=dot(r,vec2(-uShip.w,uShip.z)),al=abs(fz);
+        if(uWake>.01&&al<40.&&fx<12.){
+          float back=-fx-9.,n2=fbm(p*vec2(1.3,1.3)+uTime*.12);
           float trail=smoothstep(1.7+back*.045,.4,al)*step(0.,back)*exp(-back*.035);
-          float arm=smoothstep(.55+(7.-fx)*.03,0.,abs(al-(.35+(7.5-fx)*.3)))*step(fx,7.6)*exp(-(7.5-fx)*.055);
-          float side=smoothstep(.65,.0,abs(al-1.75))*step(-7.,fx)*step(fx,5.);
+          float arm=smoothstep(.55+(9.6-fx)*.03,0.,abs(al-(.35+(10.-fx)*.27)))*step(fx,10.1)*exp(-(10.-fx)*.05);
+          float side=smoothstep(.65,.0,abs(al-1.75))*step(-9.4,fx)*step(fx,6.5);
           float fo=max(max(trail,arm),side*.8)*uWake;
           col=mix(col,uCrest,smoothstep(.0,.08,fo-n2*.85+.05+g*.12)*.92*step(.02,fo));
         }

@@ -39,4 +39,4 @@ export class Kit {
   mesh(mat, cast = true) { const m = new T.Mesh(this.geo(), mat); m.castShadow = cast; m.receiveShadow = true; return m; }
 }
 
-export const PAL = { ink: '#14263d', red: '#e8432a', sun: '#f6b93b', cream: '#fff1d6', white: '#fbfaf4', teal: '#1f8a8c', deep: '#0f4c5c', pink: '#f58a7a', grass: '#7fb069', pine: '#1d5b4f', brick: '#b5402a', steel: '#8fa3ab', glass: '#bfe3df' };
+export const PAL = { ink: '#1b2a49', red: '#bf4a33', sun: '#dcab5b', cream: '#f3e8d6', white: '#f7f6f2', teal: '#2f6d78', deep: '#274566', pink: '#c98b74', grass: '#7f9f72', pine: '#2a5550', brick: '#96482f', steel: '#8b9aa8', glass: '#bcd6d6' };
