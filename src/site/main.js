@@ -1,18 +1,15 @@
 import { COPY as C } from './copy.js';
-import { DATA as D } from './data.js';
-import { sound } from './sound.js';
-import { answer as lookup } from './answer.js';
 import { makeDemo } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L], reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const secs = $$('.ch'), root = L ? '/en/' : '/';
+const secs = $$('.ch'), solid = $('.solid'), marks = $('#marks'), root = L ? '/en/' : '/', body = document.body;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-let world, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', pick = null, tab = 0;
+let world, tops = [], end = 1e9, target = 0, cur = 0;
 
 /* ---- scroll naar hoofdstuk ---- */
-function measure() { vh = innerHeight; tops = secs.map(s => { const r = s.getBoundingClientRect(), a = r.top + scrollY; return [a, Math.max(a, a + r.height - vh)]; }); }
+function measure() { tops = secs.map(s => { const r = s.getBoundingClientRect(), a = r.top + scrollY; return [a, Math.max(a, a + r.height - innerHeight)]; }); end = solid.getBoundingClientRect().top + scrollY; }
 function progress(y) {
   const D0 = .07;
   for (let i = 0; i < tops.length; i++) {
@@ -24,86 +21,51 @@ function progress(y) {
 }
 /* een ankerlink landt midden in het stilstaande deel van een hoofdstuk */
 addEventListener('click', e => {
-  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const s = document.getElementById(a.hash.slice(1)), i = secs.indexOf(s); if (i < 0) return;
-  e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; }
-  measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * .4 : 0, behavior: reduced || Math.abs(i - cur) > 4 ? 'instant' : 'smooth' });
+  const a = e.target.closest?.('a[href^="#"]'), s = a && document.getElementById(a.hash.slice(1)); if (!s) return;
+  e.preventDefault(); if (a.dataset.int) $(`[name=${a.dataset.int}]`).checked = true;
+  measure(); const i = secs.indexOf(s), top = i < 0 ? s.getBoundingClientRect().top + scrollY - 60 : i ? tops[i][0] + (tops[i][1] - tops[i][0]) * .4 : 0; scrollTo({ top, behavior: reduced || Math.abs(top - scrollY) > innerHeight * 5 ? 'instant' : 'smooth' });
   history.replaceState(null, '', a.hash); if (!a.closest('header')) { const h = $('h1,h2', s); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
 });
 
-/* ---- landen en sectoren ---- */
-const marks = $('#marks'), pins = [];
-function setPick(p, focus) {
-  const old = pick; pick = p; if (world) world.pick = p; pins.forEach(q => q.e.classList.toggle('on', !!p && q.c === p.c && q.s === p.s));
-  for (const pan of $$('.panel')) { const on = p && pan.dataset.country === p.c; $('.menu', pan).hidden = !!on; const a = $('.ans', pan); a.hidden = !on; if (on) { answer(a, p); a.scrollTop = 0; if (focus) a.focus({ preventScroll: true }); } else if (focus && old && pan.dataset.country === old.c) $(`[data-s=${old.s}]`, pan)?.focus({ preventScroll: true }); }
-}
-function answer(box, { c, s }) {
-  const A = lookup(L, c, s, dir);
-  box.textContent = '';
-  const bk = el('button', 'bk', t(C.back)); bk.type = 'button'; bk.onclick = () => setPick(null, true);
-  box.append(bk, el('p', 'q', A.question));
-  const tabs = el('div', 'tabs'), body = el('div'); tabs.setAttribute('role', 'tablist'); body.setAttribute('role', 'tabpanel');
-  C.tabs.forEach((x, i) => { const b = el('button', '', t(x)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === tab); b.onclick = () => { tab = i; answer(box, { c, s }); $$('[role=tab]', box)[i].focus({ preventScroll: true }); }; tabs.append(b); });
-  if (!tab) {
-    const dl = el('dl'), row = (a, b) => { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); dl.append(d); };
-    row(...A.opp); row(...A.tariff); row(...A.req); row(t(C.step), A.step); body.append(dl);
-  } else {
-    const dl = el('dl'), d = el('div'), v = tab === 1 ? A.choice : A.local;
-    d.append(el('dt', '', t(tab === 1 ? C.advT : C.locT)), el('dd', tab === 1 ? 'big' : '', v)); dl.append(d); body.append(dl);
-  }
-  const ask = el('a', 'btn', t(C.toDemo)); ask.href = root + 'demo/';
-  ask.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); demo.preset(c, s, dir); demo.open(); demo.preset(c, s, dir, true); });
-  box.append(tabs, body, el('p', 'note', t(C.note)), ask);
-}
-for (const pan of $$('.panel')) {
-  const c = pan.dataset.country;
-  $$('[data-s]', pan).forEach(b => { b.onclick = () => setPick({ c, s: b.dataset.s }, true); b.onpointerenter = () => hot(c, b.dataset.s, true); b.onpointerleave = () => hot(c, b.dataset.s, false); });
-}
-function hot(c, s, on) { if (world) world.hot = on ? c + s : null; const b = $(`.panel[data-country=${c}] [data-s=${s}]`); b?.classList.toggle('hot', on); pins.forEach(p => p.c === c && p.s === s && p.e.classList.toggle('on', on || (pick && pick.c === c && pick.s === s))); }
-$$('[data-dir]').forEach(b => b.onclick = () => { dir = b.dataset.dir; $$('[data-dir]').forEach(x => x.setAttribute('aria-pressed', x.dataset.dir === dir)); if (world) world.dir = dir === 'out' ? 1 : -1; if (pick) setPick(pick); });
-$$('[data-hover]').forEach(a => { a.onpointerenter = a.onfocus = () => world && (world.hover = a.dataset.hover); a.onpointerleave = a.onblur = () => world && (world.hover = null); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && pick && !demo.on) setPick(null, true); });
-$('#sound').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); const l = t(on ? C.soundOff : C.sound); b.setAttribute('aria-label', l); b.title = l; sound(on); };
-
 /* ---- demo ---- */
-const demo = makeDemo({ L, root, reduced, toForm: txt => { history.replaceState({}, '', root + '#aan-boord'); $('[name=demo]').value = txt; $('[name=assistant]').checked = true; measure(); scrollTo({ top: tops[tops.length - 1][0], behavior: 'instant' }); $('#name').focus({ preventScroll: true }); } });
-$$('[data-demo]').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); demo.open(); }));
-if (document.body.classList.contains('demo')) demo.open(false);
+const demo = makeDemo({ L, root, reduced, toForm: txt => { history.replaceState({}, '', root + '#wachtlijst'); $('[name=demo]').value = txt; $('[name=assistant]').checked = true; scrollTo({ top: $('#wachtlijst').getBoundingClientRect().top + scrollY - 60, behavior: 'instant' }); $('#name').focus({ preventScroll: true }); } });
+$$('[data-demo]').forEach(a => {
+  const c = a.dataset.demo; a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); if (c) demo.pick(c); demo.open(); });
+  if (c) { a.onpointerenter = a.onfocus = () => world && (world.hover = c); a.onpointerleave = a.onblur = () => world && (world.hover = null); }
+});
+if (body.classList.contains('demo')) demo.open(false);
 
 /* ---- per beeld ---- */
-const INK = new Set([1, 2, 5]), routeB = $('.route b'), scr = {};
-let toneNow = '', nNow = -1;
-let paint = p => {
-  secs.forEach((s, i) => { const d = Math.abs(p - i); if (d > 1.2 && s._o === 0) return; const o = i > 11 ? 1 : s.classList.contains('land') ? clamp(1 - (d - .12) / .4) : clamp(1 - (d - .12) / .34); if (o !== s._o) { s._o = o; s.style.setProperty('--o', o.toFixed(3)); s.style.visibility = o ? '' : 'hidden'; } });
-  const n = Math.round(p), portrait = innerWidth / innerHeight < .8, tone = (portrait ? n === 1 || n === 2 : INK.has(n)) ? 'ink' : 'light';
-  if (tone !== toneNow) document.body.dataset.tone = toneNow = tone;
-  if (nNow !== n) document.body.dataset.n = nNow = n;
-  const r = p < 5.5 ? p / 5.5 : p < 9.4 ? 1 : 1 - (p - 9.4) / 3.6 * .8; routeB.style.left = r * 100 + '%'; routeB.style.scale = p > 9.4 ? '-1 1' : '1 1';
-    if (pick && Math.abs(p - ['can', 'usa', 'mex'].indexOf(pick.c) - 7) > .45) setPick(null);
-}
+const paint = p => {
+  secs.forEach((s, i) => { const d = Math.abs(p - i); if (d > 1.2 && s._o === 0) return; const o = clamp(1 - (d - .12) / .32); if (o !== s._o) { s._o = o; s.style.setProperty('--o', o.toFixed(3)); s.style.visibility = o ? '' : 'hidden'; } });
+  const dark = p > 1.55 && p < 2.5, down = scrollY > end - 60; if (dark !== body._d) body.classList.toggle('dark', body._d = dark); if (down !== body._s) body.classList.toggle('down', body._s = down);
+};
+const pins = [], scr = {};
 function place(p) {
-  const n = Math.round(p), c = ['can', 'usa', 'mex'][n - 7], phone = innerWidth < 861, lim = phone ? 0 : ($('.panel').offsetWidth || 0) + 60;
+  const phone = innerWidth < 861;
   for (const q of pins) {
-    let o = 0;
-    if (demo.on) o = 0; else if (q.berg) o = clamp(1 - Math.abs(p - 2.02) * 2.6); else if (q.c === c) o = clamp(1 - (Math.abs(p - n) - .1) * 5) * (pick && !(pick.s === q.s) ? 0 : 1);
-    if (o) { world.project(q.pos, scr); if (!scr.on || scr.x > innerWidth - (phone ? 24 : 72) || q.berg && (scr.x < 100 || scr.y < 130) || scr.x < lim && !q.berg || phone && !q.berg && scr.y > innerHeight * .47 || q.berg && !phone && scr.x > innerWidth * .58) o = 0; }
+    let o = 0, x = 0, y = 0;
+    if (q.topic) { o = demo.on ? 0 : clamp(1 - Math.abs(p - 1.02) * 2.6); if (o) { world.project(q.topic, scr); x = scr.x; y = scr.y; if (!scr.on || x < 80 || y < 100 || x > innerWidth * (phone ? .8 : .56) || phone && y > innerHeight * .5) o = 0; } }
+    else { o = demo.on ? +(!phone || q.c === demo.c || q.c === 'nld' || q.c === 'later') : scrollY > end - 200 || phone ? 0 : clamp((p - 4.55) * 4); if (o && world.globe) { world.label(q.c, scr); x = scr.x; y = scr.y; if (!scr.on) o = 0; if (demo.on) { const d = world.demo; if (Math.hypot(x - d.x * innerWidth, y - d.y * innerHeight) > d.r * 1.1) o = 0; } } else o = 0; q.e.classList.toggle('on', demo.on ? q.c === demo.c || q.c === 'nld' : world.hover === q.c); }
     if (o !== q.o) { q.o = o; q.e.style.opacity = o; q.e.style.visibility = o > .05 ? 'visible' : 'hidden'; }
-    if (o) q.e.style.transform = `translate(${scr.x.toFixed(1)}px,${scr.y.toFixed(1)}px) translateY(-100%)` + (q.berg ? ' translateX(-50%)' : '');
+    if (o) q.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
   }
 }
 measure(); cur = target = progress(scrollY); paint(cur);
 addEventListener('resize', measure); addEventListener('load', measure); document.fonts?.ready.then(measure);
-new ResizeObserver(measure).observe(document.body);
-
-addEventListener('scroll', () => { if (!world) paint(cur = target = progress(scrollY)); }, { passive: true });
+new ResizeObserver(measure).observe(body);
+addEventListener('scroll', () => { if (!world || scrollY > end) paint(cur = target = progress(scrollY)); }, { passive: true });
 
 /* ---- 3D ---- */
 (async () => {
   const cv = $('#sea'), small = innerWidth < 861 || (navigator.hardwareConcurrency || 8) < 4;
   const { createWorld } = await import('../world/index.js');
-  await document.fonts?.load('500 60px "Red Hat Display"').catch(() => { });
   world = await createWorld(cv, { small, reduced });
-  for (const q of world.lands.pins) { const e = el('button', 'pin'); e.type = 'button'; e.tabIndex = -1; e.append(el('span', '', t(D.SECTORS[q.s]))); e.onclick = () => setPick({ c: q.c, s: q.s }); e.onpointerenter = () => hot(q.c, q.s, true); e.onpointerleave = () => hot(q.c, q.s, false); marks.append(e); pins.push({ ...q, e }); }
-  world.bergs.tops.forEach((pos, i) => { if (!C.bergs[i] || !pos) return; const e = el('div', 'berg', t(C.bergs[i])); marks.append(e); pins.push({ berg: 1, pos, e }); });
+  world.topics.forEach((topic, i) => { const e = el('div', 'topic', t(C.topics[i])); marks.append(e); pins.push({ topic, e }); });
+  for (const c of ['can', 'usa', 'mex', 'nld', 'later']) {
+    const land = C.countries[c], e = el(land ? 'button' : 'div', 'dl ' + c, t(land || (c === 'nld' ? C.nl : C.laterMap))); marks.append(e); pins.push({ c, e });
+    if (land) { e.type = 'button'; e.tabIndex = -1; e.onclick = () => { demo.pick(c); demo.open(); }; e.onpointerenter = () => { world.hover = c; }; e.onpointerleave = () => { world.hover = null; }; }
+  }
   demo.attach(world);
   let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75), w = 0, h = 0, last = 0, drop = false, slow = 0, frames = 0, idle = 0;
   const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; world.size(w, h, ratio); return true; } };
@@ -111,14 +73,14 @@ addEventListener('scroll', () => { if (!world) paint(cur = target = progress(scr
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
   const loop = now => {
     requestAnimationFrame(loop);
-    const raw = (now - last) / 1000, dt = Math.min(.1, raw); last = now; const resized = size(drop); drop = false;
+    const raw = (now - last) / 1000, dt = Math.min(.1, raw); last = now; if (scrollY > end + 4 && !demo.on) return; // onder de gewone secties hoeft er niets getekend
+    const resized = size(drop); drop = false;
     target = progress(scrollY); const far = Math.abs(target - cur) > 2.5;
     const was = cur; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
-    if (far) { cv.style.transition = 'none'; cv.style.opacity = 0; requestAnimationFrame(() => { cv.style.transition = ''; cv.style.opacity = ''; }); }
-    if (reduced && was === cur && !resized && idle++ > 90 && !pick && !demo.on) return; if (was !== cur || pick) idle = 0;
-    paint(cur); world.p = cur; demo.tick(dt); world.frame(now / 1000, dt); place(cur); demo.place(scr);
+    if (reduced && was === cur && !resized && idle++ > 90 && !demo.on) return; if (was !== cur) idle = 0;
+    paint(cur); world.p = cur; demo.tick(dt); world.frame(now / 1000, dt); place(cur);
     /* scherpte omlaag als het apparaat het niet bijhoudt */
     if (raw < .5 && ++frames > 40) { slow = slow * .95 + raw * .05; if (frames > 90 && slow > .027 && ratio > .75) { ratio = Math.max(.75, ratio * .82); drop = true; frames = 0; slow = 0; } }
   };
-  size(); world.p = cur; world.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = world;
-})().catch(e => { console.warn('3D niet beschikbaar', e); world = null; paint = () => { }; secs.forEach(s => { s.style.visibility = ''; s.style.setProperty('--o', 1); }); document.body.classList.add('nogl'); });
+  size(); world.p = cur; world.frame(0, 1); requestAnimationFrame(loop); body.classList.add('ready'); window.__world = world;
+})().catch(e => { console.warn('3D niet beschikbaar', e); world = null; secs.forEach(s => { s.style.visibility = ''; s.style.setProperty('--o', 1); }); body.classList.add('nogl'); });

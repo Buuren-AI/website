@@ -1,6 +1,5 @@
-/* Maakt de kaartdata voor de 3D-wereld: landvormen in wereldcoördinaten,
-   plaatsen, en per gebied een afstandskaart tot de kust (voor de branding).
-   Gebruik: npm run geo */
+/* Maakt de kaartdata: Nederland en de kust bij New York voor de zeebeelden (geo.json + kustkaarten)
+   en alle landen in lengte/breedte voor de wereldbol (atlas.json). Gebruik: npm run geo */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { deflateSync } from 'node:zlib';
@@ -58,16 +57,6 @@ for (const c in P) { places[c] = {}; for (const k in P[c]) places[c][k] = pNA(P[
 places.nld = {};
 for (const [k, ll] of Object.entries({ rotterdam: [4.35, 51.93], maasvlakte: [4.08, 51.94], amsterdam: [4.9, 52.37], westland: [4.24, 52.0], denhaag: [4.33, 52.09], bollen: [4.55, 52.28], alkmaar: [4.78, 52.62], flevo: [5.55, 52.5], friesland: [5.75, 53.1], groningen: [6.6, 53.2], twente: [6.7, 52.3], utrecht: [5.12, 52.08], eindhoven: [5.45, 51.45], kinderdijk: [4.66, 51.86], zeeland: [3.85, 51.5], veluwe: [5.85, 52.2] })) places.nld[k] = pNL(ll).map(v => +v.toFixed(2));
 
-/* bergketens als lijnen [lng,lat,hoogte] */
-const ranges = {
-  rockies: [[-134, 60, 6], [-128, 56.5, 7], [-122, 53.5, 8], [-117.5, 51.3, 9], [-114.5, 48.5, 8], [-111, 45, 7], [-108.5, 42, 7], [-106.3, 39.5, 8.5], [-106, 36.5, 6]],
-  coast: [[-128, 54, 5], [-124.4, 51.2, 6.5], [-121.4, 48.3, 6], [-121.7, 44.5, 5], [-119.3, 38, 7], [-118.4, 36.2, 6]],
-  appal: [[-71.3, 44.4, 2.6], [-75.5, 41.8, 2.2], [-79.3, 38.6, 2.8], [-83.2, 35.7, 3]],
-  smocc: [[-108.8, 29.6, 4.5], [-107, 26.8, 5.5], [-105, 23.6, 5], [-103.9, 21.9, 4]],
-  smori: [[-100, 24.4, 4], [-99.3, 22.4, 4.4], [-98, 20.6, 3.8]]
-};
-const rng = {}; for (const k in ranges) rng[k] = ranges[k].map(([a, b, h]) => [...pNA([a, b]).map(v => +v.toFixed(2)), h]);
-
 /* afstandskaart: 0..1, 0.5 = kustlijn */
 function crc(buf) { let c, t = crc.t ||= Array.from({ length: 256 }, (_, n) => { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }); c = ~0; for (const b of buf) c = t[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; }
 function png(w, h, data) {
@@ -108,7 +97,24 @@ const boxNA = [-480, -190, -160, 230], boxNL = [-48, -97, 122, 73];
 const out = new URL('../../public/assets/sea/', import.meta.url);
 writeFileSync(new URL('coast-na.png', out), sdf(['can', 'usa', 'mex', 'cam'], boxNA, 448, 588, 14));
 writeFileSync(new URL('coast-nl.png', out), sdf(['nld', 'nei'], boxNL, 256, 256, 8));
-writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land, places, ranges: rng, boxNA, boxNL, rangeNA: 14, rangeNL: 8 }));
+writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land: { can: land.can, usa: land.usa, nld: land.nld, nei: land.nei }, places: { nld: places.nld }, boxNA, boxNL }));
 let b = [1e9, 1e9, -1e9, -1e9]; for (const k of ['can', 'usa', 'mex', 'cam']) for (const r of land[k].flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])];
 console.log('NA', b); console.log(places);
 b = [1e9, 1e9, -1e9, -1e9]; for (const r of land.nld.flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; console.log('NL', b);
+
+/* wereldbol: alle landen, gegroepeerd. 'later' = Midden- en Zuid-Amerika en het Caribisch gebied */
+const LATER = new Set(['032', '068', '076', '152', '170', '218', '328', '600', '604', '740', '858', '862', '238', '254', '084', '188', '222', '320', '340', '558', '591', '192', '214', '332', '388', '630', '044', '780']);
+const KEY = { '124': 'can', '840': 'usa', '484': 'mex', '528': 'nld' }, atlas = { can: [], usa: [], mex: [], nld: [], later: [], rest: [] };
+/* ringen over de datumgrens doortellen voorbij 180 graden, anders loopt er een baan om de hele bol */
+const unwrap = r => { let o = 0; return r.map((p, i) => { if (i) { const d = p[0] - r[i - 1][0]; if (d > 180) o -= 360; if (d < -180) o += 360; } return [p[0] + o, p[1]]; }); };
+const coarse = simplify(pre, .03), rough = simplify(pre, .14), fine = simplify(pre, .001);
+for (const o of world.objects.countries.geometries) {
+  const id = String(o.id); if (id === '010') continue; const key = KEY[id] || (LATER.has(id) ? 'later' : 'rest'), t = key === 'nld' ? fine : key === 'rest' ? rough : coarse;
+  const f = topo.feature(t, t.objects.countries.geometries[world.objects.countries.geometries.indexOf(o)]).geometry; if (!f) continue;
+  for (const poly of f.type === 'Polygon' ? [f.coordinates] : f.coordinates) {
+    const rings = poly.map(r => unwrap(r.slice(0, -1)).map(p => p.map(v => +v.toFixed(2)))).filter((r, i) => r.length > 2 && Math.abs(area(r)) > (key === 'nld' ? .02 : i ? 1.2 : .45));
+    if (rings.length && Math.abs(area(poly[0])) > (key === 'nld' ? .02 : .45) && !(key === 'nld' && poly[0][0][0] < 0)) atlas[key].push(rings);
+  }
+}
+writeFileSync(new URL('../world/atlas.json', import.meta.url), JSON.stringify(atlas));
+for (const k in atlas) console.log('atlas', k, atlas[k].length, atlas[k].flat().reduce((s, r) => s + r.length, 0));

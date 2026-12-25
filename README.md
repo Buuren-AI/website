@@ -14,7 +14,7 @@ Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`. De demo va
 2. Pas iets aan in `src/`. Bewerk de gebouwde pagina's (`index.html` in `public/`, `public/en/`, `public/demo/` en `public/en/demo/`) niet met de hand, die worden overschreven.
 3. `npm run build`
 
-Handig: `src/world/story.js` bevat per scène het licht, de kleuren en de camera. `npm run geo` maakt de kaartdata opnieuw. `src/tools/pageshot.mjs` maakt schermbeelden per scène, `src/tools/demoshot.mjs` van de demo (vereist Playwright).
+Handig: `src/world/story.js` bevat per zeebeeld het licht, de kleuren en de camera, `src/world/globe.js` de wereldbol. `npm run geo` maakt de kaartdata opnieuw. `src/tools/shots.mjs` maakt schermbeelden van de site en de demo (vereist Playwright).
 
 Lokaal bekijken: `cd public && python3 -m http.server 8080` en open http://localhost:8080.
 
@@ -22,7 +22,11 @@ Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull
 
 ## De demo
 
-De demo draait in dezelfde 3D-wereld als de homepage: `src/site/demo.js` (schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Er zit geen live AI in.
+`src/site/demo.js` is het werkscherm (keuzes, plan, vergelijking), `src/site/answer.js` zoekt de vooraf geschreven inhoud op. Er zit geen live AI in.
+
+## Tijdelijk: de getekende versie
+
+`public/getekend/` en `public/assets/getekend/` zijn een bevroren kopie van de eerdere, getekende versie (commit 7bfaa74), alleen om te vergelijken. Verwijder beide mappen zodra er gekozen is.
 
 ## Hosting
 

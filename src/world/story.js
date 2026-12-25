@@ -1,43 +1,16 @@
-/* Het scenario: per hoofdstuk licht, kleur, zee, camera en schip.
+/* Het scenario van de zeebeelden: licht, kleur, camera en schip per hoofdstuk. Daarna neemt de wereldbol het over (globe.js).
    pos/look met rel:1 zijn ten opzichte van het schip.
    sh = [verschuiving desktop x,y, mobiel x,y] van het beeld als deel van het scherm (ruimte voor tekst). */
 export const CH = [
-  { id: 'start', top: '#22375c', mid: '#c26a50', hor: '#f2c394', sun: '#fbe6c4', sunAt: [1, .19, -.36], sunR: 0.17, rays: 0.12, glow: 0.85, light: [-.75, .55, .5], lt: '#ffe9cf', sd: '#5a5f80', fog: .0062, cloud: 0, deep: '#14253f', sea: '#2a4a63', crest: '#efcda3', shal: '#5f8f96', night: .15,
-    pos: [-21.7, 1.6, 8.9], look: [0, 3.5, .3], rel: 1, fov: 40, sh: [-.235, .02, .03, .06], size: 20, m: { pos: [-28.5, 1.7, 9.7], sunR: .12, sunAt: [1, .13, -.42] } },
-  { id: 'vertrek', top: '#508796', mid: '#9fbbb9', hor: '#f2e2c5', sun: '#fbf1d3', sunAt: [1, .3, -.5], sunR: .06, rays: 0, glow: .8, light: [-.45, .75, .5], lt: '#fcf2df', sd: '#677c89', fog: .0035, cloud: 1, deep: '#204d5b', sea: '#316b76', crest: '#e6f1e8', shal: '#89bdb3', night: 0,
-    pos: [-46, 27, 41], look: [16, 0, -9], fov: 36, sh: [-.21, 0, 0, -.16], size: 75, m: { pos: [-62, 40, 52] } },
-  { id: 'mist', top: '#79878e', mid: '#9aa6aa', hor: '#cbd1ce', sun: '#dfe4df', sunAt: [-1, .25, .2], sunR: .05, rays: 0, glow: .4, light: [-.5, .7, .4], lt: '#e5eae6', sd: '#829096', fog: .019, cloud: 0, deep: '#4a5c65', sea: '#697c83', crest: '#d5dcda', shal: '#95aaa9', night: .1,
+  { id: 'start', top: '#8ea3ba', mid: '#c0ccd7', hor: '#f0ece5', sun: '#fff5e4', sunAt: [1, .19, -.36], glow: .9, light: [-.75, .55, .5], lt: '#fffaf2', sd: '#7d8da3', fog: .0066, cloud: 0, deep: '#29425f', sea: '#6b86a0', crest: '#f4f6f6', shal: '#9fb3bf', night: 0,
+    pos: [-22.7, 1.9, 9.3], look: [0, 3.5, .3], rel: 1, fov: 38, sh: [-.225, .02, .03, .06], size: 20, m: { pos: [-29.5, 2, 10] } },
+  { id: 'mist', top: '#b4bfc9', mid: '#c8d0d6', hor: '#e2e6e8', sun: '#f3f4f3', sunAt: [-1, .25, .2], glow: .3, light: [-.5, .7, .4], lt: '#f4f6f6', sd: '#98a5b3', fog: .02, cloud: 0, deep: '#6f8294', sea: '#93a4b2', crest: '#eef1f2', shal: '#b0bec7', night: 0,
     pos: [26, 9.2, 9.9], look: [-20, 2.6, -1], rel: 1, fov: 42, sh: [.25, .06, .04, -.2], size: 32, m: { pos: [37.2, 11.9, 11.2], look: [-20, 2.6, 1.5] } },
-  { id: 'licht', top: '#192a3c', mid: '#2c4f5e', hor: '#d9b68f', sun: '#f8e0ad', sunAt: [-1, .06, -.75], sunR: .07, rays: 0.08, glow: .9, light: [-.6, .5, .55], lt: '#f9dbb4', sd: '#4c6071', fog: .0055, cloud: .3, deep: '#162a38', sea: '#274958', crest: '#e5ccaa', shal: '#4e7d81', night: .75,
+  { id: 'licht', top: '#101a30', mid: '#25375a', hor: '#8093ab', sun: '#e6dccb', sunAt: [-1, .04, -.75], glow: .8, light: [-.6, .5, .55], lt: '#c9d3e0', sd: '#3a4966', fog: .0056, cloud: 0, deep: '#101b30', sea: '#2b4060', crest: '#c6d0db', shal: '#4d6480', night: .85,
     pos: [-97, 4.6, 34], look: [-131, 5.6, -3], fov: 42, sh: [.25, .17, .02, -.13], size: 40, m: { pos: [-108, 5, 33] } },
-  { id: 'koers', top: '#2c4f78', mid: '#4f7699', hor: '#a9c3cd', sun: '#fcf4db', sunAt: [-.8, .5, -.4], sunR: .05, rays: 0, glow: .5, light: [-.35, .8, .5], lt: '#fefaf1', sd: '#667a92', fog: .0023, cloud: .8, deep: '#23496f', sea: '#35648f', crest: '#ebf3f2', shal: '#7fb5bc', night: 0,
-    pos: [-128, 66, 78], look: [-236, -4, 18], fov: 40, sh: [.28, .1, .02, -.03], size: 130, m: { pos: [-118, 92, 96] } },
-  { id: 'loods', top: '#40748d', mid: '#91b2b8', hor: '#efddbd', sun: '#fbeec8', sunAt: [-1, .14, .55], sunR: .08, rays: 0, glow: 1, light: [.35, .6, .75], lt: '#fcefd9', sd: '#677a89', fog: .0062, cloud: 1, deep: '#1f4756', sea: '#2f6671', crest: '#f3e9d4', shal: '#86b8b2', night: 0,
-    pos: [16.1, 3.2, 22.9], look: [-3, 3.4, -1], rel: 1, fov: 42, sh: [.25, .16, .02, -.14], size: 32, m: { pos: [16.1, 3.7, 23.6] } },
-  { id: 'overzicht', top: '#345d8a', mid: '#86abc0', hor: '#d4e4e5', sun: '#fcf4db', sunAt: [-.8, .5, -.4], sunR: .05, rays: 0, glow: .3, light: [-.5, .75, .35], lt: '#fefaf1', sd: '#63778f', fog: .0009, cloud: 0, deep: '#235171', sea: '#32688a', crest: '#ddebeb', shal: '#7ab3b9', night: 0,
-    pos: [-292, 262, 196], look: [-318, 0, 14], fov: 40, sh: [-.17, 0, 0, -.19], size: 170, m: { pos: [-300, 450, 285], look: [-324, 0, 12] } },
-  { id: 'canada', top: '#577e8f', mid: '#a2bbc0', hor: '#edf1e8', sun: '#fdfae8', sunAt: [.6, .35, -.8], sunR: .05, rays: 0, glow: .5, light: [-.6, .55, .5], lt: '#fafaef', sd: '#597183', fog: .0024, cloud: .9, deep: '#1f4454', sea: '#2c5f6d', crest: '#e9f1ee', shal: '#89b6b4', night: 0,
-    pos: [-258, 88, 78], look: [-285, 0, -20], fov: 40, sh: [-.17, .02, 0, -.17], size: 95, m: { pos: [-250, 128, 104], look: [-290, 0, -18] } },
-  { id: 'vs', top: '#477896', mid: '#9fbabd', hor: '#f0e2bf', sun: '#faf0c5', sunAt: [-.7, .3, -.7], sunR: .06, rays: 0, glow: .9, light: [.6, .55, .5], lt: '#fcf3d9', sd: '#7b7586', fog: .002, cloud: .9, deep: '#23526b', sea: '#336f85', crest: '#efefe0', shal: '#8abbb9', night: 0,
-    pos: [-298, 108, 148], look: [-309, 0, 30], fov: 42, sh: [-.17, .02, 0, -.17], size: 95, m: { pos: [-292, 138, 176], look: [-308, 0, 34] } },
-  { id: 'mexico', top: '#8d4a48', mid: '#d69372', hor: '#f1d3a4', sun: '#faedbd', sunAt: [-.35, .2, -1], sunR: .1, rays: 0.08, glow: 1, light: [-.65, .5, .45], lt: '#fae8c4', sd: '#755c72', fog: .0042, cloud: 0, deep: '#215964', sea: '#2c787a', crest: '#f2e5ca', shal: '#9ecdbc', night: .1,
-    pos: [-298, 46, 146], look: [-329, 0, 85], fov: 42, sh: [-.17, .02, 0, -.17], size: 75, m: { pos: [-292, 50, 160], look: [-330, 0, 84] } },
-  { id: 'demo', top: '#1b2a49', mid: '#35507a', hor: '#8fa6bd', sun: '#fbe6c4', sunAt: [-.8, .5, -.4], sunR: .02, rays: 0, glow: .1, light: [-.5, .75, .35], lt: '#f4f1ea', sd: '#4d6288', fog: .0004, cloud: 0, deep: '#1c3157', sea: '#27436e', crest: '#7f9abb', shal: '#4d7295', night: .1,
-    pos: [-150, 590, 400], look: [-156, 0, 12], fov: 36, sh: [-.23, 0, 0, -.2], size: 330, m: { pos: [-165, 950, 560], look: [-172, 0, 12] } },
-  { id: 'samen', top: '#172645', mid: '#6a4457', hor: '#e59468', sun: '#fbd3a2', sunAt: [-.8, .13, -.62], sunR: 0.15, rays: 0.1, glow: 1, light: [.7, .5, .55], lt: '#f7caa2', sd: '#42435a', fog: .0062, cloud: 0, deep: '#141d2c', sea: '#253648', crest: '#e4b28d', shal: '#3f5662', night: .8,
-    pos: [21.1, 5, 18.6], look: [0, 3.2, 0], rel: 1, fov: 42, sh: [-.19, 0, .02, -.27], size: 24, m: { pos: [33.5, 6.5, 28.5] } },
-  { id: 'aanbod', top: '#101625', mid: '#1c283c', hor: '#354e62', sun: '#fbeed0', sunAt: [-.9, .42, .3], sunR: .035, rays: 0, glow: .45, light: [.3, .8, .45], lt: '#adc0dc', sd: '#353f58', fog: .008, cloud: .5, deep: '#0f1624', sea: '#1c2b3d', crest: '#9bb2c0', shal: '#354e62', night: 1,
-    pos: [42.2, 28.1, 37.2], look: [-4, 1, 0], rel: 1, fov: 44, sh: [0, .62, 0, .5], size: 34 },
-  { id: 'aan-boord', top: '#152544', mid: '#3a5474', hor: '#eab183', sun: '#f9e1b4', sunAt: [-1, .14, .5], sunR: 0.15, rays: 0.1, glow: 1, light: [.7, .5, -.6], lt: '#f8d3ab', sd: '#484c65', fog: .0062, cloud: 0, deep: '#152032', sea: '#273e52', crest: '#e9c5a2', shal: '#3f5662', night: 1,
-    pos: [21.1, 1.5, -10.2], look: [0, 3.4, 0], rel: 1, fov: 42, sh: [-.2, .02, 0, -.27], size: 22, m: { pos: [36, 2.4, -14.9], sunR: .14 } }
+  { id: 'ter-plaatse', top: '#93a9be', mid: '#c3cfd9', hor: '#eeebe5', sun: '#fff6e6', sunAt: [-1, .2, .55], glow: .8, light: [.35, .6, .75], lt: '#fffaf2', sd: '#7c8ca1', fog: .0064, cloud: 0, deep: '#2f4a66', sea: '#7189a1', crest: '#f4f6f6', shal: '#a5b7c2', night: 0,
+    pos: [17.1, 3.4, 24.2], look: [-3, 3.4, -1], rel: 1, fov: 42, sh: [.25, .16, .02, -.14], size: 32, m: { pos: [17.1, 3.9, 25] } }
 ];
-
-/* vaarroute van het schip per hoofdstuk: x, z */
-export const SAIL = [[-37, -1], [-46, 0], [-92, 4], [-118, 9], [-142, 10], [-226, 23], [-233, 25], [-233, 25], [-236, 40], [-300, 95], [-60, 4], [-190, 56], [-176, 48], [-160, 40]];
-export const HEAD = [1, 1, 1, 1, 1, 1.04, 1.04, 1.04, 1.45, 1.12, 1, 2, 2, 2].map(v => v * Math.PI);
-export const ROUTES = {
-  can: [[-150, 10], [-176, 6], [-200, -2], [-215, -5], [-221.5, -8]],
-  usa: [[-150, 10], [-182, 17], [-214, 25], [-236, 23], [-246, 17.5]],
-  mex: [[-150, 10], [-190, 34], [-224, 62], [-246, 82], [-262, 92], [-284, 88], [-303, 95], [-315, 104.5]],
-  nl: [[-3, 2], [-50, 3], [-100, 8], [-150, 10]]
-};
+/* vaarroute van het schip per hoofdstuk: x, z en koers */
+export const SAIL = [[-37, -1], [-92, 4], [-118, 9], [-226, 23]];
+export const HEAD = [1, 1, 1, 1.04].map(v => v * Math.PI);
