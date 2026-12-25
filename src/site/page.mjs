@@ -25,7 +25,7 @@ export function page(L, v, demo = false) {
   const opts = (list, sel) => list.map(([v, x]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${x}</option>`).join('');
   /* bedrijfsgegevens voor zoekmachines. Alleen wat klopt: het platform en de prijzen staan er pas in als ze te koop zijn */
   const facts = () => { const B = 'https://buuren.ai', org = { '@id': B + '/#organization' }, url = B + self; return { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Organization', ...org, name: 'Buuren.AI', url: B + '/', logo: B + '/apple-touch-icon.png', slogan: C.slogan, description: t(C.desc), email: 'info@buuren.ai', identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: '98732633' }, founder: { '@type': 'Person', name: w.name, jobTitle: t(w.role) }, areaServed: ['NL', 'CA', 'US', 'MX'], knowsLanguage: ['nl', 'en', 'es'] },
+    { '@type': 'Organization', ...org, name: 'Buuren.AI', url: B + '/', logo: B + '/icon-512.png', slogan: C.slogan, description: t(C.desc), email: 'info@buuren.ai', identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: '98732633' }, founder: { '@type': 'Person', name: w.name, jobTitle: t(w.role) }, areaServed: ['NL', 'CA', 'US', 'MX'], knowsLanguage: ['nl', 'en', 'es'] },
     { '@type': 'WebSite', '@id': B + '/#website', name: 'Buuren.AI', url: B + '/', inLanguage: ['nl', 'en'], publisher: org },
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: ti, description: de, inLanguage: en ? 'en' : 'nl', isPartOf: { '@id': B + '/#website' }, about: org },
     ...demo ? [{ '@type': 'BreadcrumbList', itemListElement: [['Buuren.AI', B + root], [t(d.name) + ' demo', url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }] : []] }; };
@@ -51,8 +51,9 @@ export function page(L, v, demo = false) {
 <meta property="og:site_name" content="Buuren.AI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b2a49">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/assets/sea/redhat-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/sea/still/${demo ? 'landen' : 'start'}.jpg" as="image" media="(min-aspect-ratio:4/5)">
 <link rel="preload" href="/assets/sea/still/${demo ? 'landen' : 'start'}-tall.jpg" as="image" media="not all and (min-aspect-ratio:4/5)">

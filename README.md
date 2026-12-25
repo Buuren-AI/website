@@ -41,3 +41,4 @@ Domein buuren.ai via externe DNS bij Dynadot (A `@` naar 75.2.60.5, CNAME `www` 
 - `/demo/` heeft een eigen hoofdkop en tekst. De rest van de site zit daar in een `<template>` en komt pas terug als de demo dichtgaat, zodat de twee pagina's niet hetzelfde zijn.
 - `page.mjs` zet de bedrijfsgegevens als schema.org-gegevens in de pagina. Zet het platform en de prijzen er pas bij als ze echt te koop zijn.
 - `public/sitemap.xml` en de kop van de privacypagina's worden met de hand bijgehouden.
+- Het icoon staat als `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` en `icon-512.png` (logo voor zoekmachines) in `public/`. Verandert het, verhoog dan `?v=` in `page.mjs` en in de losse pagina's, anders blijven browsers het oude tonen.
