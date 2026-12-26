@@ -109,9 +109,10 @@ $$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
 /* ---- wachtlijst ---- */
 /* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
 const form = $('#aanmelden'), mine = $('.mine'), status = $('.status');
-/* vraag je alleen of ook een gesprek aan, dan zegt de knop dat */
-const talk = form.elements.call; function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(talk.checked ? C.f.sendC : C.f.send); }
-talk.addEventListener('change', sendAs);
+/* knop en bevestiging volgen wat je aankruist: een gesprek, ander advies, of alleen de wachtlijst */
+const on = n => form.elements[n].checked, ask = () => on('call') || on('scan') || on('advice');
+function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(!ask() ? C.f.send : on('scan') || on('advice') ? C.f.sendR : C.f.sendC); }
+for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
   const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
   $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
@@ -119,17 +120,17 @@ function setKoers(k, save = true) {
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
 { const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
 form.addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = talk.checked, wait = !call || form.elements.assistant.checked;
+  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = on('call'), req = ask(), wait = on('assistant');
   try {
     const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.fromEntries(new FormData(form))).toString() }); if (!r.ok) throw new Error(r.status);
     /* alleen bevestigen als de server de aanmelding heeft aangenomen */
-    const box = el('div', 'thanks'), h = el('h3', '', t(call ? C.f.callH : C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : C.f.okP).replace('{e}', mail) + (call && wait ? ' ' + t(C.f.callW) : ''))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
+    const box = el('div', 'thanks'), h = el('h3', '', t(req ? C.f.callH : C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : req ? C.f.askP : C.f.okP).replace('{e}', mail) + (req && wait ? ' ' + t(C.f.callW) : ''))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
   } catch { b.disabled = false; status.className = 'status bad'; status.textContent = t(C.f.bad); }
 });
 
 /* ---- demo ---- */
 let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in de demo zit
-const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) talk.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
+const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) form.elements.call.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
   if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();

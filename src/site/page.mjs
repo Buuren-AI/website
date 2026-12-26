@@ -77,10 +77,10 @@ ${demo ? '<template id="site">' : ''}<header>
   <nav aria-label="Buuren.AI">
     <a href="${root}demo/" data-demo>${t(C.nav[0])}</a><a class="wide" href="#aanbod">${t(C.nav[1])}</a>
     ${others()}
-    <a class="btn" href="#aan-boord">${t(C.join)}</a>
+    <a class="btn" href="#aan-boord" data-int="assistant">${t(C.join)}</a>
   </nav>
 </header>
-<main>${ch(0, 'hero', `<div class="txt"><h1><span class="over">${t(C.over)}</span> <span class="far">${t(C.h1a)}</span> <span class="far2">${t(C.h1b)}</span> <span class="near">${t(C.h1c)}</span></h1><p>${t(C.lead)}</p><div class="acts"><a class="btn big main" href="${root}demo/" data-demo>${t(C.tryDemo)}</a><a class="btn big line" href="#vertrek">${t(C.start)}</a></div></div>`)}
+<main>${ch(0, 'hero', `<div class="txt"><h1><span class="over">${t(C.over)}</span> <span class="far">${t(C.h1a)}</span> <span class="far2">${t(C.h1b)}</span> <span class="near">${t(C.h1c)}</span></h1><p>${t(C.lead)}</p><div class="acts"><a class="btn big main" href="${root}demo/" data-demo>${t(C.tryDemo)}</a><a class="btn big line" href="#aan-boord" data-int="call">${t(C.call)}</a></div></div>`)}
 ${story(1, '', C.c1h, C.c1p)}${story(2, 'right ink', C.c2h, C.c2p, C.c2k)}
 ${story(3, 'right', C.c3h, C.c3p, C.c3k, `<div class="paper qa"><p class="lab">${t(C.qa.lab)}</p><p class="q">${qa.question}</p><dl><div><dt>${qa.opp[0]}</dt><dd>${first(qa.opp[1])}</dd></div><div><dt>${qa.tariff[0]}</dt><dd>${first(qa.tariff[1])}</dd></div></dl><a class="btn main" href="${root}demo/?c=mex&amp;s=agri&amp;d=${dir}&amp;v=plan" data-plan="mex,agri,${dir}">${t(C.qa.go)}</a></div>`)}
 ${story(4, 'right', C.c4h, C.c4p, C.c4k, `<a class="btn line talk" href="#aan-boord" data-int="call">${t(C.call)}</a>`)}${story(5, 'right ink', C.c5h, C.c5p, C.c5k)}
@@ -89,10 +89,10 @@ ${ch(7, 'try', `<div class="txt">${head(C.cdh, C.cdk)}<p>${t(C.cdp)}</p>
   <form class="paper pickf" action="${root}demo/"><label class="sel"><span class="lab">${t(C.country)}</span><select name="c">${opts(LANDS.map(c => [c, t(C.countries[c])]), 'mex')}</select></label><label class="sel"><span class="lab">${t(C.dir)}</span><select name="d">${opts([['out', t(C.out)], ['in', t(C.in)]], dir)}</select></label><label class="sel wide2"><span class="lab">${t(d.sector)}</span><select name="s">${opts(SECT.map(s => [s, t(D.SECTORS[s])]), 'agri')}</select></label><button class="btn big main" type="submit">${t(d.go)}</button><p class="note">${t(C.cdn)}</p></form></div>`)}
 ${ch(8, '', `<div class="txt w"><h2>${t(C.c10h)}</h2><p>${t(C.c10p)}</p><dl class="paper">${C.pts.map(([a, b]) => `<div><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl></div>`)}
 ${ch(9, 'offer', `<div class="full"><div class="head"><h2>${t(C.c11h)}</h2><p>${t(C.c11p)}</p></div>
-  <div class="tickets">${C.plans.map(([n, p, per, who, li, go], i) => `<article class="t${i}"><div><h3>${t(n)}</h3><p>${t(who)}</p><ul>${li.map(x => `<li>${t(x)}</li>`).join('')}</ul></div><footer><strong>${t(p)}</strong>${per ? `<span>${t(per)}</span>` : ''}<a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="${t(n)}">${t(go)}</a></footer></article>`).join('')}</div>
+  <div class="tickets"><div class="uitleg"><p class="k">${t(C.soon)}</p><h3>${t(f.a)}</h3><p>${t(C.soonP)}</p></div>${C.plans.map(([n, p, per, who, li, go], i) => `<article class="t${i}"><div><h4>${t(n)}</h4><p>${t(who)}</p><ul>${li.map(x => `<li>${t(x)}</li>`).join('')}</ul></div><footer><strong>${t(p)}</strong><span>${t(per)}</span><a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="${t(n)}">${t(go)}</a></footer></article>`).join('')}</div>
+  <div class="paper hulp"><div class="uitleg"><p class="k">${t(C.avail)}</p><h3>${t(C.helpH)}</h3><p>${t(C.helpP)}</p><p class="note">${t(C.helpS)}</p></div>${C.offers.map((o, i) => `<section><h4>${t(o.h)}</h4><p class="prijs"><strong>${t(o.price)}</strong> <span>${t(o.per)}</span></p><ul>${o.li.map(x => `<li>${t(x)}</li>`).join('')}</ul><a class="btn" href="#aan-boord" data-int="${['call', 'scan'][i]}">${t(o.go)}</a></section>`).join('')}</div>
   <div class="paper who" id="over"><div class="us"><div><p class="lab">${t(w.lab)}</p><h3>${t(w.h)}</h3></div><p>${t(w.p)}</p></div>
-  <div class="team">${w.team.map(m => `<div><h4>${m.name}</h4><p class="role">${t(m.role)}</p><p>${t(m.p)}</p></div>`).join('')}</div><p class="creed">${t(w.end)}</p>
-  <div class="adv"><div><h3>${t(C.advH)}</h3><p>${t(C.advP)}</p></div><a class="btn main" href="#aan-boord" data-int="call">${t(C.call)}</a></div></div></div>`)}
+  <div class="team">${w.team.map(m => `<div><h4>${m.name}</h4><p class="role">${t(m.role)}</p><p>${t(m.p)}</p></div>`).join('')}</div><p class="creed">${t(w.end)}</p></div></div>`)}
 ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
   <div class="paper sheet"><form id="aanmelden" name="${lang.form}" method="POST" action="${root}${lang.thanks}" data-netlify="true" netlify-honeypot="website">
     <input type="hidden" name="form-name" value="${lang.form}"><input type="hidden" name="demo" value="">
@@ -100,10 +100,10 @@ ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
     <div class="mine" hidden><p><span class="lab">${t(f.plan)}</span><b></b></p><button type="button" aria-label="${t(f.drop)}" title="${t(f.drop)}">${icon('M6 6l12 12M18 6L6 18', 18)}</button></div>
     <div class="two"><label for="name">${t(f.name)}<input id="name" name="name" autocomplete="name" required></label><label for="email">${t(f.email)}<input id="email" name="email" type="email" autocomplete="email" required></label></div>
     <label for="org">${t(f.orgO)}<input id="org" name="organisation" autocomplete="organization"></label>
-    <fieldset><legend>${t(f.int)}</legend><label class="ck"><input type="checkbox" name="assistant" value="ja"> ${t(f.a)}</label><label class="ck"><input type="checkbox" name="advice" value="ja"> ${t(f.b)}</label><label class="ck"><input type="checkbox" name="call" value="ja"> ${t(f.c)}</label></fieldset>
+    <fieldset><legend>${t(f.int)}</legend>${[['assistant', f.a], ['call', f.c], ['scan', f.scan], ['advice', f.b]].map(([n, x]) => `<label class="ck"><input type="checkbox" name="${n}" value="ja"> ${t(x)}</label>`).join('')}</fieldset>
     <label for="question">${t(f.q)}<textarea id="question" name="question" rows="2" placeholder="${t(f.ph)}"></textarea></label>
     <label class="ck"><input type="checkbox" name="consent" value="ja" required><span>${t(f.ok)} <a href="${root}privacy.html">${t(f.pr)}</a>.</span></label>
-    <button class="btn big main" type="submit">${t(f.send)}</button><p class="status" role="status"></p>
+    <button class="btn big main" type="submit">${t(f.send)}</button><p class="prom"><b>${t(f.prom)}</b> ${t(f.promP)}</p><p class="status" role="status"></p>
   </form><div class="after"><h3>${t(f.next)}</h3><ul>${f.nextL.map(x => `<li>${t(x)}</li>`).join('')}</ul></div></div></div>`)}
 </main>
 <nav class="reis" aria-label="${t(C.trip)}">
