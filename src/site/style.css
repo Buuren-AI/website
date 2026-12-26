@@ -212,7 +212,8 @@ body.demo{overflow:hidden}.demo main,.demo .end,.demo header,.demo .reis,.demo .
 /* liggende telefoon: tekst en panelen naast het beeld */
 /* korte telefoon: 'Begin de oversteek' doet hetzelfde als Volgende in de balk eronder, dus dan krijgt het schip die ruimte */
 @media(max-height:720px) and (max-width:600px){.hero .acts .line{display:none}}
-@media(max-height:600px) and (max-width:600px){.near{text-shadow:0 0 12px #12295a,0 0 4px rgb(18 41 90/.7)}}
+@media(max-height:680px) and (max-width:600px){.near,.hero .txt>p{text-shadow:0 0 12px #12295a,0 0 4px rgb(18 41 90/.8)}}
+@media(max-height:600px) and (max-width:600px){.hero .txt>p{font-size:15px;line-height:1.36;font-weight:500}}
 @media(max-height:520px) and (min-aspect-ratio:5/4){
   .ch.ch{min-height:100svh}.stick,.join .stick,.offer .stick{position:static;align-items:center;padding-top:calc(var(--top) + 14px);padding-bottom:calc(var(--bar) + 14px);background:none}.land .stick{position:relative}.right .stick{justify-content:flex-end}.txt.txt{width:min(100%,54vw)}
   h1,h2{font-size:30px}.hero h1{font-size:32px}.hero h1 .over{display:none}.near{margin-top:.3em;max-width:none}.hero .txt{display:block}.hero .txt>p{margin-top:8px;padding:0;font-size:15px;max-width:26em}.hero .acts{margin-top:10px}.hero .acts .btn{flex:none}.small{display:none}.land .txt .dir{margin-top:10px}.go button{min-height:44px}
