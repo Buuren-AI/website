@@ -186,8 +186,8 @@ const flat = () => { nogl = true; world = null; document.body.classList.remove('
   label('div', 'dl home later', t(C.laterMap), at('later')); label('div', 'dl home nl', t(C.nl), at('home'));
   W.bergs.tops.forEach((pos, i) => { if (C.bergs[i] && pos) label('div', 'berg', t(C.bergs[i]), pos, { berg: 1 }); });
   demo.attach(W);
-  const dpr = devicePixelRatio || 1, low = Math.min(dpr, small ? 1.2 : Math.max(.8, dpr / 2)); // grover dan dit zie je de beeldpunten
-  let ratio = Math.min(dpr, fell().length ? 1.2 : small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, times = [], before = null, fixed = false, rest = 0;
+  const dpr = devicePixelRatio || 1, low = Math.min(dpr, small ? 1.5 : Math.max(.8, dpr / 2)); // grover dan dit zie je de beeldpunten
+  let ratio = Math.min(dpr, fell().length ? 1.6 : small ? 3 : 2), span = 0, w = 0, h = 0, last = 0, prev = 0, drop = false, times = [], before = null, fixed = false, rest = 0;
   const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; W.size(w, h, ratio); return true; } };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { W.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (now < OFFER || demo.on) rest = 0; } }, { passive: true });
   for (const k of ['click', 'keydown', 'change', 'touchstart']) addEventListener(k, () => { rest = 0; }, { passive: true, capture: true });
@@ -205,11 +205,11 @@ const flat = () => { nogl = true; world = null; document.body.classList.remove('
     const far = Math.abs(target - cur) > 2.5; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
     if (far) { cv.style.transition = 'none'; cv.style.opacity = 0; requestAnimationFrame(() => { cv.style.transition = ''; cv.style.opacity = ''; }); }
     paint(cur); W.p = cur; demo.tick(dt); if (!lost) W.frame(time / 1000, dt); place(cur); demo.place(scr);
-    /* scherpte een stap omlaag als het apparaat minder dan 24 beelden per seconde haalt. Helpt dat niet, dan ligt het niet aan de scherpte en gaat die terug.
-       Energiebesparing zet telefoon en laptop vast op 30 beelden per seconde: dat is genoeg, daar blijft het beeld scherp */
-    if (!fixed && rest < 1 && raw < .5 && times.push(raw) === 60) {
-      const mid = times.sort((a, b) => a - b)[30], from = ratio; times = [];
-      if (before && mid > before.mid * .9) { ratio = before.ratio; fixed = true; } else if (mid > .042 && ratio > low + .01) { before = { mid, ratio }; ratio = Math.max(low, ratio * .75); } else before = null;
+    /* de wereld begint op volle scherpte. Haalt het apparaat geen 45 beelden per seconde, dan gaat die een stap omlaag, en onder de 24 zo nodig tot de ondergrens.
+       Helpt dat niet, dan ligt het niet aan de scherpte (energiebesparing zet telefoon en laptop vast op 30) en gaat die voorgoed terug */
+    if (!fixed && rest < 2.4 && raw < .5 && (span += raw, times.push(raw)) > 11 && span > 1) {
+      const mid = times.sort((a, b) => a - b)[times.length >> 1], from = ratio, floor = mid > .042 ? low : Math.min(dpr, 1.5); times = []; span = 0;
+      if (before && mid > before.mid * .9) { ratio = before.ratio; fixed = true; } else if (mid > .022 && ratio > floor + .01) { before = { mid, ratio }; ratio = Math.max(floor, ratio * (mid > .05 ? .56 : .75)); } else before = null;
       drop = ratio !== from;
     }
   };
