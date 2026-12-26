@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://buuren.ai/">
 <link rel="alternate" hreflang="nl" href="https://buuren.ai/">
 <link rel="alternate" hreflang="en" href="https://buuren.ai/en/">
+<link rel="alternate" hreflang="es" href="https://buuren.ai/es/">
 <link rel="alternate" hreflang="x-default" href="https://buuren.ai/en/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://buuren.ai/">
@@ -17,6 +18,7 @@
 <meta property="og:image:alt" content="Getekend containerschip op weg van Nederland naar Noord-Amerika">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_MX">
 <meta property="og:site_name" content="Buuren.AI">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b2a49">
@@ -26,9 +28,9 @@
 <link rel="preload" href="/assets/sea/redhat-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/sea/still/start.jpg" as="image" media="(min-aspect-ratio:4/5)">
 <link rel="preload" href="/assets/sea/still/start-tall.jpg" as="image" media="not all and (min-aspect-ratio:4/5)">
-<link rel="stylesheet" href="/assets/sea/style.css?50d17abb">
-<script type="module" src="/assets/sea/app.js?50d17abb"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://buuren.ai/#organization","name":"Buuren.AI","url":"https://buuren.ai/","logo":"https://buuren.ai/icon-512.png","slogan":"Rules made clear. Futures made possible.","description":"Inzicht in markten, invoerrechten en handelsregels tussen Nederland en Mexico, Canada en de Verenigde Staten. Met AI, strategisch advies en lokale kennis.","email":"info@buuren.ai","identifier":{"@type":"PropertyValue","propertyID":"KvK","value":"98732633"},"founder":{"@type":"Person","name":"Arie Jo van Buuren","jobTitle":"Oprichter"},"areaServed":["NL","CA","US","MX"],"knowsLanguage":["nl","en","es"]},{"@type":"WebSite","@id":"https://buuren.ai/#website","name":"Buuren.AI","url":"https://buuren.ai/","inLanguage":["nl","en"],"publisher":{"@id":"https://buuren.ai/#organization"}},{"@type":"WebPage","@id":"https://buuren.ai/#webpage","url":"https://buuren.ai/","name":"Zakendoen in Mexico, Canada en de VS | Buuren.AI","description":"Inzicht in markten, invoerrechten en handelsregels tussen Nederland en Mexico, Canada en de Verenigde Staten. Met AI, strategisch advies en lokale kennis.","inLanguage":"nl","isPartOf":{"@id":"https://buuren.ai/#website"},"about":{"@id":"https://buuren.ai/#organization"}}]}</script>
+<link rel="stylesheet" href="/assets/sea/style.css?2c37f194">
+<script type="module" src="/assets/sea/app.js?2c37f194"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://buuren.ai/#organization","name":"Buuren.AI","url":"https://buuren.ai/","logo":"https://buuren.ai/icon-512.png","slogan":"Rules made clear. Futures made possible.","description":"Inzicht in markten, invoerrechten en handelsregels tussen Nederland en Mexico, Canada en de Verenigde Staten. Met AI, strategisch advies en lokale kennis.","email":"info@buuren.ai","identifier":{"@type":"PropertyValue","propertyID":"KvK","value":"98732633"},"founder":{"@type":"Person","name":"Arie Jo van Buuren","jobTitle":"Oprichter"},"areaServed":["NL","CA","US","MX"],"knowsLanguage":["nl","en","es"]},{"@type":"WebSite","@id":"https://buuren.ai/#website","name":"Buuren.AI","url":"https://buuren.ai/","inLanguage":["nl","en","es"],"publisher":{"@id":"https://buuren.ai/#organization"}},{"@type":"WebPage","@id":"https://buuren.ai/#webpage","url":"https://buuren.ai/","name":"Zakendoen in Mexico, Canada en de VS | Buuren.AI","description":"Inzicht in markten, invoerrechten en handelsregels tussen Nederland en Mexico, Canada en de Verenigde Staten. Met AI, strategisch advies en lokale kennis.","inLanguage":"nl","isPartOf":{"@id":"https://buuren.ai/#website"},"about":{"@id":"https://buuren.ai/#organization"}}]}</script>
 </head>
 <body data-tone="light">
 <a class="skip" href="#start">Naar de inhoud</a>
@@ -37,15 +39,14 @@
 <div id="marks" aria-hidden="true"></div>
 <p id="live" class="sr" role="status"></p>
 <div id="app" role="dialog" aria-modal="true" aria-label="Handelsassistent" hidden>
-  <div class="bar"><a class="logo" href="/" data-close aria-label="Buuren.AI"></a><b>Handelsassistent</b><span class="tag">Interactief voorbeeld</span><a class="lg" href="/en/demo/" hreflang="en" lang="en" aria-label="EN, English">EN</a><a class="x" href="/" data-close>Terug naar de site</a></div>
+  <div class="bar"><a class="logo" href="/" data-close aria-label="Buuren.AI"></a><b>Handelsassistent</b><span class="tag">Interactief voorbeeld</span><a class="lg" href="/en/demo/" hreflang="en" lang="en" aria-label="EN, English">EN</a><a class="lg" href="/es/demo/" hreflang="es" lang="es" aria-label="ES, Español">ES</a><a class="x" href="/" data-close>Terug naar de site</a></div>
   <div class="work" tabindex="-1"></div>
 </div>
 <header>
   <a class="logo" href="#start" aria-label="Buuren.AI, naar het begin"></a>
   <nav aria-label="Buuren.AI">
     <a href="/demo/" data-demo>Demo</a><a class="wide" href="#aanbod">Abonnementen</a>
-    <button type="button" id="sound" aria-pressed="false" aria-label="Geluid aan" title="Geluid aan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
-    <a class="lg" href="/en/" hreflang="en" lang="en" aria-label="EN, English">EN</a>
+    <a class="lg" href="/en/" hreflang="en" lang="en" aria-label="EN, English">EN</a><a class="lg" href="/es/" hreflang="es" lang="es" aria-label="ES, Español">ES</a>
     <a class="btn" href="#aan-boord">Wachtlijst</a>
   </nav>
 </header>
@@ -94,7 +95,7 @@
 <section class="ch offer" id="aanbod" data-ch="9"><div class="stick"><div class="full"><div class="head"><h2>Kies hoe je instapt.</h2><p>Het platform is in ontwikkeling. Dit zijn de beoogde abonnementen, exclusief btw. Prijzen en inhoud kunnen nog wijzigen.</p></div>
   <div class="tickets"><article class="t0"><div><h3>Kennismaking</h3><p>Om een markt te verkennen</p><ul><li>Interactieve kaart</li><li>Basisprofiel van de drie landen</li><li>Drie vragen aan de Handelsassistent</li></ul></div><footer><strong>Gratis</strong><a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="Kennismaking">Wachtlijst voor Kennismaking</a></footer></article><article class="t1"><div><h3>Ondernemer</h3><p>Voor 1 gebruiker met concrete plannen</p><ul><li>Alle sectoren in de drie landen</li><li>Stappenplannen op maat</li><li>Meldingen bij wijzigingen</li></ul></div><footer><strong>€ 99</strong><span>per maand</span><a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="Ondernemer">Wachtlijst voor Ondernemer</a></footer></article><article class="t2"><div><h3>Organisatie</h3><p>Voor 5 gebruikers die samenwerken</p><ul><li>Alles van Ondernemer</li><li>Gedeelde dossiers voor je team</li><li>Elk kwartaal een adviesgesprek</li></ul></div><footer><strong>€ 249</strong><span>per maand</span><a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="Organisatie">Wachtlijst voor Organisatie</a></footer></article></div>
   <div class="paper who" id="over"><div class="us"><div><p class="lab">Over ons</p><h3>Een familiebedrijf tussen twee werelden</h3></div><p>Buuren.AI is een Nederlands-Mexicaans familiebedrijf. We verbinden organisaties in Nederland en Noord-Amerika met technologie, strategisch advies en kennis van beide culturen.</p></div>
-  <div class="team"><div><h4>Arie Jo van Buuren</h4><p class="role">Oprichter, strategie en platform</p><p>Arie Jo is adviseur strategie en organisatie, met ruime ervaring in de publieke sector, in wet- en regelgeving en in de toepassing van AI. Als oprichter leidt Arie Jo de ontwikkeling van het platform en het strategisch advies, van de eerste vraag tot een uitgewerkt plan.</p></div><div><h4>Ana Catalina Maltos Robles</h4><p class="role">Mexico en marketing</p><p>Ana Catalina is Mexicaanse en afgestudeerd in de architectuur. Met haar ruime netwerk in Mexico en haar kennis van de taal en cultuur helpt zij organisaties daar de juiste ingang te vinden. Daarnaast is zij verantwoordelijk voor de marketing van Buuren.AI.</p></div></div><p class="creed">Wij geloven dat technologie markten dichter bij elkaar brengt, en dat zakendoen uiteindelijk begint bij mensen.</p>
+  <div class="team"><div><h4>Arie Jo van Buuren</h4><p class="role">Oprichter, strategie en platform</p><p>Arie Jo is adviseur strategie en organisatie, met ruime ervaring in de publieke sector, in wet- en regelgeving en in de toepassing van AI. Als oprichter leidt Arie Jo de ontwikkeling van het platform en het strategisch advies, van de eerste vraag tot een uitgewerkt plan.</p></div><div><h4>Ana Catalina Maltos Robles</h4><p class="role">Mexico en marketing</p><p>Ana Catalina heeft een ruim netwerk in Mexico en kent de taal en de zakelijke cultuur. Zo helpt zij organisaties daar de juiste ingang te vinden. Daarnaast is zij verantwoordelijk voor de marketing van Buuren.AI. Zij is afgestudeerd in de architectuur.</p></div></div><p class="creed">Wij geloven dat technologie markten dichter bij elkaar brengt, en dat zakendoen uiteindelijk begint bij mensen.</p>
   <div class="adv"><div><h3>Liever eerst een gesprek?</h3><p>In een gratis gesprek van 20 minuten bespreken we je plannen. Daarna kun je kiezen voor een kansenscan, een markttoetredingsplan of begeleiding bij de uitvoering.</p></div><a class="btn main" href="#aan-boord" data-int="call">Vraag een gratis gesprek aan</a></div></div></div></div></section>
 
 <section class="ch join" id="aan-boord" data-ch="10"><div class="stick"><div class="txt w"><h2>Vaar als eerste mee.</h2><p>Het platform is nog in ontwikkeling. Sta je op de wachtlijst, dan nodigen we je uit zodra je kunt testen. Liever nu al iemand spreken? Vraag dan een gratis gesprek van 20 minuten aan.</p>

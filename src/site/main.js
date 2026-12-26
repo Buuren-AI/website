@@ -1,23 +1,22 @@
-import { COPY as C } from './copy.js';
+import { COPY as C, LANGS } from './copy.js';
 import { DATA as D } from './data.js';
-import { sound } from './sound.js';
 import { answer as lookup } from './answer.js';
 import { makeDemo } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L];
+const L = LANGS.findIndex(x => x.code === document.documentElement.lang), t = a => a[L];
 const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25; // liggende telefoon krijgt de indeling met tekst naast het beeld
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /* /demo/ bewaart de rest van de site in een <template>, zodat de pagina zelf alleen over de demo gaat */
 const tpl = $('template#site'), site = tpl ? [...tpl.content.children] : []; tpl?.replaceWith(tpl.content);
-const secs = $$('.ch'), root = L ? '/en/' : '/', LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
+const secs = $$('.ch'), root = LANGS[L].root, LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* opslag staat uit: dan zonder */ } } };
 /* staat 'verminder beweging' aan op het toestel, dan is alles stil. Dat staat er dan bij, met een knop om de beweging voor dit bezoek toch aan te zetten */
 const calmOS = matchMedia('(prefers-reduced-motion:reduce)').matches, reduced = calmOS && !keep.get('beweging'); document.documentElement.classList.toggle('move', !reduced);
 if (calmOS) { const b = el('button', 'txtb motion', t(reduced ? C.motionOn : C.motionOff)); b.type = 'button'; b.onclick = () => { keep.set('beweging', reduced ? 1 : null); location.reload(); }; $('.hero .acts')?.append(b); }
 const flatAsked = /[?&]3d=0/.test(location.search); // de demo schrijft het adres straks over
-let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null, planQ = '';
+let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = LANGS[L].dir, land = null, pick = null, tab = 0, now = -1, goal = null, planQ = '';
 
 /* ---- scroll naar scène ---- */
 function measure() { vh = innerHeight; tops = secs.map(s => { const r = s.getBoundingClientRect(), a = r.top + scrollY; return [a, Math.max(a, a + r.height - vh)]; }); }
@@ -57,15 +56,16 @@ addEventListener('keydown', e => {
 });
 
 /* ---- taalwissel: zelfde plek en zelfde keuzes in de andere taal ---- */
-const lg = $('header .lg'), lgBase = lg.getAttribute('href');
+const lgs = $$('header .lg').map(a => [a, a.getAttribute('href')]);
 const here = () => land ? `#landen-${[land, pick?.s || '', dir].join('-')}` : now > 0 ? '#' + secs[now].id : '';
-const relink = () => { lg.href = lgBase + here(); };
+const relink = () => { for (const [a, base] of lgs) a.href = base + here(); };
 const OLD = { overzicht: 'landen', canada: 'landen-can', 'verenigde-staten': 'landen-usa', mexico: 'landen-mex' };
 function follow(hash) {
   const h = hash.slice(1), [id, c, s, d] = (OLD[h] || h).startsWith('landen') ? (OLD[h] || h).split('-') : [h], i = secs.findIndex(x => x.id === id); if (i < 0) return false;
-  if (d === 'in') setDir('in'); go(i, true); if (LANDS.includes(c)) { setLand(c); if (D.SECTORS[s]) setPick({ c, s }); } return true;
+  if (d === 'in' || d === 'out') setDir(d); go(i, true); if (LANDS.includes(c)) { setLand(c); if (D.SECTORS[s]) setPick({ c, s }); } return true;
 }
-lg.addEventListener('click', () => { const f = $('#aanmelden'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); });
+const store = () => { const f = $('#aanmelden'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); };
+for (const [a] of lgs) a.addEventListener('click', store);
 
 /* ---- landen en sectoren ---- */
 const marks = $('#marks'), pins = [], landSec = $('.land'), intro = $('.land>.stick>.txt');
@@ -105,7 +105,6 @@ const over = c => { if (world && !land) world.hover = c; pins.forEach(p => p.lan
 $$('[data-dir]').forEach(b => { b.onclick = () => setDir(b.dataset.dir); });
 $$('.land [data-land]').forEach(b => { b.onclick = () => setLand(b.dataset.land, true); if (b.dataset.hover) { b.onpointerenter = b.onfocus = () => over(b.dataset.hover); b.onpointerleave = b.onblur = () => over(null); } });
 $$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
-$('#sound').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); const l = t(on ? C.soundOff : C.sound); b.setAttribute('aria-label', l); b.title = l; sound(on); };
 
 /* ---- wachtlijst ---- */
 /* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
