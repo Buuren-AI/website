@@ -1,8 +1,9 @@
 /* Het keuzescherm van de demo als html. De bouwstap zet het in /demo/, zodat de pagina meteen eigen tekst heeft;
    in de browser maakt demo.js er met dezelfde functie een werkend scherm van. */
-import { COPY as C } from './copy.js';
+import { COPY as C, LANGS } from './copy.js';
 import { DATA as D } from './data.js';
 import { answer } from './answer.js';
+import { PLANS } from './plans.js';
 
 export const LANDS = Object.keys(C.countries), SECTS = Object.keys(D.SECTORS);
 const ICON = {
@@ -17,10 +18,12 @@ export function chooser(L, { c, s, dir }, h = 'h2') {
   const T = C.demo, t = a => a[L], nl = t(C.nl), land = t(C.countries[c]);
   const group = (i, cls, items) => `<div class="stap"><p class="lab" id="stap${i}"><b>${i + 1}</b>${t(T.steps[i])}</p><div class="${cls}" role="group" aria-labelledby="stap${i}">${items.join('')}</div></div>`;
   const opt = (k, on, body, cls = '') => `<button type="button"${cls && ` class="${cls}"`} data-k="${k}" aria-pressed="${on}">${body}</button>`;
-  return `<${h}>${t(T.h)}</${h}>`
+  /* de zes uitgewerkte plannen, met de handelsrichting van deze taal vooraan */
+  const deep = Object.keys(PLANS).sort((a, b) => b.endsWith(LANGS[L].dir) - a.endsWith(LANGS[L].dir)).map(k => `<button type="button" class="${k.slice(0, 3)}" data-u="${k}">${t(PLANS[k].titel)}</button>`);
+  return `<${h}>${t(T.h)}</${h}><p class="lab kop" id="uitg">${t(T.deepH)}</p><div class="uitg" role="group" aria-labelledby="uitg">${deep.join('')}</div><div class="zelf"><p class="lab kop">${t(T.deepOf)}</p>`
     + group(0, 'lands', LANDS.map(k => opt(k, k === c, `<span>${t(C.countries[k])}</span>`, k)))
     + group(1, 'ways', [['out', nl, land], ['in', land, nl]].map(([d, a, b]) => opt(d, d === dir, `<span>${a}<i class="arr"></i>${b}</span>`)))
     + group(2, 'secs', SECTS.map(k => opt(k, k === s, `${icon(k)}<span>${t(D.SECTORS[k])}</span>`)))
     + `<blockquote><span class="lab">${t(T.q)}</span><p>${answer(L, c, s, dir).question}</p></blockquote>`
-    + `<p class="foot">${t(T.about)}</p><div class="tools"><button type="button" class="btn big main go">${t(T.go)}</button></div>`;
+    + `<p class="foot">${t(T.about)}</p><div class="tools"><button type="button" class="btn big main go">${t(T.go)}</button></div></div>`;
 }

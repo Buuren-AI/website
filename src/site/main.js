@@ -1,5 +1,6 @@
 import { COPY as C, LANGS } from './copy.js';
 import { DATA as D } from './data.js';
+import { PLANS } from './plans.js';
 import { answer as lookup } from './answer.js';
 import { makeDemo } from './demo.js';
 
@@ -118,7 +119,7 @@ const on = n => form.elements[n].checked, ask = () => on('call') || on('scan') |
 function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(!ask() ? C.f.send : on('scan') || on('advice') ? C.f.sendR : C.f.sendC); }
 for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
-  const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
+  const u = k?.deep && PLANS[`${k.c}-${k.s}-${k.dir}`], txt = k ? [t(C.countries[k.c]), t(u ? u.titel : D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
   $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
