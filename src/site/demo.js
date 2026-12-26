@@ -44,7 +44,7 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
       const todo = el('div', 'todo'), h = el('h3', '', t(T.todo)), cnt = el('span', 'cnt'), steps = T[st.dir === 'out' ? 'stepsOut' : 'stepsIn'], key = i => [st.c, st.s, st.dir, i].join();
       const tally = () => { const n = steps.filter((_, i) => done.has(key(i))).length; cnt.textContent = t(T.done).replace('{n}', n).replace('{m}', steps.length); todo.style.setProperty('--n', n / steps.length); }; h.append(cnt); todo.append(h, el('div', 'pr'));
       steps.forEach((x, i) => { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = done.has(key(i)); c.onchange = () => { c.checked ? done.add(key(i)) : done.delete(key(i)); keep.set('stappen', [...done]); tally(); }; l.append(c, el('span', '', t(x))); todo.append(l); }); tally();
-      const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(st.s === 'other' ? T.ownO : T.ownP)), el('button', 'btn main', t(C.call), () => give(true)));
+      const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(st.s === 'other' ? T.ownO : T.ownP)), el('button', 'btn main', t(C.call), give));
       rest.append(chk, todo, own, el('p', 'foot', t(T.foot)));
       return [head(), secs, rest, tools()];
     },
@@ -58,7 +58,7 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
       return [el('button', 'bk', t(T.cmpBack), () => change({ compare: false })), el(H, '', t(T.cmpH)), el('p', 'pq', `${t(D.SECTORS[st.s])}, ${low(t(C[st.dir]))}`), g, el('p', 'foot', t(T.foot))];
     }
   };
-  const give = call => { const k = { c: st.c, s: st.s, dir: st.dir }; close(false); history.replaceState({}, '', root + '#aan-boord'); toForm(k, call); };
+  const give = () => { const k = { c: st.c, s: st.s, dir: st.dir }; close(false); history.replaceState({}, '', root + '#aan-boord'); toForm(k); };
   function head() {
     const h = el('div', 'phead'), a = answer(L, st.c, st.s, st.dir), r = el(H), b = el('span', 'to'), sw = el('button', 'swap', null, () => { st.dir = st.dir === 'out' ? 'in' : 'out'; sail(); }); sw.append(...parse(ico('swap'))); sw.setAttribute('aria-label', t(T.swap)); sw.title = t(T.swap);
     b.append(el('i', 'arr'), to()); r.append(el('span', '', from()), b); const meta = el('p', 'meta'); meta.append(el('b', '', t(T.sample)), ` ${t(T.date)}. ${t(T.honest)}${st.s === 'other' ? ' ' + t(T.broad) : ''}`);
@@ -68,7 +68,7 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
   }
   function tools() {
     const f = el('div', 'tools'); if (st.phase === 'vaar') { const p = el('p', 'busy', t(T.busy)); p.setAttribute('role', 'status'); f.append(p, el('button', 'btn line', t(T.skip), () => arrive(true)), el('i', 'vp')); }
-    else f.append(el('button', 'btn line', t(T.fresh), () => change({ phase: 'kies', focus: null })), el('button', 'btn main', t(T.ownB), () => give())); return f;
+    else f.append(el('button', 'btn line', t(T.fresh), () => change({ phase: 'kies', focus: null })), el('button', 'btn main', t(T.ownB), give)); return f;
   }
   function render() {
     const v = st.compare ? 'vergelijk' : st.phase === 'kies' ? 'kies' : 'plan', same = v === shown && v === 'kies'; app.dataset.v = v; shown = v; app.classList.toggle('vaart', st.phase === 'vaar'); work.classList.toggle('stil', same);

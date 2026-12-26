@@ -32,14 +32,18 @@ function progress(y) {
 /* een sprong landt midden in het stilstaande deel van een scène */
 function go(i, instant) { goal = null; measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * (i >= OFFER ? 0 : .4) : 0, behavior: instant || reduced || Math.abs(i - cur) > 2.5 ? 'instant' : 'smooth' }); }
 function focusOn(i) { const h = $('h1,h2', secs[i]); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30); }
+/* Over ons staat in de scène met de prijzen en is geen eigen halte op de reis */
+function about() {
+  const o = $('#over'), h = $('h3', o); if (land) setLand(null); sheet(false); goal = null; o.scrollIntoView({ behavior: reduced || Math.abs(OFFER - cur) > 2.5 ? 'instant' : 'smooth' }); say(OFFER); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30);
+}
 addEventListener('click', e => {
-  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
+  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; if (a.hash === '#over') return e.preventDefault(), about(); const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
   e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; sendAs(); const q = $('#question'), p = a.dataset.forPlan; if (q && p && (!q.value || q.value === planQ)) q.value = planQ = t(C.planQ).replace('{p}', p); }
   if (i === MAP && land) setLand(null); sheet(false); go(i); say(i); if (!a.closest('.reis')) focusOn(i);
 });
 
 /* ---- reisbalk: waar ben je, wat komt er nu ---- */
-const reis = $('.reis'), steps = $$('.step'), hier = $('.hier'), stops = $$('#stops a'), boot = $('.boot'), live = $('#live');
+const reis = $('.reis'), steps = $$('.step'), hier = $('.hier'), stops = $$('#stops li:not(.ook) a'), boot = $('.boot'), live = $('#live');
 const say = i => { live.textContent = `${i + 1} / ${END + 1}, ${t(C.stops[i])}`; };
 function sheet(on) { reis.classList.toggle('open', on); hier.setAttribute('aria-expanded', on); }
 function step(d) {
@@ -115,7 +119,7 @@ function sendAs() { const b = $('button[type=submit]', form); if (b) b.textConte
 for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
   const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
-  $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
+  $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
 { const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
@@ -130,7 +134,7 @@ form.addEventListener('submit', async e => {
 
 /* ---- demo ---- */
 let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in de demo zit
-const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) form.elements.call.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
+const demo = makeDemo({ L, root, reduced, keep, toForm: k => { setKoers(k); form.elements.call.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
   if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();

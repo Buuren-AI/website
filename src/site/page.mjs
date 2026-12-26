@@ -75,7 +75,7 @@ ${demo ? '' : `<a class="skip" href="#start">${t(C.skip)}</a>`}
 ${demo ? '<template id="site">' : ''}<header>
   <a class="logo" href="#start" aria-label="${t(C.home)}"></a>
   <nav aria-label="Buuren.AI">
-    <a href="${root}demo/" data-demo>${t(C.nav[0])}</a><a class="wide" href="#aanbod">${t(C.nav[1])}</a>
+    <a href="${root}demo/" data-demo>${t(C.nav[0])}</a><a class="wide" href="#aanbod">${t(C.nav[1])}</a><a class="about" href="#over">${t(w.lab)}</a>
     ${others()}
     <a class="btn" href="#aan-boord" data-int="assistant">${t(C.join)}</a>
   </nav>
@@ -83,7 +83,7 @@ ${demo ? '<template id="site">' : ''}<header>
 <main>${ch(0, 'hero', `<div class="txt"><h1><span class="over">${t(C.over)}</span> <span class="far">${t(C.h1a)}</span> <span class="far2">${t(C.h1b)}</span> <span class="near">${t(C.h1c)}</span></h1><p>${t(C.lead)}</p><div class="acts"><a class="btn big main" href="${root}demo/" data-demo>${t(C.tryDemo)}</a><a class="btn big line" href="#aan-boord" data-int="call">${t(C.call)}</a></div></div>`)}
 ${story(1, '', C.c1h, C.c1p)}${story(2, 'right ink', C.c2h, C.c2p, C.c2k)}
 ${story(3, 'right', C.c3h, C.c3p, C.c3k, `<div class="paper qa"><p class="lab">${t(C.qa.lab)}</p><p class="q">${qa.question}</p><dl><div><dt>${qa.opp[0]}</dt><dd>${first(qa.opp[1])}</dd></div><div><dt>${qa.tariff[0]}</dt><dd>${first(qa.tariff[1])}</dd></div></dl><a class="btn main" href="${root}demo/?c=mex&amp;s=agri&amp;d=${dir}&amp;v=plan" data-plan="mex,agri,${dir}">${t(C.qa.go)}</a></div>`)}
-${story(4, 'right', C.c4h, C.c4p, C.c4k, `<a class="btn line talk" href="#aan-boord" data-int="call">${t(C.call)}</a>`)}${story(5, 'right ink', C.c5h, C.c5p, C.c5k)}
+${story(4, 'right', C.c4h, C.c4p, C.c4k, `<a class="btn line talk" href="#aan-boord" data-int="call">${t(C.call)}</a>`)}${story(5, 'right ink', C.c5h, C.c5p, C.c5k, `<div class="paper loods"><h3>${t(C.mx.h)}</h3><ul>${C.mx.li.map(x => `<li>${t(x)}</li>`).join('')}</ul><p>${t(C.mx.p)} <a href="#over">${t(w.lab)}</a></p></div>`)}
 ${ch(6, 'land', `<div class="txt">${head(C.c6h, C.c6k)}<p>${t(C.c6p)}</p>${dirs}<div class="go">${LANDS.map(c => `<button type="button" class="${c}" data-land="${c}" data-hover="${c}">${t(C.countries[c])}</button>`).join('')}</div><p class="small">${t(C.later)}</p></div>${LANDS.map(panel).join('')}`)}
 ${ch(7, 'try', `<div class="txt">${head(C.cdh, C.cdk)}<p>${t(C.cdp)}</p>
   <form class="paper pickf" action="${root}demo/"><label class="sel"><span class="lab">${t(C.country)}</span><select name="c">${opts(LANDS.map(c => [c, t(C.countries[c])]), 'mex')}</select></label><label class="sel"><span class="lab">${t(C.dir)}</span><select name="d">${opts([['out', t(C.out)], ['in', t(C.in)]], dir)}</select></label><label class="sel wide2"><span class="lab">${t(d.sector)}</span><select name="s">${opts(SECT.map(s => [s, t(D.SECTORS[s])]), 'agri')}</select></label><button class="btn big main" type="submit">${t(d.go)}</button><p class="note">${t(C.cdn)}</p></form></div>`)}
@@ -109,7 +109,7 @@ ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
 <nav class="reis" aria-label="${t(C.trip)}">
   <button class="step prev" type="button" data-d="-1" disabled>${icon('M15 5l-7 7 7 7')}<span>${t(C.prev)}</span></button>
   <button class="hier" type="button" aria-expanded="false" aria-controls="stops"><span class="nr">1 / ${IDS.length}</span><b>${t(C.stops[0])}</b>${icon('M6 15l6-6 6 6', 16)}</button>
-  <ol id="stops">${IDS.map((id, i) => `<li><a href="#${id}"${i ? '' : ' aria-current="step"'}><i></i><span>${t(C.stops[i])}</span></a></li>`).join('')}<li class="boot" aria-hidden="true"></li></ol>
+  <ol id="stops">${IDS.map((id, i) => `<li><a href="#${id}"${i ? '' : ' aria-current="step"'}><i></i><span>${t(C.stops[i])}</span></a></li>`).join('')}<li class="ook"><a href="#over"><i></i><span>${t(w.lab)}</span></a></li><li class="boot" aria-hidden="true"></li></ol>
   <button class="step next" type="button" data-d="1"><span>${t(C.next)}</span>${icon('M9 5l7 7-7 7')}</button>
 </nav>
 <footer class="end"><span>© 2026 Buuren.AI</span><span lang="en">${C.slogan}</span><a href="mailto:info@buuren.ai">info@buuren.ai</a><a href="${root}privacy.html">${t(C.privacy)}</a><a href="#over">${t(w.lab)}</a><span class="firm"><span>${C.firm.street}, ${C.firm.city}${t(C.abroad)}</span><span>KvK ${C.firm.kvk}</span><span>${t(C.vat)} ${C.firm.vat}</span></span></footer>${demo ? '</template>' : ''}
