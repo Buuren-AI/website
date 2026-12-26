@@ -12,7 +12,7 @@ const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25;
 
 export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
   const T = C.demo, t = a => a[L].replace(/€ /g, '€\u00a0'), app = document.getElementById('app'), work = app.querySelector('.work'), marks = document.getElementById('marks'), lgs = [...app.querySelectorAll('.lg')].map(a => [a, a.getAttribute('href')]), H = document.body.classList.contains('demo') ? 'h1' : 'h2'; // op /demo/ zelf is dit de hoofdkop
-  const st = { on: false, c: 'mex', s: 'agri', dir: LANGS[L].dir, phase: 'kies', t: 0, focus: null, compare: false, deep: false }, done = new Set(keep.get('stappen') || []);
+  const st = { on: false, c: LANGS[L].start[0], s: LANGS[L].start[1], dir: LANGS[L].dir, phase: 'kies', t: 0, focus: null, compare: false }, done = new Set(keep.get('stappen') || []);
   const el = (tag, cls, txt, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (on) { e.type = 'button'; e.onclick = on; } return e; };
   const parse = html => { const x = document.createElement('template'); x.innerHTML = html; return [...x.content.children]; };
   let world = null, pins = [], back = null, shown = null;
@@ -20,11 +20,11 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
   const the = x => /^(Verenigde|United|Netherlands)/.test(x) ? t(['de ', 'the ', '']) + x : x, low = x => x[0].toLowerCase() + x.slice(1); // midden in een zin
   const sync = () => { if (!world) return; Object.assign(world.demo, { on: st.on, c: st.c, s: st.s, dir: st.dir === 'out' ? 1 : -1, phase: st.phase, t: st.t, focus: st.focus, compare: st.compare, shift: !phone() ? -(work.offsetWidth + 24) / 2 / innerWidth : 0 }); };
 
-  const plan = () => st.deep ? PLANS[`${st.c}-${st.s}-${st.dir}`] : null; // een van de zes uitgewerkte plannen
+  const plan = () => PLANS[`${st.c}-${st.s}-${st.dir}`]; // voor zes keuzes staat er een uitgewerkt plan met bronnen
 
   /* ---- adres ---- */
-  const query = () => `?c=${st.c}&s=${st.s}&d=${st.dir}${st.phase === 'kies' ? '' : st.compare ? '&v=vergelijk' : st.deep ? '&v=uitgewerkt' : '&v=plan'}`;
-  const read = () => { const q = new URLSearchParams(location.search), c = q.get('c'), s = q.get('s'), v = q.get('v'); if (LANDS.includes(c)) st.c = c; if (SECTS.includes(s)) st.s = s; if (q.has('d')) st.dir = q.get('d') === 'in' ? 'in' : 'out'; st.compare = v === 'vergelijk'; st.deep = v === 'uitgewerkt'; st.deep = !!plan(); st.phase = v ? 'plan' : 'kies'; st.t = v ? 1 : 0; st.focus = null; };
+  const query = () => `?c=${st.c}&s=${st.s}&d=${st.dir}${st.phase === 'kies' ? '' : st.compare ? '&v=vergelijk' : '&v=plan'}`;
+  const read = () => { const q = new URLSearchParams(location.search), c = q.get('c'), s = q.get('s'), v = q.get('v'); if (LANDS.includes(c)) st.c = c; if (SECTS.includes(s)) st.s = s; if (q.has('d')) st.dir = q.get('d') === 'in' ? 'in' : 'out'; st.compare = v === 'vergelijk'; st.phase = v ? 'plan' : 'kies'; st.t = v ? 1 : 0; st.focus = null; };
   const relink = () => { for (const [a, base] of lgs) a.href = base + query(); if (st.on) history.replaceState(history.state, '', location.pathname + query()); };
 
   const change = (o, focus) => { Object.assign(st, o); render(); if (focus) work.querySelector(focus)?.focus({ preventScroll: true }); };
@@ -32,8 +32,7 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
     kies() {
       const out = parse(chooser(L, st, H)), q = x => out.flatMap(e => [...e.querySelectorAll(x)]);
       for (const b of q('[data-k]')) { const k = b.dataset.k, land = LANDS.includes(k); b.onclick = () => change(land ? { c: k } : SECTS.includes(k) ? { s: k } : { dir: k }, `[data-k=${k}]`); if (land) { b.onpointerenter = () => world && (world.hover = k); b.onpointerleave = () => world && (world.hover = null); } }
-      for (const b of q('[data-u]')) b.onclick = () => { const [c, s, dir] = b.dataset.u.split('-'); Object.assign(st, { c, s, dir }); sail(true); };
-      q('.go')[0].onclick = () => sail(); return out;
+      q('.go')[0].onclick = sail; return out;
     },
     /* het plan verschijnt onderdeel voor onderdeel terwijl het schip vaart */
     plan() {
@@ -49,7 +48,7 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
       });
       const chk = el('div', 'chk'), ul = el('ul'); chk.append(el('h3', '', t(T.check)), el('p', '', t(T.checkP)), ul);
       for (const x of [...T[st.dir === 'out' ? 'checkOut' : 'checkIn'], ...(st.c === 'mex' ? [T.checkMex] : st.c === 'usa' && st.dir === 'out' ? [T.checkUsa] : [])]) ul.append(el('li', '', t(x).replace('{c}', the(a.country))));
-      const todo = el('div', 'todo'), h = el('h3', '', t(T.todo)), cnt = el('span', 'cnt'), steps = u ? u.stappen : T[st.dir === 'out' ? 'stepsOut' : 'stepsIn'], key = i => [st.c, st.s, st.dir, ...u ? ['u'] : [], i].join();
+      const todo = el('div', 'todo'), h = el('h3', '', t(T.todo)), cnt = el('span', 'cnt'), steps = u ? u.stappen : T[st.dir === 'out' ? 'stepsOut' : 'stepsIn'], key = i => [st.c, st.s, st.dir, i].join();
       const tally = () => { const n = steps.filter((_, i) => done.has(key(i))).length; cnt.textContent = t(T.done).replace('{n}', n).replace('{m}', steps.length); todo.style.setProperty('--n', n / steps.length); }; h.append(cnt); todo.append(h, el('div', 'pr'));
       steps.forEach((x, i) => { const l = el('label'), c = el('input'); c.type = 'checkbox'; c.checked = done.has(key(i)); c.onchange = () => { c.checked ? done.add(key(i)) : done.delete(key(i)); keep.set('stappen', [...done]); tally(); }; l.append(c, el('span', '', t(step(x)))); todo.append(l); if (x.bronnen?.length) todo.append(src(x.bronnen)); }); tally();
       const own = el('div', 'own'); own.append(el('h3', '', t(T.own)), el('p', '', t(st.s === 'other' ? T.ownO : T.ownP)), el('button', 'btn main', t(C.call), give));
@@ -66,14 +65,13 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
       return [el('button', 'bk', t(T.cmpBack), () => change({ compare: false })), el(H, '', t(T.cmpH)), el('p', 'pq', `${t(D.SECTORS[st.s])}, ${low(t(C[st.dir]))}`), g, el('p', 'foot', t(T.foot))];
     }
   };
-  const give = () => { const k = { c: st.c, s: st.s, dir: st.dir, deep: st.deep }; close(false); history.replaceState({}, '', root + '#aan-boord'); toForm(k); };
+  const give = () => { const k = { c: st.c, s: st.s, dir: st.dir }; close(false); history.replaceState({}, '', root + '#aan-boord'); toForm(k); };
   function head() {
     const h = el('div', 'phead'), a = answer(L, st.c, st.s, st.dir), u = plan(), r = el(H), b = el('span', 'to'), sw = el('button', 'swap', null, () => { st.dir = st.dir === 'out' ? 'in' : 'out'; sail(); }); sw.append(...parse(ico('swap'))); sw.setAttribute('aria-label', t(T.swap)); sw.title = t(T.swap);
     b.append(el('i', 'arr'), to()); r.append(el('span', '', from()), b); const meta = el('p', 'meta'); meta.append(el('b', '', t(u ? T.deep : T.sample)), u ? ` ${t(T.deepNote)}` : ` ${t(T.date)}. ${t(T.honest)}${st.s === 'other' ? ' ' + t(T.broad) : ''}`);
     const acts = el('div', 'acts'), share = el('button', 'txtb', t(T.share), async () => { let ok = true; try { await navigator.clipboard.writeText(location.href); } catch { const i = el('textarea'); i.value = location.href; document.body.append(i); i.select(); ok = document.execCommand('copy'); i.remove(); } share.textContent = ok ? t(T.shared) : location.href; setTimeout(() => { share.textContent = t(T.share); }, ok ? 2200 : 9000); }); share.setAttribute('aria-live', 'polite');
-    if (!u) acts.append(el('button', 'txtb', t(T.compare), () => change({ compare: true, focus: null })));
-    acts.append(share, el('button', 'txtb', t(T.print), () => print()));
-    h.append(el('p', 'lab', u ? t(u.titel) : `${t(T.plan)}, ${low(a.sector)}`), u ? '' : sw, r, el('p', 'pq', u ? t(u.vraag) : a.question), meta, acts); return h;
+    acts.append(el('button', 'txtb', t(T.compare), () => change({ compare: true, focus: null })), share, el('button', 'txtb', t(T.print), () => print()));
+    h.append(el('p', 'lab', u ? t(u.titel) : `${t(T.plan)}, ${low(a.sector)}`), sw, r, el('p', 'pq', u ? t(u.vraag) : a.question), meta, acts); return h;
   }
   function tools() {
     const f = el('div', 'tools'); if (st.phase === 'vaar') { const p = el('p', 'busy', t(T.busy)); p.setAttribute('role', 'status'); f.append(p, el('button', 'btn line', t(T.skip), () => arrive(true)), el('i', 'vp')); }
@@ -82,18 +80,19 @@ export function makeDemo({ L, root, reduced, keep, toForm, leave }) {
   function render() {
     const v = st.compare ? 'vergelijk' : st.phase === 'kies' ? 'kies' : 'plan', same = v === shown && v === 'kies'; app.dataset.v = v; shown = v; app.classList.toggle('vaart', st.phase === 'vaar'); work.classList.toggle('stil', same);
     const top = work.scrollTop, sl = work.querySelector('.secs')?.scrollLeft; work.replaceChildren(...views[v]()); work.scrollTop = same ? top : 0; if (sl) work.querySelector('.secs')?.scrollTo(sl, 0); mark(); reveal(); relink();
-    const kans = pins.find(p => p.i === 0); if (kans) { kans.w = 0; kans.e.lastChild.textContent = t(st.dir === 'out' || st.deep ? T.stops[0] : C.flow); }
+    const kans = pins.find(p => p.i === 0); if (kans) { kans.w = 0; kans.e.lastChild.textContent = t(st.dir === 'out' || plan() ? T.stops[0] : C.flow); }
     /* de titel van de pagina is ook de bestandsnaam van de pdf */
     document.title = v === 'kies' ? t(C.demoTitle) : `${t(T.planT).replace('{a}', the(from())).replace('{b}', the(to())).replace('{s}', low(t(D.SECTORS[st.s])))} | Buuren.AI`;
   }
   function reveal() { const S = world?.STOPS || [0, 0, 0, 0, 0]; work.querySelectorAll('.stops section').forEach(x => x.classList.toggle('wacht', st.phase === 'vaar' && st.t < S[x.dataset.i] - .02)); app.style.setProperty('--t', st.t); }
   function mark() { work.querySelectorAll('.stops section').forEach(x => { x.classList.toggle('on', +x.dataset.i === st.focus); x.querySelector('button').setAttribute('aria-pressed', +x.dataset.i === st.focus); }); sync(); }
-  function sail(deep = false) { Object.assign(st, { phase: 'vaar', t: 0, focus: null, compare: false, deep }); if (reduced || !world) st.phase = 'plan', st.t = 1; render(); work.focus({ preventScroll: true }); }
+  function sail() { Object.assign(st, { phase: 'vaar', t: 0, focus: null, compare: false }); if (reduced || !world) st.phase = 'plan', st.t = 1; render(); work.focus({ preventScroll: true }); }
   /* aankomst: het plan staat er al, alleen de rest komt erbij */
   function arrive(focus) { st.phase = 'plan'; st.t = 1; app.classList.remove('vaart'); reveal(); work.querySelector('.tools')?.replaceWith(tools()); sync(); if (focus) work.focus({ preventScroll: true }); }
 
   function open(k, push = true) {
-    if (!st.on) { st.on = true; back = document.activeElement; app.hidden = false; document.body.classList.add('demo'); if (push) { if (k) Object.assign(st, k); else Object.assign(st, { phase: 'kies', compare: false, focus: null, deep: false }); history.pushState({ demo: 1 }, '', root + 'demo/'); } else read(); }
+    if (!st.on) { st.on = true; back = document.activeElement; app.hidden = false; document.body.classList.add('demo'); if (push) { if (k) Object.assign(st, k); else Object.assign(st, { phase: 'kies', compare: false, focus: null }); history.pushState({ demo: 1 }, '', root + 'demo/'); } else read(); }
+    else if (k) Object.assign(st, k);
     if (k) sail(); else render(); work.focus({ preventScroll: true });
   }
   function close(push = true) {

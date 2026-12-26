@@ -14,16 +14,17 @@ const ICON = {
 };
 export const icon = k => `<span class="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[k]}"/></svg></span>`;
 
+/* de zes uitgewerkte plannen, met de handelsrichting van deze taal vooraan; staat in de demo en op de homepage */
+export const examples = L => `<div class="uitg">${Object.keys(PLANS).sort((a, b) => b.endsWith(LANGS[L].dir) - a.endsWith(LANGS[L].dir)).map(k => { const [c, s, d] = k.split('-'); return `<a class="${c}" href="${LANGS[L].root}demo/?c=${c}&amp;s=${s}&amp;d=${d}&amp;v=plan" data-plan="${c},${s},${d}">${PLANS[k].titel[L]}</a>`; }).join('')}</div>`;
+
 export function chooser(L, { c, s, dir }, h = 'h2') {
-  const T = C.demo, t = a => a[L], nl = t(C.nl), land = t(C.countries[c]);
+  const T = C.demo, t = a => a[L], nl = t(C.nl), land = t(C.countries[c]), deep = PLANS[`${c}-${s}-${dir}`];
   const group = (i, cls, items) => `<div class="stap"><p class="lab" id="stap${i}"><b>${i + 1}</b>${t(T.steps[i])}</p><div class="${cls}" role="group" aria-labelledby="stap${i}">${items.join('')}</div></div>`;
   const opt = (k, on, body, cls = '') => `<button type="button"${cls && ` class="${cls}"`} data-k="${k}" aria-pressed="${on}">${body}</button>`;
-  /* de zes uitgewerkte plannen, met de handelsrichting van deze taal vooraan */
-  const deep = Object.keys(PLANS).sort((a, b) => b.endsWith(LANGS[L].dir) - a.endsWith(LANGS[L].dir)).map(k => `<button type="button" class="${k.slice(0, 3)}" data-u="${k}">${t(PLANS[k].titel)}</button>`);
-  return `<${h}>${t(T.h)}</${h}><p class="lab kop" id="uitg">${t(T.deepH)}</p><div class="uitg" role="group" aria-labelledby="uitg">${deep.join('')}</div><div class="zelf"><p class="lab kop">${t(T.deepOf)}</p>`
+  return `<${h}>${t(T.h)}</${h}><p class="lab kop">${t(T.deepH)}</p>${examples(L)}<div class="zelf"><p class="lab kop">${t(T.deepOf)}</p>`
     + group(0, 'lands', LANDS.map(k => opt(k, k === c, `<span>${t(C.countries[k])}</span>`, k)))
     + group(1, 'ways', [['out', nl, land], ['in', land, nl]].map(([d, a, b]) => opt(d, d === dir, `<span>${a}<i class="arr"></i>${b}</span>`)))
     + group(2, 'secs', SECTS.map(k => opt(k, k === s, `${icon(k)}<span>${t(D.SECTORS[k])}</span>`)))
-    + `<blockquote><span class="lab">${t(T.q)}</span><p>${answer(L, c, s, dir).question}</p></blockquote>`
-    + `<p class="foot">${t(T.about)}</p><div class="tools"><button type="button" class="btn big main go">${t(T.go)}</button></div></div>`;
+    + `<blockquote><span class="lab">${t(deep ? T.deep : T.q)}</span><p>${deep ? t(deep.vraag) : answer(L, c, s, dir).question}</p></blockquote>`
+    + `<p class="foot">${t(deep ? T.aboutDeep : T.about)}</p><div class="tools"><button type="button" class="btn big main go">${t(T.go)}</button></div></div>`;
 }

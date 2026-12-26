@@ -119,7 +119,7 @@ const on = n => form.elements[n].checked, ask = () => on('call') || on('scan') |
 function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(!ask() ? C.f.send : on('scan') || on('advice') ? C.f.sendR : C.f.sendC); }
 for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
-  const u = k?.deep && PLANS[`${k.c}-${k.s}-${k.dir}`], txt = k ? [t(C.countries[k.c]), t(u ? u.titel : D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
+  const u = k && PLANS[`${k.c}-${k.s}-${k.dir}`], txt = k ? [t(C.countries[k.c]), t(u ? u.titel : D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
   $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
@@ -138,10 +138,9 @@ let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in d
 const demo = makeDemo({ L, root, reduced, keep, toForm: k => { setKoers(k); form.elements.call.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
-  if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();
+  if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else { demo.open(); if (a.dataset.demo) $('#app .zelf')?.scrollIntoView(); }
 });
-const pf = $('.pickf'); pf.addEventListener('submit', e => { e.preventDefault(); const v = pf.elements; demo.open({ c: v.c.value, s: v.s.value, dir: v.d.value }); });
-pf.elements.c.addEventListener('change', () => { if (world) world.hover = pf.elements.c.value; });
+$$('#demo .uitg a').forEach(a => { a.onpointerenter = a.onfocus = () => { if (world) world.hover = a.className; }; a.onpointerleave = a.onblur = () => { if (world) world.hover = null; }; });
 if (document.body.classList.contains('demo')) demo.open(null, false);
 
 /* ---- per beeld ---- */
