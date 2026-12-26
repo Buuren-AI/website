@@ -20,7 +20,7 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
   const [na, sa, ow, nl] = await Promise.all([loadTex(base + 'coast-na.png'), loadTex(base + 'coast-sa.png'), loadTex(base + 'coast-ow.png'), loadTex(base + 'coast-nl.png'), logoImg.decode().catch(() => { })]);
   const coasts = { na: { tex: na, box: GEO.boxNA }, sa: { tex: sa, box: GEO.boxSA }, ow: { tex: ow, box: GEO.boxOW }, nl: { tex: nl, box: GEO.boxNL } };
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .3, 2600);
-  const sun = new T.DirectionalLight('#fff', Math.PI); sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1024 : 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
+  const sun = new T.DirectionalLight('#fff', Math.PI); sun.castShadow = true; sun.shadow.mapSize.setScalar(2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
   const pause = () => new Promise(r => setTimeout(r)); // laat de pagina ademen tijdens het bouwen
   scene.add(makeSky()); const sea = makeSea(coasts, small); scene.add(sea); await pause();
   const ship = makeShip(logoImg.width ? logoImg : null); scene.add(ship); await pause();
@@ -36,7 +36,7 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
   const api = { p: 0, lands, bergs, cam, rd, scene, land: null, pick: null, dir: 1, mouse: [0, 0], renderer: rd };
   const m = [0, 0]; // muis, gedempt
   api.places = GEO.places; api.vec = (x, y, z) => new T.Vector3(x, y, z);
-  api.size = (w, h, ratio) => { W = w; H = h; dpr = ratio; portrait = w / h < .8; rd.setPixelRatio(ratio); rd.setSize(w, h, false); U.uPx.value = Math.max(1, Math.round(ratio * .9)); };
+  api.size = (w, h, ratio) => { W = w; H = h; dpr = ratio; portrait = w / h < .8; rd.setPixelRatio(ratio); rd.setSize(w, h, false); };
 
   const tmpA = new T.Color(), tmpB = new T.Color(), v = new T.Vector3(), look = new T.Vector3(), pos = new T.Vector3(), foc = new T.Vector3();
   const key = i => { const c = CH[clamp(i, 0, CH.length - 1)]; return portrait && c.m ? { ...c, ...c.m } : c; };
@@ -83,7 +83,7 @@ export async function createWorld(canvas, { base = '/assets/sea/', logo = '/asse
     dm = reduced ? +api.demo.on : clamp(dm + (api.demo.on ? dt * 1.1 : -dt * 1.6)); const ds = ss(0, 1, dm), dk = 1 - Math.exp(-dt * 3); if (api.demo.on || dm) demoCam(dt, reduced || !api.demo.pos); if (!dm && !api.demo.on) api.demo.pos = api.demo.look = null;
     const p = clamp(api.p, 0, CH.length - 1), i = Math.min(Math.floor(p), CH.length - 2), f = p - i, t = ss(0, 1, f);
     const a = key(i), b = key(i + 1), T0 = reduced ? 0 : time;
-    U.uTime.value = T0; U.uSeed.value = reduced ? 0 : Math.floor(time * 8) % 7 * 1.37;
+    U.uTime.value = T0;
     for (const k in COLS) U[COLS[k]].value.copy(tmpA.set(a[k])).lerp(tmpB.set(b[k]), t);
     for (const k in NUMS) U[NUMS[k]].value = k === 'fog' ? Math.exp(lerp(Math.log(a.fog), Math.log(b.fog), t)) : lerp(a[k], b[k], t); // mist naar verhouding, anders trekt het beeld dicht bij grote hoogteverschillen
     const lw = ds > .99 ? 0 : 1 - ss(.16, .46, Math.abs(p - 6)); flyTick(dt, lw, key(6)); const LM = fly.on ? fly.mix : null;

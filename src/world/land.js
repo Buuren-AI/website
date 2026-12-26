@@ -251,7 +251,7 @@ export function makeLighthouse() {
   const bm = new T.ShaderMaterial({
     uniforms: { ...U, uB }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
     vertexShader: `varying float vL;varying vec3 vN,vV;void main(){vL=abs(position.x)/90.;vec4 w=modelMatrix*vec4(position,1.);vN=mat3(modelMatrix)*normal;vV=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `varying float vL;varying vec3 vN,vV;uniform float uB;${GLSL_COMMON}void main(){float g=grain();float a=pow(abs(dot(normalize(vN),normalize(vV))),1.4);float b=pow(1.-vL,1.6)*a*uB;gl_FragColor=vec4(vec3(1.,.8,.42)*max(0.,b*(1.+g*.6)),1.);}`
+    fragmentShader: `varying float vL;varying vec3 vN,vV;uniform float uB;${GLSL_COMMON}void main(){float a=pow(abs(dot(normalize(vN),normalize(vV))),1.4);float b=pow(1.-vL,1.6)*a*uB;gl_FragColor=vec4(max(vec3(0.),vec3(1.,.8,.42)*b+tint()),1.);}`
   });
   const beams = new T.Group(); for (const r of [Math.PI]) { const m = new T.Mesh(cone, bm); m.rotation.y = r; beams.add(m); } beams.position.y = 8.95; beams.rotation.z = -.05; g.add(beams);
   g.userData = { beams, uB }; return g;

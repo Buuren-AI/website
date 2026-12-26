@@ -1,17 +1,17 @@
 # buuren.ai
 
-Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`. De demo van de Handelsassistent staat op `/demo/` en `/en/demo/`.
+Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`, Spaans op `/es/`. De demo van de Handelsassistent staat per taal op `demo/`.
 
 - `public/` is wat online gaat. Netlify bouwt zelf niets; het gebouwde resultaat staat in de repo.
 - `src/` is de bron van de homepage: `site/` (teksten in `copy.js`, sectorinhoud in `data.js`, opmaak, gedrag) en `world/` (de 3D-wereld in three.js).
 - `netlify.toml` vertelt Netlify dat `public/` de map is die online gaat.
-- De wachtlijst werkt met Netlify Forms (formulieren `wachtlijst-nl` en `waitlist-en`). De bevestiging verschijnt alleen als Netlify de aanmelding heeft aangenomen.
+- De wachtlijst werkt met Netlify Forms (formulieren `wachtlijst-nl`, `waitlist-en` en `lista-es`). De bevestiging verschijnt alleen als Netlify de aanmelding heeft aangenomen.
 - Lettertypen en three.js staan lokaal, er zijn geen externe verzoeken.
 
 ## De homepage aanpassen
 
 1. `npm install`
-2. Pas iets aan in `src/`. Bewerk de gebouwde pagina's (`index.html` in `public/`, `public/en/`, `public/demo/` en `public/en/demo/`) niet met de hand, die worden overschreven.
+2. Pas iets aan in `src/`. Bewerk de gebouwde pagina's (elke `index.html` in `public/`) niet met de hand, die worden overschreven.
 3. `npm run build`, daarna `npm test` (vereist Playwright). De test kijkt ook of alles op de kaart binnen de kustlijn staat (`src/tools/landcheck.mjs`)
 4. Verandert de kaart zelf (kustlijn, meren, plaatsen)? Pas `src/tools/geo.mjs` aan en draai `npm run geo` voor je bouwt.
 5. Verandert er iets aan camera, licht of kaart? Dan ook `npm run stills`, zodat de stilstaande beelden kloppen. De deelafbeelding `public/assets/sea/og.jpg` is een schermbeeld van de eerste scène op 1200 bij 630, zonder menu en knoppen.
@@ -25,6 +25,10 @@ Handig: `src/world/story.js` bevat per scène het licht, de kleuren en de camera
 Lokaal bekijken: `cd public && python3 -m http.server 8080` en open http://localhost:8080.
 
 Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull request een preview; `main` is live.
+
+## Talen
+
+Elke tekst in `copy.js` en `data.js` is een rijtje `[Nederlands, Engels, Spaans]`; `LANGS` bovenaan `copy.js` bepaalt per taal het adres, het formulier en de handelsrichting die klaarstaat. Verandert een feit, pas dan alle drie aan: de test vergelijkt jaartallen en percentages. De bedank-, privacy- en 404-pagina's worden per taal met de hand bijgehouden.
 
 ## De demo
 

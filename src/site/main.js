@@ -1,23 +1,22 @@
-import { COPY as C } from './copy.js';
+import { COPY as C, LANGS } from './copy.js';
 import { DATA as D } from './data.js';
-import { sound } from './sound.js';
 import { answer as lookup } from './answer.js';
 import { makeDemo } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const L = document.documentElement.lang === 'en' ? 1 : 0, t = a => a[L];
+const L = LANGS.findIndex(x => x.code === document.documentElement.lang), t = a => a[L];
 const phone = () => innerWidth < 861 && innerWidth < innerHeight * 1.25; // liggende telefoon krijgt de indeling met tekst naast het beeld
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /* /demo/ bewaart de rest van de site in een <template>, zodat de pagina zelf alleen over de demo gaat */
 const tpl = $('template#site'), site = tpl ? [...tpl.content.children] : []; tpl?.replaceWith(tpl.content);
-const secs = $$('.ch'), root = L ? '/en/' : '/', LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
+const secs = $$('.ch'), root = LANGS[L].root, LANDS = Object.keys(C.countries), MAP = 6, OFFER = 9, END = secs.length - 1;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* opslag staat uit: dan zonder */ } } };
 /* staat 'verminder beweging' aan op het toestel, dan is alles stil. Dat staat er dan bij, met een knop om de beweging voor dit bezoek toch aan te zetten */
 const calmOS = matchMedia('(prefers-reduced-motion:reduce)').matches, reduced = calmOS && !keep.get('beweging'); document.documentElement.classList.toggle('move', !reduced);
 if (calmOS) { const b = el('button', 'txtb motion', t(reduced ? C.motionOn : C.motionOff)); b.type = 'button'; b.onclick = () => { keep.set('beweging', reduced ? 1 : null); location.reload(); }; $('.hero .acts')?.append(b); }
 const flatAsked = /[?&]3d=0/.test(location.search); // de demo schrijft het adres straks over
-let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = 'out', land = null, pick = null, tab = 0, now = -1, goal = null, planQ = '';
+let world = null, nogl = false, vh = innerHeight, tops = [], target = 0, cur = 0, dir = LANGS[L].dir, land = null, pick = null, tab = 0, now = -1, goal = null, planQ = '';
 
 /* ---- scroll naar scène ---- */
 function measure() { vh = innerHeight; tops = secs.map(s => { const r = s.getBoundingClientRect(), a = r.top + scrollY; return [a, Math.max(a, a + r.height - vh)]; }); }
@@ -33,14 +32,18 @@ function progress(y) {
 /* een sprong landt midden in het stilstaande deel van een scène */
 function go(i, instant) { goal = null; measure(); const [p, q] = tops[i]; scrollTo({ top: i ? p + (q - p) * (i >= OFFER ? 0 : .4) : 0, behavior: instant || reduced || Math.abs(i - cur) > 2.5 ? 'instant' : 'smooth' }); }
 function focusOn(i) { const h = $('h1,h2', secs[i]); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30); }
+/* Over ons staat in de scène met de prijzen en is geen eigen halte op de reis */
+function about() {
+  const o = $('#over'), h = $('h3', o); if (land) setLand(null); sheet(false); goal = null; o.scrollIntoView({ behavior: reduced || Math.abs(OFFER - cur) > 2.5 ? 'instant' : 'smooth' }); say(OFFER); h.tabIndex = -1; setTimeout(() => h.focus({ preventScroll: true }), 30);
+}
 addEventListener('click', e => {
-  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
+  const a = e.target.closest?.('a[href^="#"]'); if (!a) return; if (a.hash === '#over') return e.preventDefault(), about(); const i = secs.findIndex(s => s.id === a.hash.slice(1)); if (i < 0) return;
   e.preventDefault(); if (a.dataset.int) { const c = $(`[name=${a.dataset.int}]`); if (c) c.checked = true; sendAs(); const q = $('#question'), p = a.dataset.forPlan; if (q && p && (!q.value || q.value === planQ)) q.value = planQ = t(C.planQ).replace('{p}', p); }
   if (i === MAP && land) setLand(null); sheet(false); go(i); say(i); if (!a.closest('.reis')) focusOn(i);
 });
 
 /* ---- reisbalk: waar ben je, wat komt er nu ---- */
-const reis = $('.reis'), steps = $$('.step'), hier = $('.hier'), stops = $$('#stops a'), boot = $('.boot'), live = $('#live');
+const reis = $('.reis'), steps = $$('.step'), hier = $('.hier'), stops = $$('#stops li:not(.ook) a'), boot = $('.boot'), live = $('#live');
 const say = i => { live.textContent = `${i + 1} / ${END + 1}, ${t(C.stops[i])}`; };
 function sheet(on) { reis.classList.toggle('open', on); hier.setAttribute('aria-expanded', on); }
 function step(d) {
@@ -57,15 +60,16 @@ addEventListener('keydown', e => {
 });
 
 /* ---- taalwissel: zelfde plek en zelfde keuzes in de andere taal ---- */
-const lg = $('header .lg'), lgBase = lg.getAttribute('href');
+const lgs = $$('header .lg').map(a => [a, a.getAttribute('href')]);
 const here = () => land ? `#landen-${[land, pick?.s || '', dir].join('-')}` : now > 0 ? '#' + secs[now].id : '';
-const relink = () => { lg.href = lgBase + here(); };
+const relink = () => { for (const [a, base] of lgs) a.href = base + here(); };
 const OLD = { overzicht: 'landen', canada: 'landen-can', 'verenigde-staten': 'landen-usa', mexico: 'landen-mex' };
 function follow(hash) {
   const h = hash.slice(1), [id, c, s, d] = (OLD[h] || h).startsWith('landen') ? (OLD[h] || h).split('-') : [h], i = secs.findIndex(x => x.id === id); if (i < 0) return false;
-  if (d === 'in') setDir('in'); go(i, true); if (LANDS.includes(c)) { setLand(c); if (D.SECTORS[s]) setPick({ c, s }); } return true;
+  if (d === 'in' || d === 'out') setDir(d); go(i, true); if (LANDS.includes(c)) { setLand(c); if (D.SECTORS[s]) setPick({ c, s }); } return true;
 }
-lg.addEventListener('click', () => { const f = $('#aanmelden'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); });
+const store = () => { const f = $('#aanmelden'), v = Object.fromEntries([...f.elements].filter(x => x.name && !/form-name|demo|website/.test(x.name)).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value])); if (Object.values(v).some(Boolean)) keep.set('formulier', v); };
+for (const [a] of lgs) a.addEventListener('click', store);
 
 /* ---- landen en sectoren ---- */
 const marks = $('#marks'), pins = [], landSec = $('.land'), intro = $('.land>.stick>.txt');
@@ -105,32 +109,32 @@ const over = c => { if (world && !land) world.hover = c; pins.forEach(p => p.lan
 $$('[data-dir]').forEach(b => { b.onclick = () => setDir(b.dataset.dir); });
 $$('.land [data-land]').forEach(b => { b.onclick = () => setLand(b.dataset.land, true); if (b.dataset.hover) { b.onpointerenter = b.onfocus = () => over(b.dataset.hover); b.onpointerleave = b.onblur = () => over(null); } });
 $$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
-$('#sound').onclick = e => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); const l = t(on ? C.soundOff : C.sound); b.setAttribute('aria-label', l); b.title = l; sound(on); };
 
 /* ---- wachtlijst ---- */
 /* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
 const form = $('#aanmelden'), mine = $('.mine'), status = $('.status');
-/* vraag je alleen of ook een gesprek aan, dan zegt de knop dat */
-const talk = form.elements.call; function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(talk.checked ? C.f.sendC : C.f.send); }
-talk.addEventListener('change', sendAs);
+/* knop en bevestiging volgen wat je aankruist: een gesprek, ander advies, of alleen de wachtlijst */
+const on = n => form.elements[n].checked, ask = () => on('call') || on('scan') || on('advice');
+function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(!ask() ? C.f.send : on('scan') || on('advice') ? C.f.sendR : C.f.sendC); }
+for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
   const txt = k ? [t(C.countries[k.c]), t(D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
-  $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (k) form.elements.assistant.checked = true; if (save) keep.set('koers', k);
+  $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
 { const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
 form.addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = talk.checked, wait = !call || form.elements.assistant.checked;
+  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = on('call'), req = ask(), wait = on('assistant');
   try {
     const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.fromEntries(new FormData(form))).toString() }); if (!r.ok) throw new Error(r.status);
     /* alleen bevestigen als de server de aanmelding heeft aangenomen */
-    const box = el('div', 'thanks'), h = el('h3', '', t(call ? C.f.callH : C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : C.f.okP).replace('{e}', mail) + (call && wait ? ' ' + t(C.f.callW) : ''))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
+    const box = el('div', 'thanks'), h = el('h3', '', t(req ? C.f.callH : C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : req ? C.f.askP : C.f.okP).replace('{e}', mail) + (req && wait ? ' ' + t(C.f.callW) : ''))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
   } catch { b.disabled = false; status.className = 'status bad'; status.textContent = t(C.f.bad); }
 });
 
 /* ---- demo ---- */
 let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in de demo zit
-const demo = makeDemo({ L, root, reduced, keep, toForm: (k, call) => { setKoers(k); if (call) talk.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
+const demo = makeDemo({ L, root, reduced, keep, toForm: k => { setKoers(k); form.elements.call.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
   if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else demo.open();
@@ -187,7 +191,8 @@ const flat = () => { nogl = true; world = null; document.body.classList.remove('
   label('div', 'dl home later', t(C.laterMap), at('later')); label('div', 'dl home nl', t(C.nl), at('home'));
   W.bergs.tops.forEach((pos, i) => { if (C.bergs[i] && pos) label('div', 'berg', t(C.bergs[i]), pos, { berg: 1 }); });
   demo.attach(W);
-  let ratio = Math.min(devicePixelRatio || 1, fell().length ? 1 : small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, slow = 0, frames = 0, rest = 0;
+  const dpr = devicePixelRatio || 1, low = Math.min(dpr, small ? 1.5 : Math.max(.8, dpr / 2)); // grover dan dit zie je de beeldpunten
+  let ratio = Math.min(dpr, fell().length ? 1.6 : small ? 3 : 2), span = 0, w = 0, h = 0, last = 0, prev = 0, drop = false, times = [], before = null, fixed = false, rest = 0;
   const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; W.size(w, h, ratio); return true; } };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { W.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (now < OFFER || demo.on) rest = 0; } }, { passive: true });
   for (const k of ['click', 'keydown', 'change', 'touchstart']) addEventListener(k, () => { rest = 0; }, { passive: true, capture: true });
@@ -205,8 +210,13 @@ const flat = () => { nogl = true; world = null; document.body.classList.remove('
     const far = Math.abs(target - cur) > 2.5; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
     if (far) { cv.style.transition = 'none'; cv.style.opacity = 0; requestAnimationFrame(() => { cv.style.transition = ''; cv.style.opacity = ''; }); }
     paint(cur); W.p = cur; demo.tick(dt); if (!lost) W.frame(time / 1000, dt); place(cur); demo.place(scr);
-    /* scherpte omlaag als het apparaat het niet bijhoudt */
-    if (rest < 1 && raw < .5 && ++frames > 40) { slow = slow * .95 + raw * .05; if (frames > 90 && slow > .027 && ratio > .75) { ratio = Math.max(.75, ratio * .82); drop = true; frames = 0; slow = 0; } }
+    /* de wereld begint op volle scherpte. Haalt het apparaat geen 45 beelden per seconde, dan gaat die een stap omlaag, en onder de 24 zo nodig tot de ondergrens.
+       Helpt dat niet, dan ligt het niet aan de scherpte (energiebesparing zet telefoon en laptop vast op 30) en gaat die voorgoed terug */
+    if (!fixed && rest < 2.4 && raw < .5 && (span += raw, times.push(raw)) > 11 && span > 1) {
+      const mid = times.sort((a, b) => a - b)[times.length >> 1], from = ratio, floor = mid > .042 ? low : Math.min(dpr, 1.5); times = []; span = 0;
+      if (before && mid > before.mid * .9) { ratio = before.ratio; fixed = true; } else if (mid > .022 && ratio > floor + .01) { before = { mid, ratio }; ratio = Math.max(floor, ratio * (mid > .05 ? .56 : .75)); } else before = null;
+      drop = ratio !== from;
+    }
   };
   size(); W.p = cur; W.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = W;
 })().catch(e => { console.warn('3D niet beschikbaar', e); flat(); });
