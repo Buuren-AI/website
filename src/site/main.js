@@ -186,7 +186,8 @@ const flat = () => { nogl = true; world = null; document.body.classList.remove('
   label('div', 'dl home later', t(C.laterMap), at('later')); label('div', 'dl home nl', t(C.nl), at('home'));
   W.bergs.tops.forEach((pos, i) => { if (C.bergs[i] && pos) label('div', 'berg', t(C.bergs[i]), pos, { berg: 1 }); });
   demo.attach(W);
-  let ratio = Math.min(devicePixelRatio || 1, fell().length ? 1 : small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, slow = 0, frames = 0, rest = 0;
+  const dpr = devicePixelRatio || 1, low = Math.min(dpr, small ? 1.2 : Math.max(.8, dpr / 2)); // grover dan dit zie je de beeldpunten
+  let ratio = Math.min(dpr, fell().length ? 1.2 : small ? 1.6 : 1.75), w = 0, h = 0, last = 0, prev = 0, drop = false, times = [], before = null, fixed = false, rest = 0;
   const size = force => { const nw = cv.clientWidth, nh = cv.clientHeight; if (force || nw !== w || nh !== h) { w = nw; h = nh; W.size(w, h, ratio); return true; } };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { W.mouse = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; if (now < OFFER || demo.on) rest = 0; } }, { passive: true });
   for (const k of ['click', 'keydown', 'change', 'touchstart']) addEventListener(k, () => { rest = 0; }, { passive: true, capture: true });
@@ -204,8 +205,13 @@ const flat = () => { nogl = true; world = null; document.body.classList.remove('
     const far = Math.abs(target - cur) > 2.5; cur = reduced || far ? target : cur + (target - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(target - cur) < .0004) cur = target;
     if (far) { cv.style.transition = 'none'; cv.style.opacity = 0; requestAnimationFrame(() => { cv.style.transition = ''; cv.style.opacity = ''; }); }
     paint(cur); W.p = cur; demo.tick(dt); if (!lost) W.frame(time / 1000, dt); place(cur); demo.place(scr);
-    /* scherpte omlaag als het apparaat het niet bijhoudt */
-    if (rest < 1 && raw < .5 && ++frames > 40) { slow = slow * .95 + raw * .05; if (frames > 90 && slow > .027 && ratio > .75) { ratio = Math.max(.75, ratio * .82); drop = true; frames = 0; slow = 0; } }
+    /* scherpte een stap omlaag als het apparaat minder dan 24 beelden per seconde haalt. Helpt dat niet, dan ligt het niet aan de scherpte en gaat die terug.
+       Energiebesparing zet telefoon en laptop vast op 30 beelden per seconde: dat is genoeg, daar blijft het beeld scherp */
+    if (!fixed && rest < 1 && raw < .5 && times.push(raw) === 60) {
+      const mid = times.sort((a, b) => a - b)[30], from = ratio; times = [];
+      if (before && mid > before.mid * .9) { ratio = before.ratio; fixed = true; } else if (mid > .042 && ratio > low + .01) { before = { mid, ratio }; ratio = Math.max(low, ratio * .75); } else before = null;
+      drop = ratio !== from;
+    }
   };
   size(); W.p = cur; W.frame(0, 1); requestAnimationFrame(loop); document.body.classList.add('ready'); window.__world = W;
 })().catch(e => { console.warn('3D niet beschikbaar', e); flat(); });
