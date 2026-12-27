@@ -6,7 +6,11 @@
     "geo": "node src/tools/geo.mjs",
     "build": "node src/tools/build.mjs",
     "test": "node src/tools/landcheck.mjs && node src/tools/test.mjs",
-    "stills": "node src/tools/stills.mjs"
+    "stills": "node src/tools/stills.mjs",
+    "a:bake": "node src/concept-a/world/bake.mjs 1500",
+    "a:build": "node src/concept-a/build.mjs",
+    "a:stills": "node src/concept-a/stills.mjs",
+    "a:test": "node src/concept-a/test.mjs"
   },
   "devDependencies": {
     "d3-geo": "^3.1.1",
