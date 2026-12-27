@@ -114,9 +114,9 @@ $$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
 /* ---- wachtlijst ---- */
 /* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
 const form = $('#aanmelden'), mine = $('.mine'), status = $('.status');
-/* knop en bevestiging volgen wat je aankruist: een gesprek, ander advies, of alleen de wachtlijst */
+/* knop en bevestiging volgen wat je aankruist: een gesprek, een scan of advies, alleen de wachtlijst, of niets (dan is het een vraag) */
 const on = n => form.elements[n].checked, ask = () => on('call') || on('scan') || on('advice');
-function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(!ask() ? C.f.send : on('scan') || on('advice') ? C.f.sendR : C.f.sendC); }
+function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(on('scan') || on('advice') ? C.f.sendR : on('call') ? C.f.sendC : on('assistant') ? C.f.send : C.f.sendN); }
 for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
   const u = k && PLANS[`${k.c}-${k.s}-${k.dir}`], txt = k ? [t(C.countries[k.c]), t(u ? u.titel : D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
@@ -125,7 +125,7 @@ function setKoers(k, save = true) {
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
 { const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
 form.addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = on('call'), req = ask(), wait = on('assistant');
+  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = on('call'), wait = on('assistant'), req = ask() || !wait;
   try {
     const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.fromEntries(new FormData(form))).toString() }); if (!r.ok) throw new Error(r.status);
     /* alleen bevestigen als de server de aanmelding heeft aangenomen */
@@ -135,10 +135,10 @@ form.addEventListener('submit', async e => {
 
 /* ---- demo ---- */
 let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in de demo zit
-const demo = makeDemo({ L, root, reduced, keep, toForm: k => { setKoers(k); form.elements.call.checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
+const demo = makeDemo({ L, root, reduced, keep, toForm: (k, int) => { if (k) setKoers(k); form.elements[int].checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
   const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
-  if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else { demo.open(); if (a.dataset.demo) $('#app .zelf')?.scrollIntoView(); }
+  if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else { demo.open(a.dataset.demo ? { phase: 'kies' } : null); if (a.dataset.demo === 'zelf') $('#app .zelf')?.scrollIntoView(); }
 });
 $$('#demo .uitg a').forEach(a => { a.onpointerenter = a.onfocus = () => { if (world) world.hover = a.className; }; a.onpointerleave = a.onblur = () => { if (world) world.hover = null; }; });
 if (document.body.classList.contains('demo')) demo.open(null, false);
