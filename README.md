@@ -28,11 +28,11 @@ Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull
 
 ## Talen
 
-Elke tekst in `copy.js` en `data.js` is een rijtje `[Nederlands, Engels, Spaans]`; `LANGS` bovenaan `copy.js` bepaalt per taal het adres, het formulier en de handelsrichting die klaarstaat. Verandert een feit, pas dan alle drie aan: de test vergelijkt jaartallen en percentages. De bedank-, privacy- en 404-pagina's worden per taal met de hand bijgehouden.
+Elke tekst in `copy.js`, `data.js` en `plans.js` is een rijtje `[Nederlands, Engels, Spaans]`; `LANGS` bovenaan `copy.js` bepaalt per taal het adres, het formulier en de handelsrichting die klaarstaat. Verandert een feit, pas dan alle drie aan: de test vergelijkt jaartallen en percentages. De bedank-, privacy- en 404-pagina's worden per taal met de hand bijgehouden.
 
 ## De demo
 
-De demo draait in dezelfde 3D-wereld als de homepage: `src/site/choose.js` (keuzescherm, staat ook als html in de pagina), `src/site/demo.js` (overige schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
+De demo draait in dezelfde 3D-wereld als de homepage: `src/site/choose.js` (keuzescherm, staat ook als html in de pagina), `src/site/demo.js` (overige schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Zes plannen zijn verder uitgewerkt, met bronnen en eigen stappen: `src/site/plans.js`; ze staan ook op de homepage en `start` in `LANGS` bepaalt welk plan per taal klaarstaat; de datum waarop die bronnen zijn gecontroleerd staat bij `deepNote` in `copy.js`. Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
 
 ## Hosting
 

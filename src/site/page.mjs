@@ -1,7 +1,8 @@
 import { COPY as C, LANGS } from './copy.js';
 import { DATA as D } from './data.js';
 import { answer } from './answer.js';
-import { chooser } from './choose.js';
+import { chooser, examples } from './choose.js';
+import { PLANS } from './plans.js';
 export const SECT = Object.keys(D.SECTORS);
 export function page(L, v, demo = false) {
   const t = a => a[L], lang = LANGS[L], { root, dir } = lang, f = C.f, d = C.demo, w = C.who, self = root + (demo ? 'demo/' : ''), ti = t(demo ? C.demoTitle : C.title), de = t(demo ? C.demoDesc : C.desc);
@@ -23,8 +24,7 @@ export function page(L, v, demo = false) {
       </div>
       <div class="hop" role="group" aria-label="${t(C.country)}">${LANDS.map(x => `<button type="button" class="${x}" data-land="${x}"${x === c ? ' aria-current="true"' : ''}>${t(C.countries[x])}</button>`).join('')}</div>
     </div>`;
-  const first = x => x.match(/^.*?[\p{Ll}\d)%]{2,}\.(?=\s|$)/u)?.[0] || x, qa = answer(L, 'mex', 'agri', dir);
-  const opts = (list, sel) => list.map(([v, x]) => `<option value="${v}"${v === sel ? ' selected' : ''}>${x}</option>`).join('');
+  const first = x => x.match(/^.*?[\p{Ll}\d)%]{2,}\.(?=\s|$)/u)?.[0] || x, [c0, s0] = lang.start, qa = answer(L, c0, s0, dir), plan0 = PLANS[`${c0}-${s0}-${dir}`];
   /* bedrijfsgegevens voor zoekmachines. Alleen wat klopt: het platform en de prijzen staan er pas in als ze te koop zijn */
   const facts = () => { const B = 'https://buuren.ai', org = { '@id': B + '/#organization' }, url = B + self; return { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Organization', ...org, name: 'Buuren.AI', url: B + '/', logo: B + '/icon-512.png', slogan: C.slogan, description: t(C.desc), email: 'info@buuren.ai', identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: C.firm.kvk }, founder: { '@type': 'Person', name: w.team[0].name, jobTitle: t(C.founder) }, areaServed: ['NL', 'CA', 'US', 'MX'], knowsLanguage: ['nl', 'en', 'es'] },
@@ -70,7 +70,7 @@ ${demo ? '' : `<a class="skip" href="#start">${t(C.skip)}</a>`}
 <p id="live" class="sr" role="status"></p>
 <div id="app" role="dialog" aria-modal="true" aria-label="${t(d.name)}"${demo ? ' data-v="kies"' : ' hidden'}>
   <div class="bar"><a class="logo" href="${root}" data-close aria-label="Buuren.AI"></a><b>${t(d.name)}</b><span class="tag">${t(d.tag)}</span>${others('demo/')}<a class="x" href="${root}" data-close>${t(C.demo.close)}</a></div>
-  <div class="work" tabindex="-1">${demo ? chooser(L, { c: 'mex', s: 'agri', dir }, 'h1') : ''}</div>
+  <div class="work" tabindex="-1">${demo ? chooser(L, { c: c0, s: s0, dir }, 'h1') : ''}</div>
 </div>
 ${demo ? '<template id="site">' : ''}<header>
   <a class="logo" href="#start" aria-label="${t(C.home)}"></a>
@@ -82,15 +82,15 @@ ${demo ? '<template id="site">' : ''}<header>
 </header>
 <main>${ch(0, 'hero', `<div class="txt"><h1><span class="over">${t(C.over)}</span> <span class="far">${t(C.h1a)}</span> <span class="far2">${t(C.h1b)}</span> <span class="near">${t(C.h1c)}</span></h1><p>${t(C.lead)}</p><div class="acts"><a class="btn big main" href="${root}demo/" data-demo>${t(C.tryDemo)}</a><a class="btn big line" href="#aan-boord" data-int="call">${t(C.call)}</a></div></div>`)}
 ${story(1, '', C.c1h, C.c1p)}${story(2, 'right ink', C.c2h, C.c2p, C.c2k)}
-${story(3, 'right', C.c3h, C.c3p, C.c3k, `<div class="paper qa"><p class="lab">${t(C.qa.lab)}</p><p class="q">${qa.question}</p><dl><div><dt>${qa.opp[0]}</dt><dd>${first(qa.opp[1])}</dd></div><div><dt>${qa.tariff[0]}</dt><dd>${first(qa.tariff[1])}</dd></div></dl><a class="btn main" href="${root}demo/?c=mex&amp;s=agri&amp;d=${dir}&amp;v=plan" data-plan="mex,agri,${dir}">${t(C.qa.go)}</a></div>`)}
+${story(3, 'right', C.c3h, C.c3p, C.c3k, `<div class="paper qa"><p class="lab">${t(C.qa.lab)}</p><p class="q">${t(plan0.vraag)}</p><dl><div><dt>${t(C.opp)}</dt><dd>${first(t(plan0.kans.tekst))}</dd></div><div><dt>${qa.tariff[0]}</dt><dd>${first(t(plan0.tarief.tekst))}</dd></div></dl><a class="btn main" href="${root}demo/?c=${c0}&amp;s=${s0}&amp;d=${dir}&amp;v=plan" data-plan="${c0},${s0},${dir}">${t(C.qa.go)}</a></div>`)}
 ${story(4, 'right', C.c4h, C.c4p, C.c4k, `<a class="btn line talk" href="#aan-boord" data-int="call">${t(C.call)}</a>`)}${story(5, 'right ink', C.c5h, C.c5p, C.c5k, `<div class="paper loods"><h3>${t(C.mx.h)}</h3><ul>${C.mx.li.map(x => `<li>${t(x)}</li>`).join('')}</ul><p>${t(C.mx.p)} <a href="#over">${t(w.lab)}</a></p></div>`)}
 ${ch(6, 'land', `<div class="txt">${head(C.c6h, C.c6k)}<p>${t(C.c6p)}</p>${dirs}<div class="go">${LANDS.map(c => `<button type="button" class="${c}" data-land="${c}" data-hover="${c}">${t(C.countries[c])}</button>`).join('')}</div><p class="small">${t(C.later)}</p></div>${LANDS.map(panel).join('')}`)}
 ${ch(7, 'try', `<div class="txt">${head(C.cdh, C.cdk)}<p>${t(C.cdp)}</p>
-  <form class="paper pickf" action="${root}demo/"><label class="sel"><span class="lab">${t(C.country)}</span><select name="c">${opts(LANDS.map(c => [c, t(C.countries[c])]), 'mex')}</select></label><label class="sel"><span class="lab">${t(C.dir)}</span><select name="d">${opts([['out', t(C.out)], ['in', t(C.in)]], dir)}</select></label><label class="sel wide2"><span class="lab">${t(d.sector)}</span><select name="s">${opts(SECT.map(s => [s, t(D.SECTORS[s])]), 'agri')}</select></label><button class="btn big main" type="submit">${t(d.go)}</button><p class="note">${t(C.cdn)}</p></form></div>`)}
+  <div class="paper keus"><p class="lab">${t(d.deepH)}</p>${examples(L)}<a class="btn line" href="${root}demo/" data-demo="zelf">${t(d.self)}</a><p class="note">${t(C.cdn)}</p></div></div>`)}
 ${ch(8, '', `<div class="txt w"><h2>${t(C.c10h)}</h2><p>${t(C.c10p)}</p><dl class="paper">${C.pts.map(([a, b]) => `<div><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl></div>`)}
 ${ch(9, 'offer', `<div class="full"><div class="head"><h2>${t(C.c11h)}</h2><p>${t(C.c11p)}</p></div>
   <div class="tickets"><div class="uitleg"><p class="k">${t(C.soon)}</p><h3>${t(f.a)}</h3><p>${t(C.soonP)}</p></div>${C.plans.map(([n, p, per, who, li, go], i) => `<article class="t${i}"><div><h4>${t(n)}</h4><p>${t(who)}</p><ul>${li.map(x => `<li>${t(x)}</li>`).join('')}</ul></div><footer><strong>${t(p)}</strong><span>${t(per)}</span><a class="btn" href="#aan-boord" data-int="assistant" data-for-plan="${t(n)}">${t(go)}</a></footer></article>`).join('')}</div>
-  <div class="paper hulp"><div class="uitleg"><p class="k">${t(C.avail)}</p><h3>${t(C.helpH)}</h3><p>${t(C.helpP)}</p><p class="note">${t(C.helpS)}</p></div>${C.offers.map((o, i) => `<section><h4>${t(o.h)}</h4><p class="prijs"><strong>${t(o.price)}</strong> <span>${t(o.per)}</span></p><ul>${o.li.map(x => `<li>${t(x)}</li>`).join('')}</ul><a class="btn" href="#aan-boord" data-int="${['call', 'scan'][i]}">${t(o.go)}</a></section>`).join('')}</div>
+  <div class="paper hulp"><div class="uitleg"><p class="k">${t(C.avail)}</p><h3>${t(C.helpH)}</h3><p>${t(C.helpP)}</p><p class="note">${t(C.helpS)}</p></div>${C.offers.map((o, i) => `<section><h4>${t(o.h)}</h4><p class="prijs"><strong>${t(o.price)}</strong> <span>${t(o.per)}</span></p>${o.p ? `<p class="krijg">${t(o.p)}</p>` : `<ul>${o.li.map(x => `<li>${t(x)}</li>`).join('')}</ul>`}<a class="btn" href="#aan-boord" data-int="${['call', 'scan'][i]}">${t(o.go)}</a></section>`).join('')}</div>
   <div class="paper who" id="over"><div class="us"><div><p class="lab">${t(w.lab)}</p><h3>${t(w.h)}</h3></div><p>${t(w.p)}</p></div>
   <div class="team">${w.team.map(m => `<div><h4>${m.name}</h4><p class="role">${t(m.role)}</p><p>${t(m.p)}</p></div>`).join('')}</div><p class="creed">${t(w.end)}</p></div></div>`)}
 ${ch(10, 'join', `<div class="txt w"><h2>${t(C.c12h)}</h2><p>${t(C.c12p)}</p>
