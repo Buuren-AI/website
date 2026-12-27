@@ -1,7 +1,7 @@
 /* De voorbeeldscan: wat een klant met een Kansenscan krijgt. Teksten: [Nederlands, Engels, Spaans].
    Het bedrijf is verzonnen; de feiten zijn echt en geraadpleegd op 27 december 2026. Nalopen rond:
    januari 2027 (werkweek Mexico van kracht, hoorzitting VS op 25 januari), februari (versnelde aftrek) en na het volgende PMMI-rapport.
-   De bouwstap zet dit scherm als html in /demo/; in de browser maakt demo.js er met dezelfde functie een werkend scherm van. */
+   Dit scherm staat als eerste voorbeeld in de demo (/demo/?v=voorbeeld). */
 import { COPY as C, LANGS } from './copy.js';
 
 const BRON = {
@@ -61,9 +61,9 @@ export const SCAN = {
     [['Er is een geschikte servicepartner', 'There is a suitable service partner', 'Hay un socio de servicio adecuado'], ['Nog uitzoeken', 'To be checked', 'Por verificar'], ['drie gesprekken niets opleveren', 'three conversations lead nowhere', 'tres conversaciones no dan resultado'], ['april 2027', 'April 2027', 'abril de 2027']],
     [['Het akkoord tussen Mexico, de VS en Canada blijft', 'The Mexico, US and Canada agreement stays', 'El T-MEC se mantiene'], ['Van kracht', 'In force', 'Vigente'], ['een land zijn vertrek aankondigt', 'a country announces its withdrawal', 'un país anuncia su salida'], ['na de herziening in 2027', 'after the 2027 review', 'después de la revisión de 2027']]
   ],
-  seinK: ['Bewaking, in ontwikkeling', 'Monitoring, in development', 'Seguimiento, en desarrollo'],
+  seinK: ['Bewaking', 'Monitoring', 'Seguimiento'],
   seinH: ['Zo blijft het besluit actueel', 'How the decision stays up to date', 'Así se mantiene al día la decisión'],
-  seinP: ['Verandert er iets dat het besluit raakt, dan hoor je wat het betekent. Bijvoorbeeld:', 'If something changes that affects the decision, you hear what it means. For example:', 'Si cambia algo que afecta la decisión, le explicamos qué significa. Por ejemplo:'],
+  seinP: ['De AI volgt de aannames. Verandert er iets dat het besluit raakt, dan hoor je wat het betekent. Bijvoorbeeld:', 'The AI tracks the assumptions. If something changes that affects the decision, you hear what it means. For example:', 'La IA da seguimiento a los supuestos. Si cambia algo que afecta la decisión, le explicamos qué significa. Por ejemplo:'],
   seinLab: ['Voorbeeld van een signaal', 'Example of an update', 'Ejemplo de un aviso'],
   sein: ['Vanaf 1 januari 2027 geldt in Mexico een werkweek van maximaal 46 uur.', 'From 1 January 2027 the maximum working week in Mexico is 46 hours.', 'Desde el 1 de enero de 2027, la jornada máxima en México es de 46 horas semanales.'],
   seinR: [
@@ -77,16 +77,16 @@ export const SCAN = {
     ['Hoe lang een aanvraag voor de versnelde aftrek duurt.', 'How long an application for the faster deduction takes.', 'Cuánto tarda una solicitud para la deducción acelerada.']
   ],
   diepH: ['Verder de diepte in', 'Going deeper', 'Para profundizar'],
-  diepP: ['Is het land gekozen, dan zoekt de Handelsassistent de eisen, het invoerrecht en de eerste stappen uit. Ook die is in ontwikkeling. Bekijk alvast het koersplan bij deze scan.', 'Once the country is chosen, the Trade Assistant works out the requirements, the import duty and the first steps. It is in development too. Take a look at the market plan that goes with this scan.', 'Una vez elegido el país, el Asistente de Comercio averigua los requisitos, el arancel y los primeros pasos. También está en desarrollo. Vea el plan de ruta que acompaña a este estudio.'],
-  diepB: ['Koersplan voor Mexico', 'Market plan for Mexico', 'Plan de ruta para México'], alle: ['Alle koersplannen', 'All market plans', 'Todos los planes de ruta'],
-  eigenH: ['Zo’n oordeel voor jouw situatie?', 'A verdict like this for your situation?', '¿Un análisis así para su situación?'],
-  eigenP: ['De Kansenscan kost € 1.250, exclusief btw, en is binnen 10 werkdagen klaar. Dit voorbeeld gaat over een bedrijf uit Nederland. We doen het ook andersom, voor wie naar Nederland wil, en voor kennisinstellingen.', 'The Opportunity Scan costs €1,250, excluding VAT, and is ready within 10 business days. This example is about a Dutch company. We also do it the other way round, for those looking at the Netherlands, and for research and education institutions.', 'El Estudio de oportunidades cuesta €1,250, más IVA, y está listo en 10 días hábiles. Este ejemplo trata de una empresa neerlandesa. También lo hacemos en sentido inverso, para quien quiere llegar a Países Bajos, y para instituciones académicas y de investigación.'],
+  diepP: ['Is het land gekozen, dan zoekt de Handelsassistent de eisen, het invoerrecht en de eerste stappen uit. Bekijk het koersplan bij deze scan.', 'Once the country is chosen, the Trade Assistant works out the requirements, the import duty and the first steps. See the market plan that goes with this scan.', 'Una vez elegido el país, el Asistente de Comercio averigua los requisitos, el arancel y los primeros pasos. Vea el plan de ruta que acompaña a este estudio.'],
+  diepB: ['Koersplan voor Mexico', 'Market plan for Mexico', 'Plan de ruta para México'], alle: ['Alle voorbeelden', 'All examples', 'Todos los ejemplos'],
+  eigenH: ['Zo’n oordeel voor jouw bedrijf?', 'A verdict like this for your company?', '¿Una conclusión así para su empresa?'],
+  eigenP: ['Stel je eigen scan samen, dan kijkt de AI naar jouw product, jouw landen en jouw vraag. Dat kan ook voor wie naar Nederland wil, en voor kennisinstellingen. Wil je dat wij elke bron nalopen, dan is er de Kansenscan met advies.', 'Build your own scan and the AI looks at your product, your direction and your question. That works for companies heading for the Netherlands too, and for research and education institutions. If you want us to check every source, there is the Opportunity Scan with advice.', 'Arme su propio estudio y la IA analizará su producto, su dirección y su pregunta. También sirve para quien quiere llegar a Países Bajos y para instituciones académicas y de investigación. Si quiere que revisemos cada fuente, existe el Estudio de oportunidades con asesoría.'],
   voet: ['Voorbeeld, geen juridisch, fiscaal of douaneadvies. Het oordeel is een inschatting van Buuren.AI. Voor dit voorbeeld is niet met kopers of partners gesproken. De Mexicaanse aftrek is via vakmedia gelezen.', 'Example, not legal, tax or customs advice. The verdict is an assessment by Buuren.AI. No buyers or partners were consulted for this example. The Mexican deduction was checked through trade media.', 'Ejemplo; no es asesoría legal, fiscal ni aduanera. La conclusión es una valoración de Buuren.AI. Para este ejemplo no se consultó a compradores ni socios. La deducción mexicana se consultó en medios especializados.'],
   bronnen: BRON
 };
 
 /* oordeel met een schaal van vier, als een signaalsterkte: vol is nu starten, één streepje is niet doen */
-const oordeel = (L, i) => `<em><i class="maat" aria-hidden="true">${C.oord.map((_, j) => `<i${j < C.oord.length - i ? ' class="aan"' : ''}></i>`).join('')}</i>${C.oord[i][L]}</em>`;
+export const oordeel = (L, i) => `<em><i class="maat" aria-hidden="true">${C.oord.map((_, j) => `<i${j < C.oord.length - i ? ' class="aan"' : ''}></i>`).join('')}</i>${C.oord[i][L]}</em>`;
 export const verdictOf = (L, c) => C.oord[SCAN.landen.find(x => x.c === c).oordeel][L];
 /* de korte versie op de homepage */
 export const landRows = L => `<ul class="rij">${SCAN.landen.map(x => `<li class="${x.c}"><b>${C.countries[x.c][L]}</b>${oordeel(L, x.oordeel)}</li>`).join('')}</ul>`;
@@ -102,7 +102,7 @@ export function scan(L, h = 'h2') {
     + `<div class="dos"><h3>${t(S.dosH)}</h3><p>${t(S.dosP)}</p><ol>${S.dossier.map(([a, b, c, d]) => `<li><div><b>${t(a)}</b><em>${t(b)}</em></div><p>${t(S.als)} ${t(c)}. ${t(S.kijk)}: ${t(d)}.</p></li>`).join('')}</ol></div>`
     + `<div class="sein"><p class="k">${t(S.seinK)}</p><h3>${t(S.seinH)}</h3><p>${t(S.seinP)}</p><div class="qa">${signal(L)}</div></div>`
     + `<div class="gat"><h3>${t(S.gatH)}</h3><ul>${S.gat.map(x => `<li>${t(x)}</li>`).join('')}</ul></div>`
-    + `<div class="diep"><h3>${t(S.diepH)}</h3><p>${t(S.diepP)}</p><div class="acts"><a class="btn line" href="${root}demo/?c=mex&amp;s=industry&amp;d=out&amp;v=plan" data-plan="mex,industry,out">${t(S.diepB)}</a><a class="btn line" href="${root}demo/?c=mex&amp;s=industry&amp;d=out" data-demo="plannen">${t(S.alle)}</a></div></div>`
+    + `<div class="diep"><h3>${t(S.diepH)}</h3><p>${t(S.diepP)}</p><div class="acts"><a class="btn line" href="${root}demo/?c=mex&amp;s=industry&amp;d=out&amp;v=plan" data-plan="mex,industry,out">${t(S.diepB)}</a><a class="btn line" href="${root}demo/#voorbeelden" data-demo="voorbeelden">${t(S.alle)}</a></div></div>`
     + `<div class="own"><h3>${t(S.eigenH)}</h3><p>${t(S.eigenP)}</p></div><p class="foot">${t(S.voet)}</p>`
-    + `<div class="tools">${ask('call', 'line', C.free)}${ask('scan', 'main', C.offers[1].go)}</div>`;
+    + `<div class="tools">${ask('scan', 'line', C.demo.advB)}<a class="btn main" href="${root}demo/" data-demo>${t(C.demo.h)}</a></div>`;
 }

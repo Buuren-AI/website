@@ -2,6 +2,7 @@ import { COPY as C, LANGS } from './copy.js';
 import { DATA as D } from './data.js';
 import { PLANS } from './plans.js';
 import { answer as lookup } from './answer.js';
+import { GOALS } from './eigen.js';
 import { makeDemo } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -60,6 +61,12 @@ addEventListener('keydown', e => {
   if (e.target.closest?.('input,textarea,select,[role=tablist]')) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); }
 });
 
+/* ---- taalmenu: gaat dicht bij een klik ernaast of Escape ---- */
+const menus = $$('.taal'), shut = x => menus.forEach(m => { if (m !== x) m.open = false; });
+addEventListener('pointerdown', e => shut(e.target.closest?.('.taal')));
+addEventListener('keydown', e => { const m = menus.find(x => x.open); if (e.key !== 'Escape' || !m) return; e.stopPropagation(); m.open = false; $('summary', m).focus(); }, true);
+for (const m of menus) m.addEventListener('focusout', e => { if (e.relatedTarget && !m.contains(e.relatedTarget)) m.open = false; });
+
 /* ---- taalwissel: zelfde plek en zelfde keuzes in de andere taal ---- */
 const lgs = $$('header .lg').map(a => [a, a.getAttribute('href')]);
 const here = () => land ? `#landen-${[land, pick?.s || '', dir].join('-')}` : now > 0 ? '#' + secs[now].id : '';
@@ -98,7 +105,7 @@ function answer(box, { c, s }) {
   });
   const dl = el('dl'), row = (a, b, cls = '') => { const d = el('div'); d.append(el('dt', '', a), el('dd', cls, b)); dl.append(d); };
   if (!tab) { row(...A.opp); row(...A.tariff); row(...A.req); row(t(C.step), A.step); } else if (tab === 1) { row(t(C.demo.rec), A.rec, 'big'); row(t(C.advT), A.choice); } else row(t(C.locT), A.local, 'big');
-  body.append(dl); const ask = el('a', 'btn main', t(C.toDemo)); ask.href = `${root}demo/?c=${c}&s=${s}&d=${dir}&v=plan`; ask.dataset.plan = [c, s, dir].join();
+  body.append(dl); const ask = el('a', 'btn main', t(C.toDemo)); ask.href = `${root}demo/?c=${c}&s=${s}&d=${dir}`; ask.dataset.zelf = [c, s, dir].join();
   box.append(tabs, body, el('p', 'note', t(C.note)), ask);
 }
 for (const pan of $$('.panel')) {
@@ -111,25 +118,27 @@ $$('[data-dir]').forEach(b => { b.onclick = () => setDir(b.dataset.dir); });
 $$('.land [data-land]').forEach(b => { b.onclick = () => setLand(b.dataset.land, true); if (b.dataset.hover) { b.onpointerenter = b.onfocus = () => over(b.dataset.hover); b.onpointerleave = b.onblur = () => over(null); } });
 $$('[data-map]').forEach(b => { b.onclick = () => setLand(null, true); });
 
-/* ---- wachtlijst ---- */
+/* ---- formulier ---- */
 /* niet op data-netlify zoeken: Netlify haalt dat kenmerk bij het plaatsen uit de html */
 const form = $('#aanmelden'), mine = $('.mine'), status = $('.status');
-/* knop en bevestiging volgen wat je aankruist: een gesprek, een scan of advies, alleen de wachtlijst, of niets (dan is het een vraag) */
-const on = n => form.elements[n].checked, ask = () => on('call') || on('scan') || on('advice');
-function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(on('scan') || on('advice') ? C.f.sendR : on('call') ? C.f.sendC : on('assistant') ? C.f.send : C.f.sendN); }
+/* de knop volgt wat je aankruist: een aanvraag, alleen een gesprek, of niets (dan is het een vraag) */
+const on = n => form.elements[n].checked;
+function sendAs() { const b = $('button[type=submit]', form); if (b) b.textContent = t(on('scan') || on('advice') || on('assistant') ? C.f.sendR : on('call') ? C.f.sendC : C.f.sendN); }
 for (const x of $$('fieldset input', form)) x.addEventListener('change', sendAs);
 function setKoers(k, save = true) {
-  const u = k && PLANS[`${k.c}-${k.s}-${k.dir}`], txt = k ? [t(C.countries[k.c]), t(u ? u.titel : D.SECTORS[k.s]), t(C[k.dir])].join(' / ') : ''; form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', ');
-  $('#question').placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (save) keep.set('koers', k);
+  /* k: een eigen scan (landen in cs, met doel en eigen tekst) of een koersplan (één land) */
+  const u = k && !k.cs && PLANS[`${k.c}-${k.s}-${k.dir}`], txt = k ? [(k.cs || [k.c]).map(c => t(C.countries[c])).join(' + '), t(u ? u.titel : D.SECTORS[k.s]), t(C[k.dir]), ...k.cs ? [t(C.demo.goals[k.goal])] : []].join(' / ') : '', q = $('#question');
+  form.elements.demo.value = txt; mine.hidden = !k; $('b', mine).textContent = txt.replaceAll(' / ', ', '); $('.lab', mine).textContent = t(k?.cs ? C.f.planS : C.f.plan); if (k?.txt && !q.value) q.value = k.txt;
+  q.placeholder = t(k?.s === 'other' ? C.f.phO : C.f.ph); if (save) keep.set('koers', k);
 }
 $('button', mine).onclick = () => { setKoers(null); $('#question').focus(); };
-{ const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && C.countries[k.c] && D.SECTORS[k.s]) setKoers(k, false); }
+{ const v = keep.get('formulier'); if (v) { for (const k in v) { const x = form.elements[k]; if (x) x.type === 'checkbox' ? x.checked = v[k] : x.value = v[k]; } keep.set('formulier', null); sendAs(); } const k = keep.get('koers'); if (k && (k.cs || [k.c]).every(c => C.countries[c]) && D.SECTORS[k.s] && (!k.cs || GOALS.includes(k.goal))) setKoers(k, false); }
 form.addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = on('call'), wait = on('assistant'), req = ask() || !wait;
+  e.preventDefault(); const b = $('button[type=submit]', form); if (b.disabled) return; b.disabled = true; status.className = 'status'; status.textContent = t(C.f.busy); const mail = form.elements.email.value, call = on('call');
   try {
     const r = await fetch(form.getAttribute('action'), { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.fromEntries(new FormData(form))).toString() }); if (!r.ok) throw new Error(r.status);
     /* alleen bevestigen als de server de aanmelding heeft aangenomen */
-    const box = el('div', 'thanks'), h = el('h3', '', t(req ? C.f.callH : C.f.okH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : req ? C.f.askP : C.f.okP).replace('{e}', mail) + (req && wait ? ' ' + t(C.f.callW) : ''))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
+    const box = el('div', 'thanks'), h = el('h3', '', t(C.f.callH)); h.tabIndex = -1; box.append(h, el('p', '', t(call ? C.f.callP : C.f.askP).replace('{e}', mail))); form.replaceWith(box); keep.set('koers', null); h.focus({ preventScroll: true }); measure();
   } catch { b.disabled = false; status.className = 'status bad'; status.textContent = t(C.f.bad); }
 });
 
@@ -137,9 +146,16 @@ form.addEventListener('submit', async e => {
 let hold = null; // plek van de site zolang iemand die op /demo/ binnenkwam in de demo zit
 const demo = makeDemo({ L, root, reduced, keep, toForm: (k, int) => { if (k) setKoers(k); form.elements[int].checked = true; sendAs(); go(END, true); setTimeout(() => $('#name')?.focus({ preventScroll: true }), 30); }, leave: () => { if (!hold) return; hold.replaceWith(...site); hold = null; measure(); } });
 addEventListener('click', e => {
-  const a = e.target.closest?.('[data-demo],[data-plan]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
-  if (a.dataset.plan) { const [c, s, d] = a.dataset.plan.split(','); demo.open({ c, s, dir: d }); } else { demo.open(a.dataset.demo ? { phase: 'kies' } : null); if (a.dataset.demo === 'zelf') $('#app .zelf')?.scrollIntoView(); }
+  const a = e.target.closest?.('[data-demo],[data-plan],[data-zelf]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
+  const { plan, zelf, demo: naar } = a.dataset, [c, s, d] = (plan || zelf || '').split(','), k = { c, s, dir: d };
+  demo.open(plan ? k : zelf ? { zelf: k } : naar === 'scan' ? { phase: 'scan' } : naar ? { naar } : null);
 });
+/* wie op de homepage al een vraag intypt, vindt die terug in de demo, ook na een taalwissel */
+const vragen = $$('.prompt input,.prompt textarea'), vraag = txt => keep.set('scan', { ...keep.get('scan'), txt });
+for (const x of vragen) {
+  x.value = keep.get('scan')?.txt || ''; x.addEventListener('input', () => { vraag(x.value); vragen.forEach(y => { if (y !== x) y.value = x.value; }); });
+  x.form.addEventListener('submit', e => { e.preventDefault(); vraag(x.value); demo.open(null); });
+}
 $$('#demo .uitg a').forEach(a => { a.onpointerenter = a.onfocus = () => { if (world) world.hover = a.className; }; a.onpointerleave = a.onblur = () => { if (world) world.hover = null; }; });
 if (document.body.classList.contains('demo')) demo.open(null, false);
 
