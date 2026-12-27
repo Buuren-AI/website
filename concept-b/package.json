@@ -1,0 +1,19 @@
+{
+  "name": "buuren-ai-concept-b",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/tools/serve.mjs",
+    "map": "node src/tools/map.mjs",
+    "build": "node src/tools/build.mjs",
+    "stills": "node src/tools/stills.mjs",
+    "test": "node src/tools/test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geologica": "^6.0.1",
+    "d3-geo": "^3.1.2",
+    "esbuild": "^0.28.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

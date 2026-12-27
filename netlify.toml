@@ -34,3 +34,7 @@
   for = "/assets/sea/world-*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# alleen op deze branch: voorbeelden tonen concept B, de gewone site blijft "public"
+[context.deploy-preview]
+  publish = "concept-b/public"
