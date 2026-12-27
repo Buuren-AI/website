@@ -14,7 +14,7 @@ export function stage(canvas, { still = false, onframe = () => {} } = {}) {
   const goal = () => { const S = SCENES[name], tall = W / H < .85, inn = S.inn && params.dir === 'in', set = tall ? inn ? S.innTall : S.tall : inn ? S.inn : S.cam; const c = { ...(set.length > 1 ? blend(set[0], set[1], prog) : set[0]) }; if (name === 'mexico') { const [x, z] = FOCUS[params.focus || 'mex']; c.t = [x, c.t[1], z]; } if (tall) return c; const wide = W / H; return wide < 1.5 ? { ...c, d: c.d * (1.5 / wide) ** .8, ox: (c.ox || 0) * .8 } : c; };
   function shape(origin, now) { const S = SCENES[name]; form = JSON.stringify([name, params]); f.set(S.form(params), origin || [0, 0], 95, now); if (S.flow) f.flow = bridgeFlow(f); dirty = true; idle = 0; }
   const api = {
-    field: f, get name() { return name; }, get params() { return params; }, get tall() { return W / H < .85; },
+    field: f, get name() { return name; }, get params() { return params; }, get tall() { return innerWidth / innerHeight < .85; },
     scene(n, p = {}, { origin, now } = {}) { const first = !name; name = n; params = { ...params, ...p }; if (JSON.stringify([n, params]) === form) return; shape(origin, now || first && still); if (first) { cam = goal(); if (!still) { cam.d *= 1.25; cam.az -= 14; } look = structuredClone(LOOK[SCENES[n].look]); } },
     update(p, origin) { this.scene(name, p, { origin }); },
     progress(v) { if (Math.abs(v - prog) > .0005) { prog = v; dirty = true; } },

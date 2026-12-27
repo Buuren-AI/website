@@ -21,7 +21,7 @@ try { if (q.get('3d') === '0' || navigator.connection?.saveData) throw 0; world 
 const tag = (p, name, val = '', v = '', lift = 1) => ({ p, lift, name, val, v });
 const lead = c => { const r = REGIONS[c][P.sector][0]; return project(r[0], r[1]); };
 export function tagsFor(name, pr) {
-  if (name === 'hero' || name === 'relief') { if (pr.dir === 'in') { const s = score(pr, pr.from); return [tag(PLACE.nld, T.land.nld, s.total, s.verdict), tag(PLACE[pr.from], T.land[pr.from])]; } return LANDS.map(c => { const s = score(pr, c); return tag(lead(c), T.land[c], s.total, s.verdict); }); }
+  if (name === 'hero' || name === 'relief') { if (pr.dir === 'in') { const s = score(pr, pr.from); return [tag(PLACE.nld, T.land.nld, s.total, s.verdict), tag(PLACE[pr.from], T.land[pr.from])]; } return LANDS.filter(c => !(world?.tall && name === 'hero' && c === 'can')).map(c => { const s = score(pr, c); return tag(lead(c), T.land[c], s.total, s.verdict); }); }
   if (name === 'mexico') { const r = T.reg.find(x => x.c === (pr.focus || 'mex')), R = REGIONS[r.c][r.s]; return r.names.map((n, i) => tag(project(R[i][0], R[i][1]), n)); }
   if (name === 'politics' || name === 'night') return [...new Set([].concat(pr.hot || ['usa']))].map(c => tag(PLACE[c], T.land[c]));
   if (name === 'compare') return LANDS.map((c, i) => tag([TOWERS[i], 0], T.land[c], world.tall ? '' : pr.fig?.[i]));

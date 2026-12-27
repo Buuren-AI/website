@@ -65,7 +65,7 @@ export const LOOK = {
 };
 /* camera per scène: [begin, eind bij doorscrollen]; tall = staand scherm */
 export const SCENES = {
-  hero: { form: p => relief(p), look: 'day', cam: [{ t: [-46, 2, 4], d: 212, az: -8, el: 21, ox: .44, oy: -.5 }, { t: [-50, 2, 6], d: 195, az: 2, el: 30, ox: .46, oy: -.3 }], tall: [{ t: [-38, 2, 8], d: 385, az: -10, el: 32, oy: -.34 }, { t: [-38, 2, 8], d: 370, az: 0, el: 40, oy: -.2 }],
+  hero: { form: p => relief(p), look: 'day', cam: [{ t: [-46, 2, 4], d: 212, az: -8, el: 21, ox: .44, oy: -.5 }, { t: [-50, 2, 6], d: 195, az: 2, el: 30, ox: .46, oy: -.3 }], tall: [{ t: [-56, 6, 4], d: 295, az: -14, el: 28, oy: -.31 }, { t: [-56, 6, 4], d: 285, az: -2, el: 36, oy: -.16 }],
     inn: [{ t: [72, 4, -30], d: 172, az: -26, el: 20, ox: .4, oy: -.46 }, { t: [78, 4, -34], d: 156, az: -18, el: 28, ox: .44, oy: -.24 }], innTall: [{ t: [82, 4, -38], d: 300, az: -24, el: 27, oy: -.36 }, { t: [82, 4, -38], d: 280, az: -16, el: 34, oy: -.2 }] },
   relief: { form: p => relief(p, 1.25), look: 'day', cam: [{ t: [-56, 4, 6], d: 208, az: -8, el: 34, ox: .48, oy: -.06 }, { t: [-56, 4, 6], d: 200, az: 12, el: 37, ox: .48, oy: -.06 }], tall: [{ t: [-40, 2, 4], d: 375, az: -10, el: 42, oy: .5 }, { t: [-40, 2, 4], d: 365, az: 8, el: 44, oy: .5 }], inn: [{ t: [80, 4, -34], d: 150, az: -22, el: 30, ox: .46, oy: -.04 }], innTall: [{ t: [84, 6, -40], d: 260, az: -20, el: 36, oy: .4 }] },
   politics: { form: p => plain(p.hot || ['usa'], 1.6), look: 'night', cam: [{ t: [-34, 2, 6], d: 200, az: 6, el: 36, ox: -.32 }, { t: [-34, 2, 6], d: 188, az: 22, el: 38, ox: -.32 }], tall: [{ t: [-40, 2, 4], d: 375, az: 6, el: 44, oy: .52 }, { t: [-40, 2, 4], d: 370, az: 18, el: 46, oy: .52 }] },
