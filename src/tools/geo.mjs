@@ -136,16 +136,14 @@ function sdf(keys, box, w, h, range) {
 }
 const boxNL = [-48, -97, 122, 73];
 const ext = l => { const b = [1e9, 1e9, -1e9, -1e9]; for (const r of l.flat()) for (const p of r) for (const i of [0, 1]) { b[i] = Math.min(b[i], p[i]); b[i + 2] = Math.max(b[i + 2], p[i]); } return b; };
-const boxSA = ext(land.sam).map((v, i) => Math.round(v + (i < 2 ? -17 : 17)));
 const pad = l => ext(l).map((v, i) => Math.round(v + (i < 2 ? -17 : 17)));
 const boxNA = pad([...land.can, ...land.usa, ...land.mex, ...land.cam, ...land.grl]), boxOW = pad([...land.old, ...land.hol]).map((v, i) => [Math.max(v, -120), Math.max(v, -240), Math.min(v, 330), Math.min(v, 360)][i]);
 const size = (b, w) => [w, Math.round(w * (b[3] - b[1]) / (b[2] - b[0]))];
 const out = new URL('../../public/assets/sea/', import.meta.url);
 writeFileSync(new URL('coast-na.png', out), sdf(['can', 'usa', 'mex', 'cam', 'sam', 'grl'], boxNA, ...size(boxNA, 512), 14));
 writeFileSync(new URL('coast-ow.png', out), sdf(['old', 'hol'], boxOW, ...size(boxOW, 560), 14));
-writeFileSync(new URL('coast-sa.png', out), sdf(['sam', 'cam'], boxSA, ...size(boxSA, 352), 14));
 writeFileSync(new URL('coast-nl.png', out), sdf(['nld', 'nei'], boxNL, 256, 256, 8));
 writeFileSync(new URL('../world/geo.json', import.meta.url), JSON.stringify({ land: Object.fromEntries(Object.entries(land).map(([k, v]) => [k, pack(v, ['old', 'sam', 'grl', 'cam'].includes(k) ? .1 : .04)])), places, ranges: rng, boxNA, boxSA, boxOW, boxNL, rangeNA: 14, rangeNL: 8 }));
 let b = [1e9, 1e9, -1e9, -1e9]; for (const k of ['can', 'usa', 'mex', 'cam']) for (const r of land[k].flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])];
-console.log('NA', b, 'SA', boxSA, 'OW', boxOW, boxNA, 'groenland', ext(land.grl), 'afrika en europa', ext(land.old)); console.log(places);
+console.log('NA', b, 'OW', boxOW, boxNA, 'groenland', ext(land.grl), 'afrika en europa', ext(land.old)); console.log(places);
 b = [1e9, 1e9, -1e9, -1e9]; for (const r of land.nld.flat()) for (const p of r) b = [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])]; console.log('NL', b);

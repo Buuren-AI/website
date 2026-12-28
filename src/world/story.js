@@ -1,47 +1,50 @@
-/* Het scenario: per hoofdstuk licht, kleur, zee, camera en schip.
-   pos/look met rel:1 zijn ten opzichte van het schip.
-   sh = [verschuiving desktop x,y, mobiel x,y] van het beeld als deel van het scherm (ruimte voor tekst). */
+/* Het scenario: per hoofdstuk licht, lucht, zee, camera en schip.
+   pos/look met rel:1 zijn ten opzichte van het schip. key = kleur en sterkte van het hoofdlicht, amb = omgevingslicht, exp = belichting, map = 0..1 kaartlijnen op het water.
+   sh = [verschuiving desktop x,y, mobiel x,y] van het beeld als deel van het scherm (ruimte voor tekst). m = afwijkingen op een staand scherm. */
+export const SECT = ['agri', 'energy', 'industry', 'trade', 'water', 'health', 'tech', 'other'];
+
+const DUSK = { top: '#0b1c3f', mid: '#2b5585', hor: '#e8a77c', sun: '#ffb978', sunR: .040, glow: 1, cloud: .7, night: .35, key: ['#ffc391', 1.5], amb: .75, exp: 1, deep: '#04101f', tint: '#1d5673', fog: .0042, map: 0 };
 export const CH = [
-  { id: 'start', vc: '#1c3c6e', veil: [.82, 0, 0], top: '#12295a', mid: '#3f6fa6', hor: '#f4bd8f', sun: '#ffe9bd', sunAt: [1, .19, -.36], sunR: 0.17, rays: 0.12, glow: 0.85, light: [-.75, .55, .5], lt: '#fff0da', sd: '#4f6596', fog: .0062, cloud: 0, deep: '#0c2248', sea: '#1f4a7c', crest: '#f3cfae', shal: '#4f8fb4', night: .15,
-    pos: [-21.7, 1.6, 8.9], look: [0, 3.5, .3], rel: 1, fov: 40, sh: [-.235, .02, .03, .06], size: 20, m: { veil: [0, 0, .9], reach: .48, soft: .17, dusk: .7, vc: '#1b2a49', pos: [-38, 2.6, 13], look: [0, 3.2, .3], sh: [0, 0, .02, -.05], sunR: .09, sunAt: [1, .004, -.42] } },
-  { id: 'vertrek', vc: '#1f4b57', veil: [.62, 0, 0], top: '#508796', mid: '#9fbbb9', hor: '#f2e2c5', sun: '#fbf1d3', sunAt: [1, .3, -.5], sunR: .06, rays: 0, glow: .8, light: [-.45, .75, .5], lt: '#fcf2df', sd: '#677c89', fog: .0035, cloud: 1, deep: '#204d5b', sea: '#316b76', crest: '#e6f1e8', shal: '#89bdb3', night: 0,
-    pos: [-46, 27, 41], look: [16, 0, -9], fov: 36, sh: [-.21, 0, 0, -.16], size: 75, m: { veil: [0, 0, .92], pos: [-62, 40, 52] } },
-  { id: 'mist', vc: '#d3dad8', veil: [0, .7, 0], top: '#79878e', mid: '#9aa6aa', hor: '#cbd1ce', sun: '#dfe4df', sunAt: [-1, .25, .2], sunR: .05, rays: 0, glow: .4, light: [-.5, .7, .4], lt: '#e5eae6', sd: '#829096', fog: .0145, cloud: 0, deep: '#4a5c65', sea: '#697c83', crest: '#d5dcda', shal: '#95aaa9', night: .1,
-    pos: [26, 9.2, 9.9], look: [-20, 2.6, -1], rel: 1, fov: 42, sh: [.25, .06, .04, -.2], size: 32, m: { veil: [0, 0, .94], vc: '#33454f', pos: [37.2, 11.9, 11.2], look: [-20, 2.6, 1.5] } },
-  { id: 'licht', vc: '#14232f', veil: [0, .62, 0], top: '#192a3c', mid: '#2c4f5e', hor: '#d9b68f', sun: '#f8e0ad', sunAt: [-1, .06, -.75], sunR: .07, rays: 0.08, glow: .9, light: [-.6, .5, .55], lt: '#f9dbb4', sd: '#4c6071', fog: .0055, cloud: .3, deep: '#162a38', sea: '#274958', crest: '#e5ccaa', shal: '#4e7d81', night: .75,
-    pos: [-97, 4.6, 34], look: [-131, 5.6, -3], fov: 42, sh: [.25, .17, .02, -.13], size: 40, m: { veil: [0, 0, .95], reach: .84, pos: [-108, 5, 33] } },
-  { id: 'koers', vc: '#1d3a5e', veil: [0, .78, 0], top: '#2c4f78', mid: '#4f7699', hor: '#a9c3cd', sun: '#fcf4db', sunAt: [-.8, .5, -.4], sunR: .05, rays: 0, glow: .5, light: [-.35, .8, .5], lt: '#fefaf1', sd: '#667a92', fog: .0023, cloud: .8, deep: '#23496f', sea: '#35648f', crest: '#ebf3f2', shal: '#7fb5bc', night: 0,
-    pos: [-128, 66, 78], look: [-236, -4, 18], fov: 40, sh: [.28, .1, .02, -.03], size: 130, m: { veil: [0, 0, .95], pos: [-118, 92, 96] } },
-  { id: 'loods', vc: '#dbe4de', veil: [0, .72, 0], top: '#40748d', mid: '#91b2b8', hor: '#efddbd', sun: '#fbeec8', sunAt: [-1, .14, .55], sunR: .08, rays: 0, glow: 1, light: [.35, .6, .75], lt: '#fcefd9', sd: '#677a89', fog: .0062, cloud: 1, deep: '#1f4756', sea: '#2f6671', crest: '#f3e9d4', shal: '#86b8b2', night: 0,
-    pos: [16.1, 3.2, 22.9], look: [-3, 3.4, -1], rel: 1, fov: 42, sh: [.25, .16, .02, -.14], size: 32, m: { veil: [0, 0, .95], vc: '#17323d', pos: [16.1, 3.7, 23.6] } },
-  { id: 'overzicht', vc: '#17414c', veil: [.5, 0, 0], top: '#2f6470', mid: '#86b0b4', hor: '#d4e4e5', sun: '#fcf4db', sunAt: [-.8, .5, -.4], sunR: .05, rays: 0, glow: .3, light: [-.5, .75, .35], lt: '#fefaf1', sd: '#63778f', fog: .00018, cloud: 0, deep: '#1c4c58', sea: '#2d6672', crest: '#ddebeb', shal: '#7ab3b9', night: 0,
-    pos: [-152, 775, 622], look: [-162, 0, 132], fov: 40, sh: [-.17, 0, 0, -.19], size: 330, m: { veil: [0, 0, .8], pos: [-135, 1310, 866], look: [-141, 0, 86] } },
-  { id: 'demo', vc: '#172540', veil: [.5, 0, 0], top: '#1b2a49', mid: '#35507a', hor: '#8fa6bd', sun: '#fbe6c4', sunAt: [-.8, .5, -.4], sunR: .02, rays: 0, glow: .1, light: [-.5, .75, .35], lt: '#f4f1ea', sd: '#4d6288', fog: .0004, cloud: 0, deep: '#1c3157', sea: '#27436e', crest: '#7f9abb', shal: '#4d7295', night: .1,
-    pos: [-122, 850, 670], look: [-130, 0, 122], fov: 36, sh: [-.23, 0, 0, -.2], size: 330, m: { veil: [0, 0, .94], reach: .86, pos: [-135, 1310, 866], look: [-141, 0, 86] } },
-  { id: 'samen', vc: '#14264a', veil: [.7, 0, 0], top: '#10234a', mid: '#345f92', hor: '#efb088', sun: '#ffe2b0', sunAt: [-.8, .085, -.62], sunR: 0.14, rays: 0.1, glow: 1, light: [.7, .5, .55], lt: '#f9d8b4', sd: '#42435a', fog: .0062, cloud: 0, deep: '#141d2c', sea: '#253648', crest: '#e4b28d', shal: '#3f5662', night: .8,
-    pos: [21.1, 5, 18.6], look: [0, 3.2, 0], rel: 1, fov: 42, sh: [-.19, 0, .02, -.27], size: 24, m: { veil: [0, 0, .94], reach: .9, pos: [33.5, 6.5, 28.5] } },
-  { id: 'aanbod', vc: '#0d1320', veil: [.5, .5, .5], top: '#101625', mid: '#1c283c', hor: '#354e62', sun: '#fbeed0', sunAt: [-.9, .42, .3], sunR: .035, rays: 0, glow: .45, light: [.3, .8, .45], lt: '#adc0dc', sd: '#353f58', fog: .008, cloud: .5, deep: '#0f1624', sea: '#1c2b3d', crest: '#9bb2c0', shal: '#354e62', night: 1,
-    pos: [42.2, 28.1, 37.2], look: [-4, 1, 0], rel: 1, fov: 44, sh: [0, .62, 0, .5], size: 34 },
-  { id: 'aan-boord', vc: '#111c33', veil: [.6, 0, 0], top: '#11264c', mid: '#3a689a', hor: '#f0b88c', sun: '#ffe6b8', sunAt: [-1, .14, .5], sunR: 0.15, rays: 0.1, glow: 1, light: [.7, .5, -.6], lt: '#f8d3ab', sd: '#484c65', fog: .0062, cloud: 0, deep: '#152032', sea: '#273e52', crest: '#e9c5a2', shal: '#3f5662', night: 1,
-    pos: [21.1, 1.5, -10.2], look: [0, 3.4, 0], rel: 1, fov: 42, sh: [-.2, .02, 0, -.27], size: 22, m: { veil: [0, 0, .6], pos: [36, 2.4, -14.9], sunR: .14 } }
+  { ...DUSK, id: 'start', vc: '#0c1a36', veil: [.80, 0, 0], sunAt: [1, .115, -.30], light: [-.35, .42, .62],
+    pos: [-29.5, 2.3, 14.2], look: [0, 2.7, .2], rel: 1, fov: 33, sh: [-.215, .03, .03, .06], size: 17, m: { veil: [0, 0, .92], reach: .50, soft: .2, dusk: .55, pos: [-50, 3.6, 20], look: [0, 2.8, .3], sh: [0, 0, .01, -.05], sunAt: [1, .045, -.26] } },
+  { ...DUSK, id: 'thuismarkt', vc: '#0f2444', veil: [.72, 0, 0], top: '#14305c', mid: '#4b7ba8', hor: '#c9d3da', sun: '#ffe0b8', sunAt: [1, .30, -.5], glow: .5, night: .3, key: ['#ffe2c4', 1.7], light: [-.45, .55, .5], amb: .8, fog: .0030, deep: '#061a30', tint: '#246585',
+    pos: [-46, 25, 43], look: [16, 0, -9], fov: 36, sh: [-.20, 0, 0, -.16], size: 75, m: { veil: [0, 0, .92], pos: [-76, 40, 60], look: [0, 0, -4] } },
+  { ...DUSK, id: 'politiek', vc: '#0f1f38', veil: [0, .74, 0], top: '#26384f', mid: '#5b7188', hor: '#8fa0ae', sun: '#dfe6ea', sunAt: [-1, .16, .16], sunR: .035, glow: .35, cloud: .2, night: .45, key: ['#dbe6ef', .8], light: [-.5, .7, .4], amb: .9, fog: .0165, deep: '#0c1c2c', tint: '#31566b',
+    pos: [27, 10.5, 12.5], look: [-22, 2.4, -1.5], rel: 1, fov: 40, sh: [.25, .06, .04, -.2], size: 24, m: { veil: [0, 0, .94], pos: [40, 14, 14], look: [-20, 2.6, 1.5] } },
+  { ...DUSK, id: 'kansenscan', vc: '#0a1730', veil: [0, .80, 0], top: '#071530', mid: '#1f4470', hor: '#5f86a8', sun: '#ffd9ac', sunAt: [.8, .16, -.7], glow: .35, cloud: .25, night: .75, key: ['#cfe3ff', 1.15], light: [-.55, .62, .35], amb: .8, fog: .0011, deep: '#04122a', tint: '#1b5a80', map: 1,
+    pos: [-404, 118, 226], look: [-262, 0, 58], fov: 34, sh: [.20, .03, 0, -.19], size: 260, m: { veil: [0, 0, .94], pos: [-452, 190, 296], look: [-292, 0, 74] } },
+  { ...DUSK, id: 'handelsassistent', vc: '#0a1730', veil: [0, .80, 0], top: '#0a1c3d', mid: '#2d5684', hor: '#8fa9c0', sun: '#ffdcb4', sunAt: [-1, .28, .3], glow: .4, cloud: .4, night: .55, key: ['#e2ecff', 1.25], light: [-.5, .7, .45], amb: .8, fog: .0032, deep: '#051630', tint: '#1f6186', map: .45,
+    pos: [31, 26, 32], look: [-15, 0, -2], rel: 1, fov: 36, sh: [.22, .02, 0, -.18], size: 46, m: { veil: [0, 0, .94], pos: [44, 44, 46], look: [-12, 0, 2] } },
+  { ...DUSK, id: 'bewaking', vc: '#071226', veil: [0, .80, 0], top: '#040d20', mid: '#122b4c', hor: '#33557a', sun: '#ffd1a0', sunAt: [-1, .075, -.9], sunR: .018, glow: .35, cloud: .35, night: 1, key: ['#a9c6ef', .55], light: [-.4, .6, .6], amb: .75, exp: 1.12, fog: .0036, deep: '#020a18', tint: '#123f5e',
+    pos: [25, 8.5, 31], look: [-7, 1, -3], rel: 1, fov: 40, sh: [.22, .04, .02, -.17], size: 24, m: { veil: [0, 0, .95], pos: [30, 13, 40], look: [-4, 1, -2] } },
+  { ...DUSK, id: 'mexico', vc: '#0a1730', veil: [0, 0, 0], top: '#0d2349', mid: '#376596', hor: '#a9bccb', sun: '#ffe6c4', sunAt: [-.5, .3, -1], glow: .4, cloud: .2, night: .5, key: ['#fff0dc', 1.6], light: [-.62, .55, .42], amb: .85, fog: .0021, deep: '#051a33', tint: '#1f6f8a', map: .8,
+    pos: [-318, 84, 162], look: [-333, 0, 82], fov: 38, sh: [-.17, .01, 0, -.19], size: 72, m: { veil: [0, 0, .9], pos: [-320, 150, 228], look: [-333, 0, 82] } },
+  { ...DUSK, id: 'jouw-scan', vc: '#0a1730', veil: [.62, 0, 0], top: '#0b1f42', mid: '#24497a', hor: '#7f9cb8', sun: '#ffe6c4', sunAt: [-.8, .5, -.4], sunR: .02, glow: .1, cloud: 0, night: .6, key: ['#e6efff', 1.35], light: [-.55, .62, .35], amb: .85, fog: .0004, deep: '#051630', tint: '#1c5b80', map: 1,
+    pos: [-150, 610, 640], look: [-150, 0, 40], fov: 34, sh: [-.195, 0, 0, -.2], size: 460, m: { veil: [0, 0, .94], reach: .86, pos: [-140, 940, 900], look: [-142, 0, 50] } },
+  { ...DUSK, id: 'advies', vc: '#101d36', veil: [0, .76, 0], top: '#17386a', mid: '#5f8fb8', hor: '#f3bf8f', sun: '#ffc78c', sunAt: [-.42, .13, .83], sunR: .036, glow: 1, cloud: .9, night: .3, key: ['#ffd3a6', 1.6], light: [.25, .42, -.75], amb: .8, fog: .0060, deep: '#06182b', tint: '#256a80',
+    pos: [15, 4.4, -33], look: [-5, 2.8, 2], rel: 1, fov: 36, sh: [.17, .05, .02, -.15], size: 22, m: { veil: [0, 0, .95], pos: [19, 5.6, -41] } },
+  { ...DUSK, id: 'prijzen', vc: '#050d1d', veil: [.42, .42, .42], top: '#050d1e', mid: '#122844', hor: '#2c4a69', sun: '#ffe0b4', sunAt: [-.9, .42, .3], sunR: .012, glow: .3, cloud: .3, night: 1, key: ['#a9c6ef', .7], light: [.3, .8, .45], amb: .75, fog: .0062, deep: '#030b19', tint: '#123f5e',
+    pos: [42, 28, 38], look: [-4, 1, 0], rel: 1, fov: 42, sh: [0, .5, 0, .45], size: 30 },
+  { ...DUSK, id: 'contact', vc: '#0c1a36', veil: [.70, 0, 0], sunAt: [-1, .09, .52], light: [.72, .40, -.45], top: '#0b1f46', mid: '#33608f', hor: '#efac80',
+    pos: [30, 1.9, -15.5], look: [0, 2.7, 0], rel: 1, fov: 33, sh: [-.21, .02, 0, -.27], size: 18, m: { veil: [0, 0, .72], pos: [40, 3, -18] } }
 ];
 
-/* de drie landen: zelfde opzet, maar buiten de vaste lijn. De wereldkaart (hoofdstuk 6) vliegt ernaartoe als je een land kiest */
-export const LAND = {
-  can: { ship: [-233, 25], hd: 1.04, id: 'canada', top: '#577e8f', mid: '#a2bbc0', hor: '#edf1e8', sun: '#fdfae8', sunAt: [.6, .35, -.8], sunR: .05, rays: 0, glow: .5, light: [-.6, .55, .5], lt: '#fafaef', sd: '#597183', fog: .0024, cloud: .9, deep: '#1f4454', sea: '#2c5f6d', crest: '#e9f1ee', shal: '#89b6b4', night: 0,
-    pos: [-263, 101, 88], look: [-290, 0, -18], fov: 40, sh: [-.17, .02, 0, -.17], size: 95, m: { pos: [-250, 128, 104], look: [-290, 0, -18] } },
-  usa: { ship: [-236, 40], hd: 1.45, id: 'vs', top: '#477896', mid: '#9fbabd', hor: '#f0e2bf', sun: '#faf0c5', sunAt: [-.7, .3, -.7], sunR: .06, rays: 0, glow: .9, light: [.6, .55, .5], lt: '#fcf3d9', sd: '#7b7586', fog: .002, cloud: .9, deep: '#23526b', sea: '#336f85', crest: '#efefe0', shal: '#8abbb9', night: 0,
-    pos: [-288, 114, 152], look: [-299, 0, 30], fov: 42, sh: [-.17, .02, 0, -.17], size: 95, m: { pos: [-292, 138, 176], look: [-308, 0, 34] } },
-  mex: { ship: [-300, 95], hd: 1.12, id: 'mexico', top: '#1b3f73', mid: '#5f8fb8', hor: '#f6cd9c', sun: '#faedbd', sunAt: [-.35, .2, -1], sunR: .1, rays: 0.08, glow: 1, light: [-.65, .5, .45], lt: '#fae8c4', sd: '#755c72', fog: .0042, cloud: 0, deep: '#215964', sea: '#2c787a', crest: '#f2e5ca', shal: '#9ecdbc', night: .1,
-    pos: [-298, 46, 146], look: [-329, 0, 85], fov: 42, sh: [-.17, .02, 0, -.17], size: 75, m: { pos: [-292, 50, 160], look: [-330, 0, 84] } }
-};
-
-/* vaarroute van het schip per hoofdstuk: x, z */
-export const SAIL = [[-37, -1], [-46, 0], [-92, 4], [-118, 9], [-142, 10], [-226, 23], [-233, 25], [-60, 4], [-190, 56], [-176, 48], [-160, 40]];
-export const HEAD = [1, 1, 1, 1, 1, 1.04, 1.04, 1, 2, 2, 2].map(v => v * Math.PI);
+/* schip per hoofdstuk: plek x, z; koers in delen van pi; schaal */
+export const SHIP = [[-37, -1, 1, 1], [-46, 0, 1, 1], [-92, 4, 1, 1], [-172, 23, 1.14, 2.2], [-168, 20, 1.16, 1], [-206, 49, 1.2, 1], [-293, 89, 1.1, .8], [-150, 10, 1.03, 2.6], [-301, 94, 1.13, 1], [-300, 93.6, 1.13, 1], [-296, 92, 1.12, 1]];
+/* onderwerpen in de mist (hoofdstuk politiek), in de volgorde van C.themas */
+export const TOPICS = [[-124.5, 10.2, 9.4], [-134.9, 15.2, -10.3], [-116.1, 10.2, -15.1], [-108.8, 4.5, 8.3], [-122.9, 17.1, -22.6]];
+/* vaarroute: x, z */
 export const ROUTES = {
-  can: [[-150, 10], [-176, 6], [-200, -2], [-215, -5], [-221.5, -8]],
-  usa: [[-150, 10], [-182, 17], [-214, 25], [-236, 23], [-246, 17.5]],
-  mex: [[-150, 10], [-190, 34], [-224, 62], [-246, 82], [-262, 92], [-284, 88], [-303, 95], [-315, 104.5]],
-  nl: [[72, -27], [64, -21.5], [50, -14], [22, -9], [-40, 0], [-100, 8], [-150, 10]]
+  mex: [[-150, 10], [-190, 34], [-224, 62], [-246, 81.5], [-258, 87.8], [-270, 89], [-284, 88.6], [-303, 95], [-315, 104.5]],
+  nl: [[72, -27], [66, -24], [58, -23], [50, -20.3], [40, -14.5], [22, -9], [-40, 0], [-100, 8], [-150, 10]]
+};
+/* Waar een sector in Mexico sterk is: [plek, breedte, gewicht]. Alleen streken met een bron; water en 'andere sector' hebben geen vaste streek.
+   Landbouw: Sinaloa, Jalisco en Michoacán hebben samen ongeveer 57% van de beschermde teelt (Mexico News Daily, cijfers 2019).
+   Energie: 5.068 van de 9.203 MW uit de 46 toegewezen projecten ligt in Coahuila, Tamaulipas en Nuevo León (Infobae, 24-12-2026).
+   Industrie en technologie: Nuevo León, Querétaro en Jalisco, zoals in data.js. Handel: Manzanillo is de grootste containerhaven (Mexico Business News, 2025); Veracruz ligt aan de kant van Europa.
+   Gezondheid: de meeste buitenlandse investeringen gingen naar Baja California, Chihuahua en Mexico-Stad (Data México, 1999 tot en met 2024). */
+export const SPOTS = {
+  agri: [[[-356.8, 81.3], 7], [[-344.5, 100], 6, .8], [[-336.7, 104.9], 5, .7]], energy: [[[-338, 74.5], 7], [[-325, 87], 6, .85]],
+  industry: [[[-331.5, 81.2], 6], [[-334.5, 98.2], 5.5, .85]], trade: [[[-347.5, 104.8], 5], [[-320.4, 107.2], 5, .85]],
+  water: [], health: [[[-379, 48.4], 5.5], [[-348.9, 55.4], 6, .8], [[-329.4, 105.8], 5, .7]], tech: [[[-345.2, 99.5], 6], [[-331.5, 81.2], 5.5, .8]], other: []
 };

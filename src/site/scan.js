@@ -1,6 +1,6 @@
 /* De voorbeeldscan: wat een klant met een Kansenscan krijgt. Teksten: [Nederlands, Engels, Spaans].
    Het bedrijf is verzonnen; de feiten zijn echt en geraadpleegd op 27 december 2026. Nalopen rond:
-   januari 2027 (werkweek Mexico van kracht, hoorzitting VS op 25 januari), februari (versnelde aftrek) en na het volgende PMMI-rapport.
+   januari 2027 (werkweek Mexico van kracht), februari (versnelde aftrek) en na het volgende PMMI-rapport.
    Dit scherm staat als eerste voorbeeld in de demo (/demo/?v=voorbeeld). */
 import { COPY as C, LANGS } from './copy.js';
 
@@ -8,18 +8,13 @@ const BRON = {
   mx: { naam: ['PMMI, verpakkingsmachines Mexico 2026', 'PMMI, packaging machinery Mexico 2026', 'PMMI, maquinaria de envasado México 2026'], url: 'https://pmmi-fonteva.s3.amazonaws.com/2026%20Mexico%20Packaging%20Machinery%20Market_ES.pdf' },
   week: { naam: ['Expansión, kortere werkweek', 'Expansión, shorter working week', 'Expansión, reducción de la jornada'], url: 'https://politica.expansion.mx/mexico/2026/03/04/jornada-laboral-40-horas-publicada-dof-entra-en-vigor' },
   aftrek: { naam: ['Mi Auditor, versnelde aftrek', 'Mi Auditor, accelerated deduction', 'Mi Auditor, deducción inmediata'], url: 'https://miauditor.mx/novedades/reforma-fiscal-2027/deduccion-inmediata-plan-mexico/' },
-  huapaq: { naam: ['Huapaq, herkomst van de invoer', 'Huapaq, origin of imports', 'Huapaq, origen de las importaciones'], url: 'https://huapaq.mx/en/2026/06/30/maquinaria-italiana-mexico-empaque-pmmi-2026/' },
-  ca: { naam: ['PMMI, markt in Canada', 'PMMI, Canadian market', 'PMMI, mercado canadiense'], url: 'https://www.pmmi.org/news/pmmis-2026-state-of-the-industry-report-reveals-a-packaging-machinery-market-driven-by-flexibility-automation-and-new-north-american-opportunities' },
-  caAftrek: { naam: ['RN Canada, aftrek van machines', 'RN Canada, deduction for machinery', 'RN Canada, deducción de maquinaria'], url: 'https://rncanada.ca/blog/productivity-mega-deduction-immediate-expensing-2026' },
-  keuring: { naam: ['ESAFE, keuring ter plaatse', 'ESAFE, field evaluation', 'ESAFE, evaluación en sitio'], url: 'https://www.esafe.org/en/field-evaluation/' },
-  us: { naam: ['PMMI, markt in de VS', 'PMMI, US market', 'PMMI, mercado de EE. UU.'], url: 'https://pmmi-fonteva.s3.amazonaws.com/2026%20State%20of%20the%20Industry.pdf' },
-  voorstel: { naam: ['Federal Register, voorstel 15%', 'Federal Register, 15% proposal', 'Federal Register, propuesta de 15%'], url: 'https://regulations.justia.com/regulations/fedreg/2026/12/03/2026-24543.html' }
+  huapaq: { naam: ['Huapaq, herkomst van de invoer', 'Huapaq, origin of imports', 'Huapaq, origen de las importaciones'], url: 'https://huapaq.mx/en/2026/06/30/maquinaria-italiana-mexico-empaque-pmmi-2026/' }
 };
 export const SCAN = {
   lab: ['Voorbeeld van een Kansenscan', 'Example of an Opportunity Scan', 'Ejemplo de un Estudio de oportunidades'],
-  h: ['Begin met Mexico, bereid Canada voor en wacht met de VS.', 'Start with Mexico, prepare for Canada and hold off on the US.', 'Empezar por México, preparar Canadá y esperar con Estados Unidos.'],
+  h: ['Ja, begin met Mexico. Regel eerst een servicepartner.', 'Yes, start with Mexico. Arrange a service partner first.', 'Sí, conviene empezar en México. Primero, un socio de servicio.'],
   kort: ['Voorbeeld: een maker van verpakkingsmachines', 'Example: a packaging machinery maker', 'Ejemplo: maquinaria de envasado'],
-  vraag: ['In welk land in Noord-Amerika beginnen we, en is dit het goede moment?', 'Which North American country do we start in, and is this the right time?', '¿En qué país de Norteamérica empezamos y es este el momento adecuado?'],
+  vraag: ['Is Mexico een goede volgende markt voor ons, en is dit het goede moment?', 'Is Mexico a good next market for us, and is this the right time?', '¿Es México un buen próximo mercado para nosotros, y es este el momento adecuado?'],
   bedrijf: ['Een Nederlandse maker van verpakkingsmachines voor voedingsproducenten, met 60 medewerkers en klanten in Nederland, België en Duitsland. Het budget is maximaal € 100.000 in twee jaar.', 'A Dutch maker of packaging machines for food producers, with 60 employees and customers in the Netherlands, Belgium and Germany. The budget is a maximum of €100,000 over two years.', 'Un fabricante neerlandés de máquinas de envasado para productores de alimentos, con 60 empleados y clientes en Países Bajos, Bélgica y Alemania. El presupuesto es de €100,000 como máximo en dos años.'],
   chip: ['Voorbeeld', 'Example', 'Ejemplo'],
   eerlijk: ['Het bedrijf is verzonnen, de feiten en bronnen zijn echt. Geraadpleegd op 27 december 2026.', 'The company is fictional, the facts and sources are real. Checked on 27 December 2026.', 'La empresa es ficticia; los datos y las fuentes son reales. Consultados el 27 de diciembre de 2026.'],
@@ -31,20 +26,7 @@ export const SCAN = {
         ['De werkweek gaat op 1 januari 2027 van 48 naar 46 uur, en in stappen naar 40 uur in 2030, zonder lager loon.', 'On 1 January 2027 the working week drops from 48 to 46 hours, and step by step to 40 hours in 2030, without lower pay.', 'El 1 de enero de 2027 la jornada semanal baja de 48 a 46 horas, y de forma gradual a 40 horas en 2030, sin reducción de salario.'],
         ['Kopers kunnen nieuwe machines vanaf 2027 versneld aftrekken, als hun investeringsproject wordt goedgekeurd.', 'From 2027 buyers can deduct new machines faster, if their investment project is approved.', 'A partir de 2027, los compradores pueden deducir máquinas nuevas de forma acelerada si se aprueba su proyecto de inversión.'],
         ['Duitsland en Italië leveren samen 54% van de invoerwaarde. Je wint daar op service ter plaatse, niet op merk of prijs.', 'Germany and Italy together supply 54% of import value. You win there on local service, not on brand or price.', 'Alemania e Italia suman 54% del valor importado. Ahí se gana con servicio local, no con marca ni precio.']],
-      bronnen: ['mx', 'week', 'aftrek', 'huapaq'] },
-    { c: 'can', oordeel: 1, zeker: ['Redelijk zeker', 'Fairly certain', 'Certeza razonable'],
-      kern: ['Goede voorwaarden, maar een kleinere markt van $ 504 miljoen aan invoer en een eigen keuring.', 'Good conditions, but a smaller market with $504 million in imports and its own inspection.', 'Buenas condiciones, pero un mercado más pequeño, con 504 millones de dólares en importaciones, y una inspección propia.'],
-      punten: [
-        ['Kopers mogen productiemachines in het eerste jaar volledig aftrekken.', 'Buyers may deduct production machinery in full in the first year.', 'Los compradores pueden deducir por completo la maquinaria de producción en el primer año.'],
-        ['Elektrische apparatuur moet ter plaatse gekeurd zijn voordat die in gebruik gaat. Vraag nu alvast een prijs op.', 'Electrical equipment must be inspected on site before it is used. Ask for a quote now.', 'Los equipos eléctricos deben inspeccionarse en el sitio antes de ponerse en uso. Conviene pedir ya una cotización.']],
-      bronnen: ['ca', 'caAftrek', 'keuring'] },
-    { c: 'usa', oordeel: 2, zeker: ['Weinig zekerheid', 'Low certainty', 'Poca certeza'],
-      kern: ['De grootste markt, met $ 3,8 miljard aan invoer, maar het invoerrecht kan binnen enkele maanden veranderen.', 'The largest market, with $3.8 billion in imports, but the import duty may change within months.', 'El mercado más grande, con 3,800 millones de dólares en importaciones, pero el arancel puede cambiar en pocos meses.'],
-      punten: [
-        ['De Amerikaanse regering stelt 15% invoerrecht voor op veel EU-producten. De hoorzitting begint op 25 januari 2027.', 'The US government proposes a 15% import duty on many EU products. The hearing starts on 25 January 2027.', 'El gobierno de Estados Unidos propone un arancel de 15% a muchos productos de la UE. La audiencia comienza el 25 de enero de 2027.'],
-        ['Op een machine van € 300.000 is dat € 45.000. Amerikaanse fabrikanten betalen dat niet.', 'On a €300,000 machine that is €45,000. US manufacturers do not pay it.', 'En una máquina de €300,000 son €45,000. Los fabricantes estadounidenses no lo pagan.'],
-        ['Beantwoord aanvragen wel, maar investeer nog niet.', 'Do answer enquiries, but do not invest yet.', 'Conviene responder a las solicitudes, pero todavía no invertir.']],
-      bronnen: ['us', 'voorstel'] }
+      bronnen: ['mx', 'week', 'aftrek', 'huapaq'] }
   ],
   stapH: ['Eerste stap', 'First step', 'Primer paso'],
   stap: ['Zoek een servicepartner in Mexico voordat je de eerste machine aanbiedt.', 'Find a service partner in Mexico before you offer the first machine.', 'Buscar un socio de servicio en México antes de ofrecer la primera máquina.'],
@@ -77,25 +59,24 @@ export const SCAN = {
     ['Hoe lang een aanvraag voor de versnelde aftrek duurt.', 'How long an application for the faster deduction takes.', 'Cuánto tarda una solicitud para la deducción acelerada.']
   ],
   diepH: ['Verder de diepte in', 'Going deeper', 'Para profundizar'],
-  diepP: ['Is het land gekozen, dan zoekt de Handelsassistent de eisen, het invoerrecht en de eerste stappen uit. Bekijk het koersplan bij deze scan.', 'Once the country is chosen, the Trade Assistant works out the requirements, the import duty and the first steps. See the market plan that goes with this scan.', 'Una vez elegido el país, el Asistente de Comercio averigua los requisitos, el arancel y los primeros pasos. Vea el plan de ruta que acompaña a este estudio.'],
+  diepP: ['Is het oordeel positief, dan zoekt de Handelsassistent de regels, de kosten en de eerste stappen uit. Bekijk het koersplan bij deze scan.', 'If the verdict is positive, the Trade Assistant works out the rules, the costs and the first steps. See the market plan that goes with this scan.', 'Si la conclusión es positiva, el Asistente de Comercio averigua las reglas, los costos y los primeros pasos. Vea el plan de ruta que acompaña a este estudio.'],
   diepB: ['Koersplan voor Mexico', 'Market plan for Mexico', 'Plan de ruta para México'], alle: ['Alle voorbeelden', 'All examples', 'Todos los ejemplos'],
   eigenH: ['Zo’n oordeel voor jouw bedrijf?', 'A verdict like this for your company?', '¿Una conclusión así para su empresa?'],
-  eigenP: ['Stel je eigen scan samen, dan kijkt de AI naar jouw product, jouw landen en jouw vraag. Dat kan ook voor wie naar Nederland wil, en voor kennisinstellingen. Wil je dat wij elke bron nalopen, dan is er de Kansenscan met advies.', 'Build your own scan and the AI looks at your product, your direction and your question. That works for companies heading for the Netherlands too, and for research and education institutions. If you want us to check every source, there is the Opportunity Scan with advice.', 'Arme su propio estudio y la IA analizará su producto, su dirección y su pregunta. También sirve para quien quiere llegar a Países Bajos y para instituciones académicas y de investigación. Si quiere que revisemos cada fuente, existe el Estudio de oportunidades con asesoría.'],
+  eigenP: ['Stel je eigen scan samen, dan kijkt de AI naar jouw product, jouw richting en jouw vraag. Dat kan ook voor wie vanuit Mexico naar Nederland wil, en voor kennisinstellingen. Wil je dat wij elke bron nalopen, dan is er het persoonlijk adviesrapport.', 'Build your own scan and the AI looks at your product, your direction and your question. That works for companies in Mexico heading for the Netherlands too, and for research and education institutions. If you want us to check every source, there is the personal advisory report.', 'Arme su propio estudio y la IA analizará su producto, su dirección y su pregunta. También sirve para empresas de México que quieren llegar a Países Bajos y para instituciones académicas y de investigación. Si quiere que revisemos cada fuente, existe el informe de asesoría personal.'],
   voet: ['Voorbeeld, geen juridisch, fiscaal of douaneadvies. Het oordeel is een inschatting van Buuren.AI. Voor dit voorbeeld is niet met kopers of partners gesproken. De Mexicaanse aftrek is via vakmedia gelezen.', 'Example, not legal, tax or customs advice. The verdict is an assessment by Buuren.AI. No buyers or partners were consulted for this example. The Mexican deduction was checked through trade media.', 'Ejemplo; no es asesoría legal, fiscal ni aduanera. La conclusión es una valoración de Buuren.AI. Para este ejemplo no se consultó a compradores ni socios. La deducción mexicana se consultó en medios especializados.'],
   bronnen: BRON
 };
 
 /* oordeel met een schaal van vier, als een signaalsterkte: vol is nu starten, één streepje is niet doen */
 export const oordeel = (L, i) => `<em><i class="maat" aria-hidden="true">${C.oord.map((_, j) => `<i${j < C.oord.length - i ? ' class="aan"' : ''}></i>`).join('')}</i>${C.oord[i][L]}</em>`;
-export const verdictOf = (L, c) => C.oord[SCAN.landen.find(x => x.c === c).oordeel][L];
-/* de korte versie op de homepage */
-export const landRows = L => `<ul class="rij">${SCAN.landen.map(x => `<li class="${x.c}"><b>${C.countries[x.c][L]}</b>${oordeel(L, x.oordeel)}</li>`).join('')}</ul>`;
+/* de korte versie op de homepage: het oordeel met de reden en de eerste stap */
+export const kort = L => { const m = SCAN.landen[0]; return `<div class="uitk"><b>${C.countries[m.c][L]}</b>${oordeel(L, m.oordeel)}</div><dl><div><dt>${C.demo.why[L]}</dt><dd>${m.kern[L]}</dd></div><div><dt>${SCAN.stapH[L]}</dt><dd>${SCAN.stap[L]}</dd></div></dl>`; };
 export const signal = L => `<p class="lab">${SCAN.seinLab[L]}</p><p class="q">${SCAN.sein[L]}</p><dl>${SCAN.seinR.map(([a, b]) => `<div><dt>${a[L]}</dt><dd>${b[L]}</dd></div>`).join('')}</dl>`;
 
 export function scan(L, h = 'h2') {
   const t = a => a[L].replace(/([€$]) /g, '$1\u00a0'), S = SCAN, { root } = LANGS[L];
   const src = k => `<p class="bron">${t(k.length > 1 ? C.demo.srcs : C.demo.src)}: ${k.map(x => `<a href="${BRON[x].url}" target="_blank" rel="noopener">${t(BRON[x].naam)}</a>`).join(', ')}</p>`;
-  const ask = (k, cls, label) => `<a class="btn ${cls}" href="${root}#aan-boord" data-int="${k}">${t(label)}</a>`;
+  const ask = (k, cls, label) => `<a class="btn ${cls}" href="${root}#contact" data-int="${k}">${t(label)}</a>`;
   return `<div class="phead"><p class="lab">${t(S.lab)}</p><${h}>${t(S.h)}</${h}><p class="pq">${t(S.bedrijf)}</p><p class="meta"><b>${t(S.chip)}</b> ${t(S.eerlijk)}</p></div>`
     + `<div class="oord">${S.landen.map(x => `<section class="${x.c}" data-land="${x.c}"><div class="top"><h3>${t(C.countries[x.c])}</h3>${oordeel(L, x.oordeel)}</div><p class="kern">${t(x.kern)}</p><ul>${x.punten.map(p => `<li>${t(p)}</li>`).join('')}</ul><p class="zeker">${t(x.zeker)}</p>${src(x.bronnen)}</section>`).join('')}</div>`
     + `<div class="besluit"><h3>${t(S.stapH)}</h3><p>${t(S.stap)}</p><p class="why">${t(S.grens)}</p></div>`
