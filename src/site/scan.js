@@ -1,0 +1,89 @@
+/* De voorbeeldscan: wat een klant met een Kansenscan krijgt. Teksten: [Nederlands, Engels, Spaans].
+   Het bedrijf is verzonnen; de feiten zijn echt en geraadpleegd op 27 december 2026. Nalopen rond:
+   januari 2027 (werkweek Mexico van kracht), februari (versnelde aftrek) en na het volgende PMMI-rapport.
+   Dit scherm staat als eerste voorbeeld in de demo (/demo/?v=voorbeeld). */
+import { COPY as C, LANGS } from './copy.js';
+
+const BRON = {
+  mx: { naam: ['PMMI, verpakkingsmachines Mexico 2026', 'PMMI, packaging machinery Mexico 2026', 'PMMI, maquinaria de envasado México 2026'], url: 'https://pmmi-fonteva.s3.amazonaws.com/2026%20Mexico%20Packaging%20Machinery%20Market_ES.pdf' },
+  week: { naam: ['Expansión, kortere werkweek', 'Expansión, shorter working week', 'Expansión, reducción de la jornada'], url: 'https://politica.expansion.mx/mexico/2026/03/04/jornada-laboral-40-horas-publicada-dof-entra-en-vigor' },
+  aftrek: { naam: ['Mi Auditor, versnelde aftrek', 'Mi Auditor, accelerated deduction', 'Mi Auditor, deducción inmediata'], url: 'https://miauditor.mx/novedades/reforma-fiscal-2027/deduccion-inmediata-plan-mexico/' },
+  huapaq: { naam: ['Huapaq, herkomst van de invoer', 'Huapaq, origin of imports', 'Huapaq, origen de las importaciones'], url: 'https://huapaq.mx/en/2026/06/30/maquinaria-italiana-mexico-empaque-pmmi-2026/' }
+};
+export const SCAN = {
+  lab: ['Voorbeeld van een Kansenscan', 'Example of an Opportunity Scan', 'Ejemplo de un Estudio de oportunidades'],
+  h: ['Ja, begin met Mexico. Regel eerst een servicepartner.', 'Yes, start with Mexico. Arrange a service partner first.', 'Sí, conviene empezar en México. Primero, un socio de servicio.'],
+  kort: ['Voorbeeld: een maker van verpakkingsmachines', 'Example: a packaging machinery maker', 'Ejemplo: maquinaria de envasado'],
+  vraag: ['Is Mexico een goede volgende markt voor ons, en is dit het goede moment?', 'Is Mexico a good next market for us, and is this the right time?', '¿Es México un buen próximo mercado para nosotros, y es este el momento adecuado?'],
+  bedrijf: ['Een Nederlandse maker van verpakkingsmachines voor voedingsproducenten, met 60 medewerkers en klanten in Nederland, België en Duitsland. Het budget is maximaal € 100.000 in twee jaar.', 'A Dutch maker of packaging machines for food producers, with 60 employees and customers in the Netherlands, Belgium and Germany. The budget is a maximum of €100,000 over two years.', 'Un fabricante neerlandés de máquinas de envasado para productores de alimentos, con 60 empleados y clientes en Países Bajos, Bélgica y Alemania. El presupuesto es de €100,000 como máximo en dos años.'],
+  chip: ['Voorbeeld', 'Example', 'Ejemplo'],
+  eerlijk: ['Het bedrijf is verzonnen, de feiten en bronnen zijn echt. Geraadpleegd op 27 december 2026.', 'The company is fictional, the facts and sources are real. Checked on 27 December 2026.', 'La empresa es ficticia; los datos y las fuentes son reales. Consultados el 27 de diciembre de 2026.'],
+  /* oordeel = plaats in C.oord: nu starten, voorbereiden, volgen, niet doen */
+  landen: [
+    { c: 'mex', oordeel: 0, zeker: ['Redelijk zeker', 'Fairly certain', 'Certeza razonable'],
+      kern: ['De invoer van verpakkingsmachines groeide in 2025 met 18%, naar $ 1,27 miljard. Nieuw beleid maakt automatisering vanaf januari aantrekkelijker.', 'Imports of packaging machinery grew by 18% in 2025, to $1.27 billion. From January, new policy makes automation more attractive.', 'Las importaciones de maquinaria de envasado crecieron 18% en 2025, hasta 1,270 millones de dólares. Desde enero, las nuevas políticas hacen más atractiva la automatización.'],
+      punten: [
+        ['De werkweek gaat op 1 januari 2027 van 48 naar 46 uur, en in stappen naar 40 uur in 2030, zonder lager loon.', 'On 1 January 2027 the working week drops from 48 to 46 hours, and step by step to 40 hours in 2030, without lower pay.', 'El 1 de enero de 2027 la jornada semanal baja de 48 a 46 horas, y de forma gradual a 40 horas en 2030, sin reducción de salario.'],
+        ['Kopers kunnen nieuwe machines vanaf 2027 versneld aftrekken, als hun investeringsproject wordt goedgekeurd.', 'From 2027 buyers can deduct new machines faster, if their investment project is approved.', 'A partir de 2027, los compradores pueden deducir máquinas nuevas de forma acelerada si se aprueba su proyecto de inversión.'],
+        ['Duitsland en Italië leveren samen 54% van de invoerwaarde. Je wint daar op service ter plaatse, niet op merk of prijs.', 'Germany and Italy together supply 54% of import value. You win there on local service, not on brand or price.', 'Alemania e Italia suman 54% del valor importado. Ahí se gana con servicio local, no con marca ni precio.']],
+      bronnen: ['mx', 'week', 'aftrek', 'huapaq'] }
+  ],
+  stapH: ['Eerste stap', 'First step', 'Primer paso'],
+  stap: ['Zoek een servicepartner in Mexico voordat je de eerste machine aanbiedt.', 'Find a service partner in Mexico before you offer the first machine.', 'Buscar un socio de servicio en México antes de ofrecer la primera máquina.'],
+  grens: ['Geef tot en met vakbeurs EXPO PACK in juni 2027 maximaal € 15.000 uit. Beslis dan of je doorgaat.', 'Spend no more than €15,000 up to and including the EXPO PACK trade fair in June 2027. Then decide whether to continue.', 'Gastar como máximo €15,000 hasta la feria EXPO PACK de junio de 2027, inclusive. Después, decidir si se continúa.'],
+  dosH: ['Het koersdossier', 'The decision file', 'El expediente de decisión'],
+  dosP: ['Het oordeel over Mexico rust op zes aannames. Klopt er één niet meer, dan bekijken we het opnieuw.', 'The verdict on Mexico rests on six assumptions. If one no longer holds, we review it.', 'La conclusión sobre México se apoya en seis supuestos. Si uno deja de cumplirse, la revisamos.'],
+  als: ['Verandert als', 'Changes if', 'Cambia si'], kijk: ['Opnieuw bekijken', 'Review', 'Revisar'],
+  /* aanname, stand, wat het oordeel verandert, wanneer opnieuw bekijken */
+  dossier: [
+    [['De vraag blijft groeien', 'Demand keeps growing', 'La demanda sigue creciendo'], ['Onderbouwd', 'Supported', 'Con sustento'], ['de invoer over 2026 lager is dan in 2025', 'imports in 2026 are lower than in 2025', 'las importaciones de 2026 son menores que las de 2025'], ['bij het volgende marktrapport', 'when the next market report is published', 'con el próximo informe de mercado']],
+    [['De werkweek gaat omlaag', 'The working week gets shorter', 'La jornada laboral se reduce'], ['Besloten', 'Decided', 'Aprobado'], ['de invoering wordt uitgesteld', 'the introduction is postponed', 'se aplaza la entrada en vigor'], ['januari 2027', 'January 2027', 'enero de 2027']],
+    [['De versnelde aftrek is bruikbaar', 'The faster deduction is usable', 'La deducción acelerada es aprovechable'], ['Deels bevestigd', 'Partly confirmed', 'Confirmado en parte'], ['het budget op is of kopers worden afgewezen', 'the budget runs out or buyers are rejected', 'se agota el presupuesto o se rechaza a los compradores'], ['februari 2027', 'February 2027', 'febrero de 2027']],
+    [['Invoerrecht en normen zijn werkbaar', 'Duty and standards are workable', 'El arancel y las normas son viables'], ['Nog uitzoeken', 'To be checked', 'Por verificar'], ['de douaneagent een hoog tarief of zware keuring meldt', 'the customs broker reports a high tariff or heavy inspection', 'el agente aduanal informa de un arancel alto o de una inspección exigente'], ['februari 2027', 'February 2027', 'febrero de 2027']],
+    [['Er is een geschikte servicepartner', 'There is a suitable service partner', 'Hay un socio de servicio adecuado'], ['Nog uitzoeken', 'To be checked', 'Por verificar'], ['drie gesprekken niets opleveren', 'three conversations lead nowhere', 'tres conversaciones no dan resultado'], ['april 2027', 'April 2027', 'abril de 2027']],
+    [['Het akkoord tussen Mexico, de VS en Canada blijft', 'The Mexico, US and Canada agreement stays', 'El T-MEC se mantiene'], ['Van kracht', 'In force', 'Vigente'], ['een land zijn vertrek aankondigt', 'a country announces its withdrawal', 'un país anuncia su salida'], ['na de herziening in 2027', 'after the 2027 review', 'después de la revisión de 2027']]
+  ],
+  seinK: ['Bewaking', 'Monitoring', 'Seguimiento'],
+  seinH: ['Zo blijft het besluit actueel', 'How the decision stays up to date', 'Así se mantiene al día la decisión'],
+  seinP: ['De AI volgt de aannames. Verandert er iets dat het besluit raakt, dan hoor je wat het betekent. Bijvoorbeeld:', 'The AI tracks the assumptions. If something changes that affects the decision, you hear what it means. For example:', 'La IA da seguimiento a los supuestos. Si cambia algo que afecta la decisión, le explicamos qué significa. Por ejemplo:'],
+  seinLab: ['Voorbeeld van een signaal', 'Example of an update', 'Ejemplo de un aviso'],
+  sein: ['Vanaf 1 januari 2027 geldt in Mexico een werkweek van maximaal 46 uur.', 'From 1 January 2027 the maximum working week in Mexico is 46 hours.', 'Desde el 1 de enero de 2027, la jornada máxima en México es de 46 horas semanales.'],
+  seinR: [
+    [['Wat betekent dit', 'What it means', 'Qué significa'], ['Kopers houden ongeveer 4% minder uren over, bij gelijk loon. Automatiseren loont eerder.', 'Buyers have about 4% fewer hours for the same pay. Automation pays off sooner.', 'Los compradores tienen cerca de 4% menos horas con el mismo salario. Automatizar conviene antes.']],
+    [['Het oordeel', 'The verdict', 'La conclusión'], ['Blijft “nu starten”.', 'Stays “start now”.', 'Se mantiene en “empezar ya”.']],
+    [['Doe dit', 'Do this', 'Qué hacer'], ['Zet in elke offerte de terugverdientijd bij 46 en bij 40 uur.', 'Show the payback time at 46 and at 40 hours in every quote.', 'Incluir en cada cotización el plazo de recuperación con 46 y con 40 horas.']]
+  ],
+  gatH: ['Wat we nog niet weten', 'What we do not know yet', 'Lo que aún no sabemos'],
+  gat: [
+    ['Of kopers een onbekend Nederlands merk overwegen. Dat blijkt pas uit gesprekken.', 'Whether buyers will consider an unknown Dutch brand. Only conversations will show.', 'Si los compradores considerarían una marca neerlandesa desconocida. Eso solo se sabrá al hablar con ellos.'],
+    ['Hoe lang een aanvraag voor de versnelde aftrek duurt.', 'How long an application for the faster deduction takes.', 'Cuánto tarda una solicitud para la deducción acelerada.']
+  ],
+  diepH: ['Verder de diepte in', 'Going deeper', 'Para profundizar'],
+  diepP: ['Is het oordeel positief, dan zoekt de Handelsassistent de regels, de kosten en de eerste stappen uit. Bekijk het koersplan bij deze scan.', 'If the verdict is positive, the Trade Assistant works out the rules, the costs and the first steps. See the market plan that goes with this scan.', 'Si la conclusión es positiva, el Asistente de Comercio averigua las reglas, los costos y los primeros pasos. Vea el plan de ruta que acompaña a este estudio.'],
+  diepB: ['Koersplan voor Mexico', 'Market plan for Mexico', 'Plan de ruta para México'], alle: ['Alle voorbeelden', 'All examples', 'Todos los ejemplos'],
+  eigenH: ['Zo’n oordeel voor jouw bedrijf?', 'A verdict like this for your company?', '¿Una conclusión así para su empresa?'],
+  eigenP: ['Stel je eigen scan samen, dan kijkt de AI naar jouw product, jouw richting en jouw vraag. Dat kan ook voor wie vanuit Mexico naar Nederland wil, en voor kennisinstellingen. Wil je dat wij elke bron nalopen, dan is er het persoonlijk adviesrapport.', 'Build your own scan and the AI looks at your product, your direction and your question. That works for companies in Mexico heading for the Netherlands too, and for research and education institutions. If you want us to check every source, there is the personal advisory report.', 'Arme su propio estudio y la IA analizará su producto, su dirección y su pregunta. También sirve para empresas de México que quieren llegar a Países Bajos y para instituciones académicas y de investigación. Si quiere que revisemos cada fuente, existe el informe de asesoría personal.'],
+  voet: ['Voorbeeld, geen juridisch, fiscaal of douaneadvies. Het oordeel is een inschatting van Buuren.AI. Voor dit voorbeeld is niet met kopers of partners gesproken. De Mexicaanse aftrek is via vakmedia gelezen.', 'Example, not legal, tax or customs advice. The verdict is an assessment by Buuren.AI. No buyers or partners were consulted for this example. The Mexican deduction was checked through trade media.', 'Ejemplo; no es asesoría legal, fiscal ni aduanera. La conclusión es una valoración de Buuren.AI. Para este ejemplo no se consultó a compradores ni socios. La deducción mexicana se consultó en medios especializados.'],
+  bronnen: BRON
+};
+
+/* oordeel met een schaal van vier, als een signaalsterkte: vol is nu starten, één streepje is niet doen */
+export const oordeel = (L, i) => `<em><i class="maat" aria-hidden="true">${C.oord.map((_, j) => `<i${j < C.oord.length - i ? ' class="aan"' : ''}></i>`).join('')}</i>${C.oord[i][L]}</em>`;
+/* de korte versie op de homepage: het oordeel met de reden en de eerste stap */
+export const kort = L => { const m = SCAN.landen[0]; return `<div class="uitk"><b>${C.countries[m.c][L]}</b>${oordeel(L, m.oordeel)}</div><dl><div><dt>${C.demo.why[L]}</dt><dd>${m.kern[L]}</dd></div><div><dt>${SCAN.stapH[L]}</dt><dd>${SCAN.stap[L]}</dd></div></dl>`; };
+export const signal = L => `<p class="lab">${SCAN.seinLab[L]}</p><p class="q">${SCAN.sein[L]}</p><dl>${SCAN.seinR.map(([a, b]) => `<div><dt>${a[L]}</dt><dd>${b[L]}</dd></div>`).join('')}</dl>`;
+
+export function scan(L, h = 'h2') {
+  const t = a => a[L].replace(/([€$]) /g, '$1\u00a0'), S = SCAN, { root } = LANGS[L];
+  const src = k => `<p class="bron">${t(k.length > 1 ? C.demo.srcs : C.demo.src)}: ${k.map(x => `<a href="${BRON[x].url}" target="_blank" rel="noopener">${t(BRON[x].naam)}</a>`).join(', ')}</p>`;
+  const ask = (k, cls, label) => `<a class="btn ${cls}" href="${root}#contact" data-int="${k}">${t(label)}</a>`;
+  return `<div class="phead"><p class="lab">${t(S.lab)}</p><${h}>${t(S.h)}</${h}><p class="pq">${t(S.bedrijf)}</p><p class="meta"><b>${t(S.chip)}</b> ${t(S.eerlijk)}</p></div>`
+    + `<div class="oord">${S.landen.map(x => `<section class="${x.c}" data-land="${x.c}"><div class="top"><h3>${t(C.countries[x.c])}</h3>${oordeel(L, x.oordeel)}</div><p class="kern">${t(x.kern)}</p><ul>${x.punten.map(p => `<li>${t(p)}</li>`).join('')}</ul><p class="zeker">${t(x.zeker)}</p>${src(x.bronnen)}</section>`).join('')}</div>`
+    + `<div class="besluit"><h3>${t(S.stapH)}</h3><p>${t(S.stap)}</p><p class="why">${t(S.grens)}</p></div>`
+    + `<div class="dos"><h3>${t(S.dosH)}</h3><p>${t(S.dosP)}</p><ol>${S.dossier.map(([a, b, c, d]) => `<li><div><b>${t(a)}</b><em>${t(b)}</em></div><p>${t(S.als)} ${t(c)}. ${t(S.kijk)}: ${t(d)}.</p></li>`).join('')}</ol></div>`
+    + `<div class="sein"><p class="k">${t(S.seinK)}</p><h3>${t(S.seinH)}</h3><p>${t(S.seinP)}</p><div class="qa">${signal(L)}</div></div>`
+    + `<div class="gat"><h3>${t(S.gatH)}</h3><ul>${S.gat.map(x => `<li>${t(x)}</li>`).join('')}</ul></div>`
+    + `<div class="diep"><h3>${t(S.diepH)}</h3><p>${t(S.diepP)}</p><div class="acts"><a class="btn line" href="${root}demo/?c=mex&amp;s=industry&amp;d=out&amp;v=plan" data-plan="mex,industry,out">${t(S.diepB)}</a><a class="btn line" href="${root}demo/#voorbeelden" data-demo="voorbeelden">${t(S.alle)}</a></div></div>`
+    + `<div class="own"><h3>${t(S.eigenH)}</h3><p>${t(S.eigenP)}</p></div><p class="foot">${t(S.voet)}</p>`
+    + `<div class="tools">${ask('scan', 'line', C.demo.advB)}<a class="btn main" href="${root}demo/" data-demo>${t(C.demo.h)}</a></div>`;
+}
