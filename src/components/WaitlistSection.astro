@@ -1,0 +1,12 @@
+---
+import WaitlistForm from './WaitlistForm.astro';
+import { t } from '../i18n/index.js';
+const { lang, type, as: H = 'h2', next = false } = Astro.props;
+const c = t(lang);
+---
+<section class="join" id="wachtlijst"><div class="wrap">
+  <div><H>{c.form.h}</H><p class="lead">{c.form.p}</p>
+    {next && <div class="next"><h2>{c.waitlist.nextH}</h2><ul>{c.waitlist.next.map((x) => <li>{x}</li>)}</ul></div>}
+  </div>
+  <div class="sheet"><WaitlistForm lang={lang} type={type} /></div>
+</div></section>

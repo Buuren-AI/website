@@ -1,0 +1,26 @@
+---
+import { LOCALES, path, t } from '../i18n/index.js';
+const { lang, page } = Astro.props;
+const n = t(lang).nav;
+const links = ['how', 'solo', 'team', 'org', 'about'];
+const target = page && page !== 'thanks' ? page : 'home';
+---
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href={path('home', lang)} aria-label={n.home}><img src="/logo.svg" alt="Buuren.AI" width="3500" height="1250" /></a>
+    <nav class="wide" aria-label={n.main}>{links.map((l) => <a href={path(l, lang)} aria-current={l === page ? 'page' : undefined}>{n[l]}</a>)}</nav>
+    <nav class="lang" aria-label={n.lang}>{Object.entries(LOCALES).map(([k, v]) => <a href={path(target, k)} hreflang={k} lang={k} aria-label={`${v.label}, ${v.name}`} aria-current={k === lang ? 'true' : undefined} data-lang>{v.label}</a>)}</nav>
+    <a class="btn small" href={path('waitlist', lang)}>{n.waitlist}</a>
+    <details class="menu"><summary>{n.menu}</summary><nav aria-label={n.main}>{[...links, 'waitlist'].map((l) => <a href={path(l, lang)} aria-current={l === page ? 'page' : undefined}>{n[l]}</a>)}</nav></details>
+  </div>
+</header>
+<script>
+  // Menu sluiten met Escape of een klik erbuiten; taalwissel onthoudt de plek (#demo) op de pagina.
+  const menu = document.querySelector('.menu');
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+  document.addEventListener('click', (e) => {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
+    const l = e.target.closest('[data-lang]');
+    if (l && location.hash) l.hash = location.hash;
+  });
+</script>

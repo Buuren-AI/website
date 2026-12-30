@@ -1,0 +1,21 @@
+---
+import MiniFlow from '../components/MiniFlow.astro';
+import WaitlistSection from '../components/WaitlistSection.astro';
+import { t } from '../i18n/index.js';
+import { company } from '../data/company.js';
+import { LANES } from '../lib/line.js';
+const { lang } = Astro.props;
+const c = t(lang), a = c.about;
+---
+<section class="hero short"><div class="wrap"><div class="hero-text"><h1>{a.h1}</h1><p class="lead">{a.lead}</p></div></div></section>
+
+<section class="tint"><div class="wrap split"><h2>{a.storyH}</h2><div class="prose">{a.story.map((p) => <p>{p}</p>)}</div></div></section>
+
+<section><div class="wrap split halves"><div><h2>{a.visionH}</h2><p class="big">{a.vision}</p></div><div><h2>{a.missionH}</h2><p class="big">{a.mission}</p></div></div></section>
+
+<section class="tint"><div class="wrap"><div class="head"><h2>{a.selfH}</h2><p class="lead">{a.selfP}</p></div>
+  <div class="self"><MiniFlow lanes={a.self.map((x) => x[1])} /><ol>{a.self.map(([n, l]) => <li class={LANES[l]}><strong>{n}</strong><span>{c.lanes[l]}</span></li>)}</ol></div>
+</div></section>
+
+<section><div class="wrap split"><h2>{a.founderH}</h2><div class="prose"><h3>{a.founder}</h3><p class="role">{a.role}</p><p>{a.founderP}</p><p>{a.contact} <a href={`mailto:${company.email}`}>{company.email}</a>.</p></div></div></section>
+<WaitlistSection lang={lang} />

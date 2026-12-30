@@ -1,48 +1,62 @@
 # buuren.ai
 
-Statische website van Buuren.AI. Nederlands op `/`, Engels op `/en/`, Spaans op `/es/`. De demo van de Handelsassistent staat per taal op `demo/`.
+De website van Buuren.AI, in het Nederlands (`/`) en Engels (`/en/`). Gebouwd met [Astro](https://astro.build): de pagina's zijn gewone html-bestanden, met alleen JavaScript waar iets beweegt (demo, formulier, menu).
 
-- `public/` is wat online gaat. Netlify bouwt zelf niets; het gebouwde resultaat staat in de repo.
-- `src/` is de bron van de homepage: `site/` (teksten in `copy.js`, sectorinhoud in `data.js`, opmaak, gedrag) en `world/` (de 3D-wereld in three.js).
-- `netlify.toml` vertelt Netlify dat `public/` de map is die online gaat.
-- De wachtlijst werkt met Netlify Forms (formulieren `wachtlijst-nl`, `waitlist-en` en `lista-es`). De bevestiging verschijnt alleen als Netlify de aanmelding heeft aangenomen.
-- Lettertypen en three.js staan lokaal, er zijn geen externe verzoeken.
+**Werkwijze:** elke wijziging via een branch en pull request. Netlify maakt per pull request een voorbeeld. Wat op `main` komt, gaat live.
 
-## De homepage aanpassen
+## Wat staat waar
 
-1. `npm install`
-2. Pas iets aan in `src/`. Bewerk de gebouwde pagina's (elke `index.html` in `public/`) niet met de hand, die worden overschreven.
-3. `npm run build`, daarna `npm test` (vereist Playwright). De test kijkt ook of alles op de kaart binnen de kustlijn staat (`src/tools/landcheck.mjs`)
-4. Verandert de kaart zelf (kustlijn, meren, plaatsen)? Pas `src/tools/geo.mjs` aan en draai `npm run geo` voor je bouwt.
-5. Verandert er iets aan camera, licht of kaart? Dan ook `npm run stills`, zodat de stilstaande beelden kloppen. De deelafbeelding `public/assets/sea/og.jpg` is een schermbeeld van de eerste scène op 1200 bij 630, zonder menu en knoppen.
+| Wat | Bestand |
+| --- | --- |
+| Alle teksten | `src/i18n/nl.js` en `src/i18n/en.js` |
+| De drie situaties in de demo | `src/data/scenarios.js` |
+| Bedrijfsgegevens en bronnen | `src/data/company.js` |
+| Adressen per pagina en taal | `src/i18n/index.js` |
+| Kleuren, letters en opmaak | `src/styles/global.css` (kleuren staan bovenaan) |
+| Pagina's en onderdelen | `src/views/` en `src/components/` |
+| Logo | `public/logo.svg`, het aangeleverde bestand, ongewijzigd |
 
-De site bestaat uit elf scènes, met onderin een vaste balk die laat zien waar je bent. De drie landen zitten samen in scène zeven (`#landen`). Een land, sector en richting staan in het adres, bijvoorbeeld `/#landen-mex-agri-out`; de taalwissel neemt ze mee. Oude links zoals `#mexico` blijven werken.
+## Opdrachten
 
-Zonder 3D (geen WebGL, databesparing of `?3d=0`) toont de site dezelfde reis met de beelden uit `public/assets/sea/still/`.
+```
+npm install
+npm run dev       # bekijken tijdens het werk
+npm run build     # bouwen naar dist/
+npm test          # controleert teksten, links, demo, formulier, breedtes en toegankelijkheid (vereist Chrome)
+npm run og        # deelafbeeldingen opnieuw maken na een wijziging in de hero, daarna opnieuw bouwen
+npm run bundle    # één los html-bestand van de hele site in preview/
+```
 
-Handig: `src/world/story.js` bevat per scène het licht, de kleuren en de camera. De kleurstelling heet "Blauwe avond"; de kleuren van knoppen en vlakken staan bovenaan `src/site/style.css`. `npm run geo` maakt de kaartdata opnieuw. `src/tools/pageshot.mjs` maakt schermbeelden per scène, `src/tools/demoshot.mjs` van de demo (vereist Playwright).
+## Het ontwerp
 
-Lokaal bekijken: `cd public && python3 -m http.server 8080` en open http://localhost:8080.
+Eén idee: werk is een doorlopende lijn door drie banen, mens (geel), samen (koraal) en AI (lichtblauw). Gebruik die drie kleuren alleen met die betekenis. Donkerblauw komt uit het logo. Lettertype: Onest, lokaal geladen.
 
-Werkwijze: elke wijziging via een branch en pull request. Netlify maakt per pull request een preview; `main` is live.
+## De wachtlijst
 
-## Talen
+Het formulier heet `wachtlijst` en gebruikt Netlify Forms. De bevestiging verschijnt alleen als de server de aanmelding heeft aangenomen; anders krijgt de bezoeker een foutmelding.
 
-Elke tekst in `copy.js`, `data.js` en `plans.js` is een rijtje `[Nederlands, Engels, Spaans]`; `LANGS` bovenaan `copy.js` bepaalt per taal het adres, het formulier en de handelsrichting die klaarstaat. Verandert een feit, pas dan alle drie aan: de test vergelijkt jaartallen en percentages. De bedank-, privacy- en 404-pagina's worden per taal met de hand bijgehouden.
+Eenmalig in Netlify:
 
-## De demo
+1. **Forms**: zet *form detection* aan en plaats de site opnieuw.
+2. **Forms > Submission notifications**: voeg een e-mailmelding toe.
+3. Doe één testaanmelding en controleer dat die onder Forms staat.
 
-De demo draait in dezelfde 3D-wereld als de homepage: `src/site/choose.js` (keuzescherm, staat ook als html in de pagina), `src/site/demo.js` (overige schermen), `src/site/answer.js` (zoekt de vooraf geschreven inhoud op) en `src/world/pieces.js` (de speelstukken langs de route). Zes plannen zijn verder uitgewerkt, met bronnen en eigen stappen: `src/site/plans.js`; ze staan ook op de homepage en `start` in `LANGS` bepaalt welk plan per taal klaarstaat; de datum waarop die bronnen zijn gecontroleerd staat bij `deepNote` in `copy.js`. Er zit geen live AI in. De keuzes staan in het adres (`/demo/?c=mex&s=agri&d=out&v=plan`), zodat een plan te delen is.
+Liever een andere dienst? Zet `PUBLIC_WAITLIST_ENDPOINT` in Netlify op een adres dat een gewoon formulier (`application/x-www-form-urlencoded`) aanneemt en met status 200 antwoordt. Zet dat adres ook in `connect-src` en `form-action` in `netlify.toml`, en pas de privacyverklaring aan.
+
+Er gaat geen automatische bevestigingsmail uit. Verwijder aanmeldingen die ouder zijn dan de termijn in de privacyverklaring (twee jaar na het laatste contact) en van mensen die zich afmelden.
+
+## Uitbreiden
+
+- **Taal erbij:** kopieer `en.js`, vertaal, voeg de taal toe aan `LOCALES`, `ROUTES` en `scenarios.js`, en maak een deelafbeelding.
+- **Kennisomgeving:** nog niet gebouwd, omdat er nog geen artikelen zijn. Astro heeft er *content collections* voor; voeg dan `/kennis/` en `/en/insights/` toe aan `ROUTES`.
+- **Statistieken:** er is geen analytics. Kom je daarop terug, kies dan een dienst zonder cookies en pas de privacyverklaring aan.
+
+## Afspraken over de inhoud
+
+- Het platform bestaat nog niet: schrijf in de toekomende tijd en houd *conceptbeeld* bij elk productbeeld.
+- Geen prijzen, klanten, cijfers over resultaten of certificaten die er niet zijn. De test bewaakt een deel hiervan.
+- De regels in de demo en op de pagina voor organisaties zijn nagekeken op 30 december 2026. Kijk ze opnieuw na als je ze aanpast.
 
 ## Hosting
 
-Netlify, gekoppeld aan deze repo. Instellingen: build command leeg, publish directory `public` (staat ook in `netlify.toml`).
-Domein buuren.ai via externe DNS bij Dynadot (A `@` naar 75.2.60.5, CNAME `www` naar het Netlify-adres).
-
-## Vindbaarheid
-
-- Titels, omschrijvingen en koppen staan in `copy.js`. De rode labels (`c2k`, `c6k`, `cdk`) horen bij de kop en noemen het onderwerp in gewone zoektaal.
-- `/demo/` heeft een eigen hoofdkop en tekst. De rest van de site zit daar in een `<template>` en komt pas terug als de demo dichtgaat, zodat de twee pagina's niet hetzelfde zijn.
-- `page.mjs` zet de bedrijfsgegevens als schema.org-gegevens in de pagina. Zet het platform en de prijzen er pas bij als ze echt te koop zijn.
-- `public/sitemap.xml` en de kop van de privacypagina's worden met de hand bijgehouden.
-- Het icoon staat als `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` en `icon-512.png` (logo voor zoekmachines) in `public/`. Verandert het, verhoog dan `?v=` in `page.mjs` en in de losse pagina's, anders blijven browsers het oude tonen.
+Netlify, gekoppeld aan deze repo; instellingen staan in `netlify.toml`. Domein buuren.ai via externe DNS bij Dynadot (A `@` naar 75.2.60.5, CNAME `www` naar het Netlify-adres).

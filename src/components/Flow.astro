@@ -1,0 +1,26 @@
+---
+/** De blueprint: taken op een doorlopende lijn door drie banen. Liggend op desktop, staand op mobiel. */
+import { linePath, LANES } from '../lib/line.js';
+import { t } from '../i18n/index.js';
+const { lang, tasks, selected = -1, label } = Astro.props;
+const names = t(lang).lanes;
+const lanes = tasks.map((x) => x.lane);
+const n = tasks.length;
+---
+<div class="flow" data-flow style={`--n:${n}`} role="group" aria-label={label}>
+  <div class="flow-bands" aria-hidden="true">{names.map((name, i) => <div class={`band ${LANES[i]}`}><span>{name}</span></div>)}</div>
+  <div class="flow-stage">
+    <svg class="line-h" viewBox={`0 0 ${n} 3`} preserveAspectRatio="none" aria-hidden="true"><path d={linePath(lanes)} /></svg>
+    <svg class="line-v" viewBox={`0 0 3 ${n}`} preserveAspectRatio="none" aria-hidden="true"><path d={linePath(lanes, true)} /></svg>
+    <ol>
+      {tasks.map((task, i) => (
+        <li style={`--i:${i};--l:${task.lane}`} data-lane={LANES[task.lane]}>
+          <button type="button" class="node" aria-pressed={String(i === selected)} data-task={i}>
+            <span class="node-name">{task.name}</span>
+            <span class="node-meta"><span class="node-lane">{names[task.lane]}</span><span class="node-owner">{task.owner}</span></span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>

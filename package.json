@@ -2,18 +2,23 @@
   "name": "buuren-ai-website",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "geo": "node src/tools/geo.mjs",
-    "build": "node src/tools/build.mjs",
-    "test": "node src/tools/landcheck.mjs && node src/tools/test.mjs",
-    "stills": "node src/tools/stills.mjs"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node scripts/serve.mjs",
+    "og": "node scripts/og.mjs",
+    "test": "node tests/site.test.mjs",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "^6.0.1",
+    "astro": "^7.5.5"
   },
   "devDependencies": {
-    "d3-geo": "^3.1.1",
-    "esbuild": "^0.28.2",
-    "three": "^0.188.0",
-    "topojson-client": "^3.1.0",
-    "topojson-simplify": "^3.0.3",
-    "world-atlas": "^2.0.2"
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1"
   }
 }

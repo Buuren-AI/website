@@ -1,0 +1,5 @@
+---
+import { LANES } from '../lib/line.js';
+const { items } = Astro.props;
+---
+<ul class="points">{items.map(([h, p, lane]) => <li class={lane === undefined ? undefined : LANES[lane]}><h3>{h}</h3><p>{p}</p></li>)}</ul>

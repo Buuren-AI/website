@@ -1,0 +1,41 @@
+---
+/** Landingspagina voor zzp'er, team en organisatie. Elk heeft een eigen beeld en eigen inhoud. */
+import Blueprint from '../components/Blueprint.astro';
+import WhoTable from '../components/WhoTable.astro';
+import MiniFlow from '../components/MiniFlow.astro';
+import Points from '../components/Points.astro';
+import Demo from '../components/Demo.astro';
+import Faq from '../components/Faq.astro';
+import WaitlistSection from '../components/WaitlistSection.astro';
+import { t } from '../i18n/index.js';
+import { sources } from '../data/company.js';
+const { lang, page } = Astro.props;
+const c = t(lang), a = c[page];
+const say = (lanes) => lanes.map((l) => c.lanes[l]).join(', ');
+---
+<section class="hero"><div class="wrap">
+  <div class="hero-text"><h1>{a.h1}</h1><div><p class="lead">{a.sub}</p><div class="row"><a class="btn" href="#demo">{c.cta.demo}</a><a class="btn quiet" href="#wachtlijst">{c.cta.waitlist}</a></div></div></div>
+  {page === 'solo' && <Blueprint lang={lang} scenario="solo" selected={4} />}
+  {page === 'team' && <WhoTable lang={lang} />}
+  {page === 'org' && (
+    <figure class="shot"><div class="app map"><div class="app-bar"><strong>{a.map.title}</strong><span class="tag">{c.app.concept}</span></div>
+      <table class="stack"><thead><tr>{a.map.head.map((h) => <th scope="col">{h}</th>)}</tr></thead><tbody>
+        {a.map.rows.map((r) => <tr><th scope="row">{r.name}<small>{a.map.count.replace('{n}', r.lanes.length)}</small></th><td data-l={a.map.head[1]}><MiniFlow lanes={r.lanes} label={say(r.lanes)} /></td><td data-l={a.map.head[2]}>{r.owner}</td><td data-l={a.map.head[3]}>{r.flag}</td></tr>)}
+      </tbody></table></div><figcaption>{c.mock}</figcaption></figure>
+  )}
+</div></section>
+
+<section class={page === 'team' ? 'tint' : ''}><div class="wrap"><h2>{a.pointsH}</h2><Points items={a.points} /></div></section>
+
+{page === 'org' && <section class="deep"><div class="wrap"><h2>{a.rulesH}</h2>
+  <table class="stack rules-table"><thead><tr>{a.rulesHead.map((h) => <th scope="col">{h}</th>)}<th scope="col">{a.source}</th></tr></thead><tbody>
+    {a.rules.map(([w, x, d, s]) => <tr><th scope="row">{w}</th><td data-l={a.rulesHead[1]}>{x}</td><td data-l={a.rulesHead[2]}>{d}</td><td data-l={a.source}><a href={sources[s]} rel="noopener">{s === 'iso' ? 'ISO' : 'EUR-Lex'}</a></td></tr>)}
+  </tbody></table><p class="help">{a.rulesNote}</p></div></section>}
+
+<section class={page === 'team' ? '' : 'tint'} id="demo"><div class="wrap">
+  <div class="head"><h2>{a.demoH}</h2><p class="lead">{a.demoP}</p></div>
+  <Demo lang={lang} scenario={page} />
+</div></section>
+
+<Faq h={a.faqH} items={a.faq} />
+<WaitlistSection lang={lang} type={page} />

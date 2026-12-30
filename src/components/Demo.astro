@@ -1,0 +1,36 @@
+---
+/** De interactieve demo. Werkt volledig in de browser, zonder achterkant. */
+import Flow from './Flow.astro';
+import { t } from '../i18n/index.js';
+import { scenarios } from '../data/scenarios.js';
+import { path } from '../i18n/index.js';
+const { lang, scenario = 'solo' } = Astro.props;
+const c = t(lang);
+const d = c.demo;
+const s = scenarios[scenario][lang];
+const data = { copy: d, app: c.app, lanes: c.lanes, waitlist: { href: path('waitlist', lang), label: c.cta.waitlist }, scenarios: Object.fromEntries(Object.entries(scenarios).map(([k, v]) => [k, v[lang]])) };
+---
+<div class="app demo" data-demo data-scenario={scenario} data-stage="1">
+  <script type="application/json" set:html={JSON.stringify(data)} />
+  <div class="app-bar">
+    <strong data-title>{s.title}</strong><span class="tag">{d.label}</span>
+  </div>
+  <div class="demo-top">
+    <fieldset class="seg"><legend>{d.choose}</legend>
+      {Object.entries(scenarios).map(([k, v]) => (
+        <><input type="radio" name="scenario" id={`sc-${k}`} value={k} checked={k === scenario} /><label for={`sc-${k}`}>{v[lang].tab}</label></>
+      ))}
+    </fieldset>
+    <ol class="stages">
+      {d.stages.map((x, i) => <li><button type="button" data-goto={i} aria-current={i === 1 ? 'step' : undefined} disabled={i > 1}>{i + 1}. {x}</button></li>)}
+    </ol>
+  </div>
+  <div class="demo-head">
+    <div><h3 data-h tabindex="-1">{d.s2.h}</h3><p data-p>{d.s2.p}</p></div>
+    <div class="demo-actions" data-actions></div>
+  </div>
+  <Flow lang={lang} tasks={s.tasks} label={c.app.blueprint} />
+  <div class="inspector" data-panel><noscript><p>{d.noscript}</p></noscript></div>
+</div>
+<p class="note">{d.note}</p>
+<script>import '../scripts/demo.js';</script>

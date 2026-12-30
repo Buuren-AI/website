@@ -1,0 +1,26 @@
+---
+/** Wachtlijst via Netlify Forms, of via een eigen adres (PUBLIC_WAITLIST_ENDPOINT). Zie README. */
+import { t, path } from '../i18n/index.js';
+const { lang, type = '' } = Astro.props;
+const f = t(lang).form;
+const endpoint = import.meta.env.PUBLIC_WAITLIST_ENDPOINT;
+const action = endpoint || path('thanks', lang);
+---
+<form class="waitlist" name="wachtlijst" method="POST" action={action} data-netlify={endpoint ? undefined : 'true'} netlify-honeypot={endpoint ? undefined : 'website'} data-waitlist data-errors={JSON.stringify(f.err)} data-busy={f.busy}>
+  <input type="hidden" name="form-name" value="wachtlijst" />
+  <input type="hidden" name="taal" value={lang} />
+  <p class="honey" aria-hidden="true"><label>{f.honey}<input name="website" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="field"><label for="f-name">{f.name}</label><input id="f-name" name="naam" autocomplete="name" required maxlength="120" aria-describedby="e-name" /><p class="err" id="e-name"></p></div>
+  <div class="field"><label for="f-email">{f.email}</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="e-email" /><p class="err" id="e-email"></p></div>
+  <fieldset class="seg field" aria-describedby="e-type"><legend>{f.type}</legend>
+    {Object.entries(f.types).map(([k, label]) => (<><input type="radio" name="type" id={`t-${k}`} value={k} required checked={k === type} /><label for={`t-${k}`}>{label}</label></>))}
+    <p class="err" id="e-type"></p>
+  </fieldset>
+  <div class="field"><label for="f-msg">{f.msg} <span>({f.optional})</span></label><textarea id="f-msg" name="verbeteren" rows="3" maxlength="1000" aria-describedby="h-msg"></textarea><p class="help" id="h-msg">{f.msgHelp}</p></div>
+  <div class="field"><label class="check"><input type="checkbox" id="f-consent" name="toestemming" value="ja" required aria-describedby="e-consent" /><span>{f.consent}</span></label><p class="err" id="e-consent"></p></div>
+  <button class="btn" type="submit">{f.submit}</button>
+  <p class="err" data-send role="alert"></p>
+  <p class="help"><a href={path('privacy', lang)}>{f.privacy}</a></p>
+</form>
+<div class="waitlist done" data-done data-h={f.okH} data-p={f.okP} hidden><h3 tabindex="-1"></h3><p></p><a class="btn" href={`${path('home', lang)}#demo`}>{f.okAgain}</a></div>
+<script>import '../scripts/waitlist.js';</script>

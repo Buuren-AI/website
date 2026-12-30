@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Message from '../views/Message.astro';
+import { t } from '../i18n/index.js';
+const nl = t('nl').notFound, en = t('en').notFound;
+---
+<Base lang="nl" title={nl.title}>
+  <Message {...nl} href="/" />
+  <div lang="en"><Message {...en} href="/en/" /></div>
+</Base>
