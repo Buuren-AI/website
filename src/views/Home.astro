@@ -1,0 +1,56 @@
+---
+import Blueprint from '../components/Blueprint.astro';
+import WhoTable from '../components/WhoTable.astro';
+import Today from '../components/Today.astro';
+import Steps from '../components/Steps.astro';
+import Demo from '../components/Demo.astro';
+import MiniFlow from '../components/MiniFlow.astro';
+import WaitlistSection from '../components/WaitlistSection.astro';
+import { t, path } from '../i18n/index.js';
+import { sources } from '../data/company.js';
+const { lang } = Astro.props;
+const c = t(lang), h = c.home;
+const weave = [[0, 2, 1, 0, 2, 1], [2, 1, 0, 2, 0, 1], [1, 0, 2, 1, 2, 0], [0, 1, 2, 2, 1, 0], [2, 0, 1, 2, 0, 2], [1, 2, 0, 1, 1, 0], [0, 2, 0, 1, 2, 1]];
+---
+<section class="hero"><div class="wrap">
+  <div class="hero-text"><h1>{h.h1}</h1><div><p class="lead">{h.sub}</p><div class="row"><a class="btn" href="#demo">{c.cta.demo}</a><a class="btn quiet" href="#wachtlijst">{c.cta.waitlist}</a></div></div></div>
+  <Blueprint lang={lang} />
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>{h.problem.h}</h2><p class="lead">{h.problem.p}</p></div>
+  <WhoTable lang={lang} />
+  <p class="stat">{h.problem.stat} <a href={sources.bcg} rel="noopener">{h.problem.statLink}</a></p>
+</div></section>
+
+<section class="tint"><div class="wrap split wide-right">
+  <div><h2>{h.solution.h}</h2><p class="lead">{h.solution.p}</p>
+    <dl class="plain">{h.solution.points.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>
+  <Today lang={lang} />
+</div></section>
+
+<section><div class="wrap">
+  <h2>{h.how.h}</h2>
+  <Steps lang={lang} />
+  <p><a class="more" href={path('how', lang)}>{h.how.more}</a></p>
+</div></section>
+
+<section class="tint" id="demo"><div class="wrap">
+  <div class="head"><h2>{h.demo.h}</h2><p class="lead">{h.demo.p}</p></div>
+  <Demo lang={lang} scenario="solo" />
+</div></section>
+
+<section><div class="wrap">
+  <h2>{h.who.h}</h2>
+  <ul class="cards">{Object.entries(c.audiences).map(([k, a]) => (
+    <li><div class="weave" aria-hidden="true">{weave.slice(0, a.lines).map((l) => <MiniFlow lanes={l} dots={false} />)}</div>
+      <h3>{a.name}</h3><p>{a.card}</p><a class="btn quiet" href={path(k, lang)}>{a.cta}</a></li>
+  ))}</ul>
+</div></section>
+
+<section class="deep"><div class="wrap split">
+  <div><h2>{h.trust.h}</h2><p class="lead">{h.trust.p}</p><p class="honest">{h.trust.honest}</p></div>
+  <dl class="rules">{h.trust.items.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+</div></section>
+
+<WaitlistSection lang={lang} />

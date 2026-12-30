@@ -1,0 +1,15 @@
+---
+import { t } from '../i18n/index.js';
+import { LANES } from '../lib/line.js';
+const { lang } = Astro.props;
+const c = t(lang), d = c.today;
+---
+<figure class="shot">
+  <div class="app today">
+    <div class="app-bar"><strong>{d.title}</strong><span>{d.day}</span><span class="tag">{d.for}</span></div>
+    {d.groups.map((g) => (
+      <section class={LANES[g.lane]}><h3>{g.h}</h3><ul>{g.items.map(([a, b]) => <li><span>{a}</span><span class="todo">{b}</span></li>)}</ul></section>
+    ))}
+  </div>
+  <figcaption>{c.mock}</figcaption>
+</figure>

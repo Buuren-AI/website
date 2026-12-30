@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../views/Home.astro';
+import Audience from '../views/Audience.astro';
+import How from '../views/How.astro';
+import About from '../views/About.astro';
+import Privacy from '../views/Privacy.astro';
+import Message from '../views/Message.astro';
+import WaitlistSection from '../components/WaitlistSection.astro';
+import { ROUTES, t, path } from '../i18n/index.js';
+
+export const getStaticPaths = () => Object.entries(ROUTES).flatMap(([page, urls]) => Object.entries(urls).map(([lang, url]) => ({ params: { path: url.replace(/^\/|\/$/g, '') || undefined }, props: { page, lang } })));
+const { page, lang } = Astro.props;
+const c = t(lang)[page];
+---
+<Base lang={lang} page={page} title={c.title} desc={c.desc}>
+  {page === 'home' && <Home lang={lang} />}
+  {['solo', 'team', 'org'].includes(page) && <Audience lang={lang} page={page} />}
+  {page === 'how' && <How lang={lang} />}
+  {page === 'about' && <About lang={lang} />}
+  {page === 'privacy' && <Privacy lang={lang} />}
+  {page === 'waitlist' && <WaitlistSection lang={lang} as="h1" next />}
+  {page === 'thanks' && <Message h1={c.h1} p={c.p} back={c.back} href={path('home', lang)} />}
+</Base>

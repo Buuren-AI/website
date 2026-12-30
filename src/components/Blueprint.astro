@@ -1,0 +1,39 @@
+---
+/** Productbeeld in de hero: een blueprint waarin je taken kunt aanklikken. */
+import Flow from './Flow.astro';
+import { t } from '../i18n/index.js';
+import { scenarios } from '../data/scenarios.js';
+const { lang, scenario = 'team', selected = 3 } = Astro.props;
+const c = t(lang);
+const s = scenarios[scenario][lang];
+const keys = ['human', 'together', 'ai'];
+const info = s.tasks.map((x) => ({ name: x.name, lane: x.lane, why: x[keys[x.lane]], owner: x.owner, rule: x.rule }));
+const cur = info[selected];
+---
+<figure class="shot">
+  <div class="app" data-blueprint>
+    <div class="app-bar"><strong>{s.title}</strong><span class="tag">{c.app.concept}</span></div>
+    <Flow lang={lang} tasks={s.tasks} selected={selected} label={`${c.app.blueprint}: ${s.title}`} />
+    <div class="inspector" aria-live="polite">
+      <div class="ins-main"><h2 class="ins-title" data-f="name">{cur.name}</h2><p data-f="why">{cur.why}</p></div>
+      <dl>
+        <div><dt>{c.app.owner}</dt><dd data-f="owner">{cur.owner}</dd></div>
+        <div><dt>{c.app.rule}</dt><dd data-f="rule">{cur.rule}</dd></div>
+      </dl>
+    </div>
+    <script type="application/json" set:html={JSON.stringify(info)} />
+  </div>
+  <figcaption>{c.mock}</figcaption>
+</figure>
+<script>
+  document.querySelectorAll('[data-blueprint]').forEach((app) => {
+    const info = JSON.parse(app.querySelector('script[type="application/json"]').textContent);
+    app.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-task]');
+      if (!b) return;
+      app.querySelectorAll('[data-task]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const cur = info[+b.dataset.task];
+      app.querySelectorAll('[data-f]').forEach((f) => { f.textContent = cur[f.dataset.f]; });
+    });
+  });
+</script>

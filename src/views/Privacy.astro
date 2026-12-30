@@ -1,0 +1,10 @@
+---
+import { t } from '../i18n/index.js';
+import { company as co } from '../data/company.js';
+const { lang } = Astro.props;
+const c = t(lang), p = c.privacy;
+---
+<section class="hero short legal-page"><div class="wrap split"><div><h1>{p.h1}</h1><p class="help">{p.updated}</p></div>
+  <div class="prose legal-text"><p>{p.intro}</p>{p.sections.map(([h, ps]) => <><h2>{h}</h2>{ps.map((x) => <p>{x}</p>)}</>)}
+    <h2>{p.contactH}</h2><p>{co.name}<br />{co.street}<br />{co.postal} {co.city}<br />{c.footer.kvk} {co.kvk}<br /><a href={`mailto:${co.email}`}>{co.email}</a></p></div>
+</div></section>

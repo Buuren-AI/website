@@ -1,0 +1,15 @@
+---
+import { path, t } from '../i18n/index.js';
+import { company as co } from '../data/company.js';
+const { lang } = Astro.props;
+const { nav: n, footer: f } = t(lang);
+---
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-lead"><p>{f.line}</p><p class="help">{f.status}</p></div>
+    <nav aria-label={f.product}><h2>{f.product}</h2>{['how', 'solo', 'team', 'org'].map((l) => <a href={path(l, lang)}>{n[l]}</a>)}</nav>
+    <nav aria-label={f.company}><h2>{f.company}</h2>{['about', 'waitlist', 'privacy'].map((l) => <a href={path(l, lang)}>{n[l]}</a>)}</nav>
+    <address><h2>{f.contact}</h2><a href={`mailto:${co.email}`}>{co.email}</a><span>{co.street}</span><span>{co.postal} {co.city}</span></address>
+    <p class="legal">© 2026 {co.name}, {f.kvk} {co.kvk}, {f.vat} {co.vat}</p>
+  </div>
+</footer>

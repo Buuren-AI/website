@@ -1,0 +1,13 @@
+---
+/** Kleine versie van de lijn, zonder tekst. */
+import { linePath, LANES } from '../lib/line.js';
+const { lanes, label, neutral = false, dots = true, done = false, ghost = null, class: cls = '' } = Astro.props;
+const n = lanes.length;
+---
+<svg class:list={['mini', cls, { neutral }]} viewBox={`0 0 ${n} 3`} preserveAspectRatio={dots ? 'xMidYMid meet' : 'none'} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  {LANES.map((l, i) => <rect class={l} x="0" y={i} width={n} height="1" />)}
+  {ghost && <path class="ghost" d={linePath(ghost.lanes)} />}
+  <path d={linePath(lanes)} />
+  {ghost && <circle class="ghost-dot" cx={ghost.at + 0.5} cy={ghost.lanes[ghost.at] + 0.5} r="0.17" />}
+  {dots && lanes.map((l, i) => <circle class:list={{ done }} cx={i + 0.5} cy={l + 0.5} r="0.2" />)}
+</svg>

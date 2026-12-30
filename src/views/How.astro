@@ -1,0 +1,31 @@
+---
+import Blueprint from '../components/Blueprint.astro';
+import Today from '../components/Today.astro';
+import WaitlistSection from '../components/WaitlistSection.astro';
+import { t, path } from '../i18n/index.js';
+import { scenarios } from '../data/scenarios.js';
+const { lang } = Astro.props;
+const c = t(lang), h = c.how, s = scenarios.team[lang];
+---
+<section class="hero short"><div class="wrap"><div class="hero-text"><h1>{h.h1}</h1><div><p class="lead">{h.sub}</p><div class="row"><a class="btn" href={`${path('home', lang)}#demo`}>{c.cta.demo}</a></div></div></div></div></section>
+
+<section class="tint"><div class="wrap split">
+  <div><h2>1. {h.s1.h}</h2><p class="lead">{h.s1.p}</p></div>
+  <div class="intake"><div><h3>{h.s1.said}</h3><blockquote>“{s.quote}”</blockquote></div><div><h3>{h.s1.found}</h3><ul>{s.tasks.map((x) => <li><span>{x.name}</span><span>{x.owner}</span></li>)}</ul></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="head"><h2>2. {h.s2.h}</h2><p class="lead">{h.s2.p}</p></div>
+  <dl class="four">{h.s2.q.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+  <Blueprint lang={lang} selected={4} />
+</div></section>
+
+<section class="tint"><div class="wrap split wide-right"><div><h2>3. {h.s3.h}</h2><p class="lead">{h.s3.p}</p></div><Today lang={lang} /></div></section>
+
+<section><div class="wrap split">
+  <div><h2>4. {h.s4.h}</h2><p class="lead">{h.s4.p}</p></div>
+  <figure class="shot"><div class="app versions"><div class="app-bar"><strong>{h.s4.title}</strong></div><ol>{h.s4.versions.map(([v, st, p]) => <li><strong>{v}</strong><span class="tag">{st}</span><p>{p}</p></li>)}</ol></div><figcaption>{c.mock}</figcaption></figure>
+</div></section>
+
+<section class="deep"><div class="wrap split"><div><h2>{h.notH}</h2></div><dl class="rules">{h.not.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+<WaitlistSection lang={lang} />

@@ -1,0 +1,4 @@
+---
+const { h, items } = Astro.props;
+---
+<section class="faq"><div class="wrap split"><h2>{h}</h2><div>{items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>

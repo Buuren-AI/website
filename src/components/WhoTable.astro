@@ -1,0 +1,9 @@
+---
+import { t } from '../i18n/index.js';
+const p = t(Astro.props.lang).home.problem;
+---
+<figure class="who-table">
+  <table class="stack"><thead><tr>{p.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+    <tbody>{p.rows.map((r) => <tr>{r.map((x, i) => i ? <td data-l={p.head[i]}>{x}</td> : <th scope="row">{x}</th>)}</tr>)}</tbody></table>
+  <figcaption>{p.caption}</figcaption>
+</figure>
